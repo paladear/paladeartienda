@@ -2033,7 +2033,9 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .min-home-footer{order:7;display:grid;grid-template-columns:1.1fr 1fr auto;gap:38px;align-items:center;padding:38px max(5vw,32px) calc(38px + env(safe-area-inset-bottom));background:#d3e6f7;color:#173f61;border-top:1px solid #bcdaef}
 .min-footer-brand{display:flex;align-items:center;gap:14px}.min-footer-brand img{width:72px;height:72px;border-radius:50%;border:2px solid #7fa7c1;background:#fff}
 .min-footer-brand strong{display:block;font-size:18px}.min-footer-brand span,.min-footer-copy span{display:block;margin-top:4px;font-size:13.5px;color:#607b90}
-.min-footer-copy strong{font-size:14.5px}.min-footer-social{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.min-footer-copy strong{font-size:14.5px}.min-footer-legal{display:block;margin-top:14px;font-size:12.5px;color:#7d94a8;text-decoration:none;text-align:center}
+.min-footer-legal:hover{text-decoration:underline}
+.min-footer-social{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .min-footer-social a,.min-footer-social button{padding:9px 12px;border:1px solid #bfd3df;border-radius:999px;color:#285b83;text-decoration:none;font-family:inherit;font-size:12.5px;font-weight:700;background:#fff;cursor:pointer}
 .min-redesign .bnav svg{width:25px;height:25px;display:block;fill:#315f82;stroke:#315f82;stroke-width:1.7}
 .min-redesign .bnav button:not(.active) svg{fill:none}
@@ -2244,8 +2246,42 @@ body.fab-escondido #backToTop{transform:translateY(96px) scale(.8);opacity:0!imp
   body.fab-escondido #cart-fab,body.fab-escondido #backToTop{transform:none}
 }
 </style>
+<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=26">
+<link rel="stylesheet" href="seasonal/christmas/juego-cartas.css?v=1">
+<script src="seasonal/christmas/juego-cartas.js?v=1" defer></script>
+<script>
+/* Temporada navideña. Va ENCENDIDA en el HTML (clase en el body, CSS en el
+   head, hero de diciembre en el <source>): asi se pinta navideña desde el
+   primer frame. Antes se encendia por JS despues de este fetch y se veia la
+   pagina sin navidad unos 400ms en cada carga.
+   Este bloque solo la APAGA si el panel dice que no corresponde. */
+(function(){
+  var esTester=location.hostname==='localhost'||location.hostname==='127.0.0.1'||/-test(\/|$)/.test(location.pathname);
+  var forzado=esTester?new URLSearchParams(location.search).get('navidad'):null;
+  function apagar(){
+    document.documentElement.classList.add('pal-sin-navidad');
+    var q=function(){
+      var b=document.body;if(b)b.classList.remove('pal-christmas');
+      document.querySelectorAll('.min-home-hero picture [data-pal-original]').forEach(function(el){
+        var o=el.getAttribute('data-pal-original');
+        if(el.tagName==='SOURCE')el.setAttribute('srcset',o); else el.setAttribute('src',o);
+      });
+      var l=document.getElementById('palXmasCss');if(l)l.remove();
+    };
+    if(document.body)q();else document.addEventListener('DOMContentLoaded',q,{once:true});
+  }
+  if(forzado==='0'){apagar();return;}
+  if(forzado==='1')return;
+  fetch('catalogo-panel.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{};}).then(function(j){
+    var n=j&&j.config&&j.config.temporadas&&j.config.temporadas.navidad||{};
+    var ahora=Date.now(),desde=n.desde?Date.parse(n.desde):0,hasta=n.hasta?Date.parse(n.hasta):0;
+    var activo=!!n.activo&&(!desde||ahora>=desde)&&(!hasta||ahora<hasta);
+    if(!activo)apagar();
+  }).catch(function(){});
+})();
+</script>
 </head>
-<body class="hv-home min-redesign">
+<body class="hv-home min-redesign pal-christmas">
 
 <div id="loadingOverlay">
   <div class="loader-bubbles" aria-hidden="true">
@@ -3208,8 +3244,8 @@ body.min-redesign.hv-home .min-home-hero>picture img{object-fit:cover;object-pos
 <div id="homeView">
   <section class="min-home-hero" aria-label="Descubrí el placer de Paladear">
     <picture>
-      <source media="(max-width:767px)" srcset="home-hero-minorista-mobile-v12.webp">
-      <img src="home-hero-minorista-desktop-v6.webp" alt="Selección de productos naturales Paladear" fetchpriority="high" decoding="async">
+      <source media="(max-width:767px)" srcset="seasonal/christmas/hero-navidad.webp?v=3" data-pal-original="home-hero-minorista-mobile-v12.webp">
+      <img src="seasonal/christmas/hero-nav-desktop.webp?v=1" data-pal-original="home-hero-minorista-desktop-v6.webp" alt="Mesa navideña con productos Paladear: bolsa, frutos secos y bolitas de Navidad" fetchpriority="high" decoding="async">
     </picture>
     <div class="min-home-hero-copy">
       <h1><span class="hero-may">Descubrí el</span><span class="hero-may">placer de</span><span class="min-brand-line"><i class="min-brand-word" aria-hidden="true"></i><b class="min-brand-punto" aria-hidden="true">.</b><i class="min-visually-hidden">Paladear.</i></span></h1>
@@ -3311,6 +3347,7 @@ body.min-redesign.hv-home .min-home-hero>picture img{object-fit:cover;object-pos
       <a href="https://maps.app.goo.gl/5TtZMgtvq5XfycqG8" target="_blank" rel="noopener noreferrer" aria-label="Cómo llegar" title="Cómo llegar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5.2-8 11-8 11s-8-5.8-8-11a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg></a>
       <button type="button" onclick="compartirTienda()" aria-label="Compartir la tienda" title="Compartir la tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
     </nav>
+    <a class="min-footer-legal" href="privacidad.html">Política de privacidad</a>
   </footer>
 </div>
 
@@ -4771,7 +4808,7 @@ function addToCart(pid,elId){
 
   if(p[4]==='kg'){
     const addedG=_optToG(opt)*qty;
-    const key=_claveItem(p,'',sabor);
+    const key=pid+(sabor?'-'+sabor:'');
     const ex=cart.find(i=>i.key===key);
     // Calcular precio POR KG para guardar en l1/l2 (para que _itemMin sea correcto)
     const refOpt=opts.find(o=>_optToG(o)===1000)||opts[0];
@@ -4783,7 +4820,7 @@ function addToCart(pid,elId){
     const it=cart.find(i=>i.key===key);
     it.l1=l1kg;it.l2=l2kg;
   } else {
-    const key=_claveItem(p,opt,sabor);
+    const key=pid+'-'+opt+(sabor?'-'+sabor:'');
     const ex=cart.find(i=>i.key===key);
     if(ex)ex.c+=qty;else cart.push({key,pid,epid:_epidDe(p),n:nombreConSabor,o:opt,c:qty,l1:p[7][opt][0],l2:p[7][opt][1],unidad:'und',sabor,mar:_marcaDe(p),env:_envaseDe(p)});
   }
@@ -5197,53 +5234,6 @@ function _prodDeItem(it){
   }
   return null;
 }
-/* ── LA CLAVE DE CADA LINEA DEL CARRITO ──────────────────────────────────
-   Va el CODIGO del articulo (epid), que no cambia nunca. Antes iba el numero de
-   orden del producto dentro de la lista armada (pid), y ese numero se corre solo
-   cada vez que se da de alta algo mas arriba en precios-min.csv: las pasas con
-   chocolate pasaron de la linea 415 a la 418 en una semana. El carrito vive en
-   el telefono del cliente, asi que al volver otro dia la linea guardada ya no
-   coincidia con el numero nuevo y se agregaba una SEGUNDA linea del mismo
-   producto (llego un pedido con "200 gr Pasas de uva con chocolate" dos veces).
-   La ficha del producto tampoco mostraba lo que ya habia en el carrito, porque
-   filtra por ese mismo numero. */
-function _claveItem(p,opt,sabor){
-  const base=_epidDe(p)||('p'+p[0]);
-  return base+(p[4]==='kg'?'':'-'+(opt||''))+(sabor?'-'+sabor:'');
-}
-function _claveDeItem(it,p){
-  const base=_epidDe(p)||('p'+p[0]);
-  return base+(it.unidad==='kg'?'':'-'+(it.o||''))+(it.sabor?'-'+it.sabor:'');
-}
-/* Carrito viejo guardado en el telefono: se le vuelve a poner el numero de orden
-   que el producto tiene HOY, se le pasa la clave nueva y, si quedaron dos lineas
-   del mismo producto de antes del arreglo, se funden en una sola. Lo elegido y
-   las cantidades no se pierden: se suman. */
-function _sanearCarrito(){
-  if(!Array.isArray(cart)||!cart.length||typeof PRODS==='undefined'||!PRODS.length)return false;
-  var toco=false,vistos={},out=[];
-  cart.forEach(function(it){
-    if(!it)return;
-    if(it.unidad==='mix'){out.push(it);return;}   // mix, granola y blend tienen su propia clave
-    var p=_prodDeItem(it);
-    if(!p){out.push(it);return;}                  // producto que ya no esta: se deja como estaba
-    if(it.pid!==p[0]){it.pid=p[0];toco=true;}
-    if(!it.epid&&_epidDe(p)){it.epid=_epidDe(p);toco=true;}
-    var k=_claveDeItem(it,p);
-    if(it.key!==k){it.key=k;toco=true;}
-    var ya=vistos[k];
-    if(ya){
-      if(it.unidad==='kg')ya.totalG=(ya.totalG||0)+(it.totalG||0);
-      else ya.c=(ya.c||0)+(it.c||0);
-      toco=true;
-      return;
-    }
-    vistos[k]=it;out.push(it);
-  });
-  if(toco){cart=out;try{_saveCart();}catch(e){}}
-  return toco;
-}
-
 function _ofertaDeItem(it){
   const p=_prodDeItem(it);
   return (p&&p[12]&&p[12].oferta)?p[12].oferta:0;
@@ -5258,7 +5248,7 @@ function _ofertaDeItem(it){
    Los mix, granolas y blends se arman con su propio precio y quedan como estan. */
 function _refrescarPreciosCarrito(){
   if(!Array.isArray(cart)||!cart.length||typeof PRODS==='undefined'||!PRODS.length)return false;
-  var toco=_sanearCarrito();
+  var toco=false;
   cart.forEach(function(it){
     if(!it||it.unidad==='mix')return;
     var p=_prodDeItem(it);
@@ -6068,9 +6058,6 @@ function sincronizarDesdeSheets(){
         CATS = data.cats;
         PRODS = data.prods;
         _MIN_BY_ID = null;
-        // Antes de que el cliente pueda tocar nada: el carrito guardado se
-        // sanea contra el catalogo recien hidratado.
-        try{ if(_sanearCarrito()) updateCartCount(); }catch(e){}
         renderCatsUI();
         renderCarruseles();
         hideLoader();
@@ -8684,11 +8671,30 @@ var _PAGO_LBL = {
 };
 
 // Total del pedido, el mismo numero que muestra el resumen del checkout.
+/* Total a precio de lista 1. Es la base con la que la tienda decide el precio
+   por volumen (desde $80.000) y, por eso mismo, el nivel del juego de cartas.
+   NO es lo que se paga: al pasar a lista 2 el total baja. */
+function _coBaseVolumen(){
+  return cart.reduce(function(a,i){ return a+_itemMin(i); }, 0);
+}
 function _coTotalPedido(){
-  var totalMin = cart.reduce(function(a,i){ return a+_itemMin(i); }, 0);
+  var totalMin = _coBaseVolumen();
   var esMay = totalMin >= 80000;   // a partir de $80.000 rige el precio de lista 2
   return cart.reduce(function(a,i){ return a+(esMay ? _itemMay(i) : _itemMinConOferta(i)); }, 0);
 }
+
+// Juego navideno de cartas (seasonal/christmas/juego-cartas.js). El premio sale
+// del total de productos; el envio sin cargo se sigue mirando sobre ese total,
+// antes del descuento.
+// El nivel se mide con el total que el cliente ve en el checkout (lo que paga): si
+// saca productos y queda debajo del minimo, el premio deja de valer.
+/* premio() necesita DOS totales: la base de volumen (lista 1, que define el
+   nivel) y lo que se paga de verdad (de donde sale el %). Antes recibia uno
+   solo, el YA rebajado: una compra de $85.000 que con lista 2 pasa a pagar
+   $72.000 caia por debajo del minimo, el juego la leia como nivel A y volvia a
+   aplicar el 15% que ya no corresponde arriba de $80.000. */
+function _coNavidad(){ return (window.palJuego && _coVenta === 'minorista') ? palJuego.premio(_coBaseVolumen(), _coTotalPedido()) : null; }
+window._coRefrescarNavidad = function(){ _coRenderSummary(); _coRenderEnvio(); };
 
 /* costo: 0 sin cargo | >0 lo que se cobra | null no se puede calcular todavia
    (falta la localidad) o es fuera del Gran Mendoza y se arregla por chat. */
@@ -8720,6 +8726,13 @@ function _coRenderEnvio(){
   var tot = _coTotalPedido();
   var e = _coEnvioActual();
   var filas = '<div class="co-env-row"><span>Productos</span><b>$' + fmt(tot) + '</b></div>';
+  var _nav = _coNavidad();
+  if (_nav && _nav.desc) {
+    filas += '<div class="co-env-row co-env-nav"><span>🎄 Descuento navideño ' + _nav.pct + '%</span><b>−$' + fmt(_nav.desc) + '</b></div>';
+    tot -= _nav.desc;
+  } else if (_nav) {
+    filas += '<div class="co-env-row co-env-nav"><span>🎁 Premio navideño</span><b>' + _nav.corto + '</b></div>';
+  }
   var nota = '';
 
   if (e.zona === '') {
@@ -8904,6 +8917,7 @@ function abrirCheckout(venta) {
   _coAutocompletar();
   _coBuildDirOpts();
   _coNombreCompacto();
+  if (window.palJuego) palJuego.alAbrirCheckout(_coVenta, _coBaseVolumen(), _coTotalPedido());
   if (!history.state || history.state.view !== 'checkout') {
     _palPushOverlay('checkout');
   }
@@ -8936,7 +8950,8 @@ function _coBack() {
 window._coBack = _coBack;
 
 function _coRenderSummary() {
-  var total = _coTotalPedido();
+  var _nav = _coNavidad();
+  var total = _coTotalPedido() - (_nav ? _nav.desc : 0);
   var count = cart.length;
   // Si el envio ya se puede calcular, el encabezado muestra el total con envio:
   // lo que realmente se va a pagar.
@@ -8945,7 +8960,8 @@ function _coRenderSummary() {
     ? 'Con env\u00edo: <b>$' + fmt(total + e.costo) + '</b>'
     : 'Total: <b>$' + fmt(total) + '</b>';
   document.getElementById('coSummary').innerHTML =
-    '<span>' + count + ' producto' + (count !== 1 ? 's' : '') + '</span>' +
+    '<span>' + count + ' producto' + (count !== 1 ? 's' : '') +
+      (_nav ? '<span class="co-nav-chip">🎁 ' + _nav.corto + '</span>' : '') + '</span>' +
     '<span>' + der + '</span>';
 }
 
@@ -9195,14 +9211,22 @@ function coEnviar() {
     });
     var huboOferta = !esMay && cart.some(function(it){ return _ofertaDeItem(it)>0; });
     var _flags = (esMay?'\n_(Descuento por volumen aplicado)_':'') + (huboOferta?'\n_(Ofertas del mes aplicadas)_':'');
+    // Juego navideno: el descuento ganado va desglosado; el regalo, en un renglon aparte.
+    var _nav = _coNavidad(), _lblProd = 'Productos';
+    if (_nav && _nav.desc) {
+      lines += '\nSubtotal: $' + fmt(tot) + '\n🎄 Descuento navideño ' + _nav.pct + '%: −$' + fmt(_nav.desc);
+      tot -= _nav.desc; _lblProd = 'Productos con descuento';
+    } else if (_nav) {
+      _flags += '\n\n🎁 *Premio navideño: ' + _nav.msg + '*';
+    }
     // Con envio a cobrar el mensaje va desglosado, asi el total que se lee es
     // el que se cobra. Sin cargo o a coordinar, se aclara en un renglon.
     if (_envio && _envio.costo > 0) {
-      lines += '\nProductos: $' + fmt(tot) +
+      lines += '\n' + _lblProd + ': $' + fmt(tot) +
                '\n\ud83d\ude9a Env\u00edo: $' + fmt(_envio.costo) +
                '\n*TOTAL A PAGAR: $' + fmt(tot + _envio.costo) + '*' + _flags;
     } else if (_envio && _envio.costo === null) {
-      lines += '\n*Productos: $' + fmt(tot) + '*' +
+      lines += '\n*' + _lblProd + ': $' + fmt(tot) + '*' +
                '\n\ud83d\ude9a Env\u00edo: a coordinar por WhatsApp' + _flags;
     } else if (_envio) {
       lines += '\n*TOTAL: $' + fmt(tot) + '*\n\ud83d\ude9a Env\u00edo: sin cargo' + _flags;
@@ -9243,6 +9267,8 @@ function coEnviar() {
 
   // Limpiar el carrito (el pedido quedó guardado en "último pedido")
   cart=[]; updateCartCount(); try{localStorage.removeItem(_LS('paladear_cart_v2'));}catch(e){}
+  // La jugada navidena era de este pedido: el proximo vuelve a jugar.
+  if (window.palJuego) palJuego.limpiar();
 
   cerrarCheckout();
   _track('pedido_enviado');
@@ -9403,23 +9429,6 @@ window.addEventListener('online', function() {
 
 </script>
 
-<!-- ══════════ CARTEL DE PRUEBAS ══════════
-     Las dos tiendas se ven idénticas. Este cartel sale sólo en la de pruebas para
-     no confundirla nunca con la que ven los clientes. -->
-<style>
-#cartelPruebas{position:sticky;top:0;z-index:99999;display:none;
-  background:#b8360f;color:#fff;text-align:center;
-  font:800 12.5px/1 'Montserrat',system-ui,sans-serif;letter-spacing:.14em;
-  text-transform:uppercase;padding:7px 10px}
-body.es-pruebas #cartelPruebas{display:block}
-</style>
-<div id="cartelPruebas">Tienda de pruebas — no es la que ven los clientes</div>
-<script>
-(function(){
-  if (/-test(\/|$)/.test(location.pathname)) document.body.classList.add('es-pruebas');
-})();
-</script>
-
 <!-- ══════════ SERVICE WORKER (PWA) ══════════ -->
 <script>
 
@@ -9538,76 +9547,6 @@ function _avisoCompartir(txt){
 }
 window.compartirTienda = compartirTienda;
 
-
-/* ── CARTEL DE TIENDA DE PRUEBAS ──────────────────────────────────────────────
-   El mismo archivo se publica en la tienda de verdad y en la de pruebas, así que
-   el cartel se decide en el momento, mirando la carpeta. Sin esto, abrir la tester
-   sin querer y creer que es la real terminaba en sustos: precios y productos que
-   no son los que ve el cliente.
-   Va como bloque normal, no fijo: una barra flotante taparía el header y el
-   carrito. Se ve al entrar, que es cuando hace falta, y el título de la pestaña lo
-   dice siempre. */
-(function _carteldePruebas(){
-  if (!/-test(\/|$)/.test(location.pathname)) return;
-  try { document.title = '[PRUEBAS] ' + document.title; } catch(e) {}
-  var real = location.origin + location.pathname.replace('-test/', '/');
-  function _poner(){
-    // En la minorista el cartel ya existía, pero escrito al FINAL del documento y
-    // con position:sticky: pegado ahí abajo, sólo aparecía al llegar al pie de la
-    // página, o sea nunca. Se reusa el que haya y se lo manda arriba de todo.
-    var d = document.getElementById('cartelPruebas');
-    if (!d) { d = document.createElement('div'); d.id = 'cartelPruebas'; }
-    d.innerHTML = '<b>TIENDA DE PRUEBAS</b> — no es la que ven los clientes. ' +
-      '<a href="' + real + '">Ir a la tienda de verdad &rsaquo;</a>';
-    if (d.parentElement !== document.body || document.body.firstChild !== d) {
-      document.body.insertBefore(d, document.body.firstChild);
-    }
-    // Todo con !important y por id: la página tiene reglas que le ganaban al estilo
-    // puesto a mano y el cartel terminaba perdido en el medio del largo de la página.
-    var st = document.createElement('style');
-    st.textContent =
-      '#cartelPruebas{position:fixed!important;top:0!important;left:0!important;right:0!important;' +
-      'width:auto!important;margin:0!important;transform:none!important;' +
-      'z-index:2147483647!important;background:#b3261e!important;color:#fff!important;' +
-      'font:700 13px/1.45 Montserrat,system-ui,sans-serif!important;text-align:center!important;' +
-      'padding:8px 14px!important;letter-spacing:.02em!important;display:block!important;' +
-      'text-transform:none!important;' +
-      'visibility:visible!important;opacity:1!important;pointer-events:auto!important}' +
-      '#cartelPruebas a{color:#fff!important;text-decoration:underline!important;' +
-      'font-weight:800!important;white-space:nowrap}' +
-      '';
-    document.head.appendChild(st);
-    // El header y los paneles que arrancan pegados arriba se bajan lo que mide el
-    // cartel; si no, quedan debajo y no se ve ni el logo. Se mide en vivo porque en
-    // el celular el texto se parte en dos renglones y el alto cambia.
-    function _correr(){
-      var h = Math.ceil(d.getBoundingClientRect().height) || 36;
-      // Sólo se bajan los que de verdad están clavados arriba. Bajar por las dudas a
-      // cualquier cosa que se llame "header" le abría un hueco a la mayorista, que lo
-      // tiene en el flujo normal y ya se corre solo con el padding del body.
-      var sel = ['.header','.compact-header','.cart-panel','.cats-dropdown-panel',
-                 '.may-header','.may-cats-panel'];
-      var mover = [];
-      sel.forEach(function(q){
-        document.querySelectorAll(q).forEach(function(e){
-          var s = getComputedStyle(e);
-          if ((s.position === 'fixed' || s.position === 'absolute') && s.top === '0px') mover.push(q);
-        });
-      });
-      st.textContent = st.textContent.replace(/\/\*empuje\*\/[\s\S]*$/, '') +
-        '/*empuje*/body{padding-top:' + h + 'px!important}' +
-        // Lo pegado (la barra de filtro) también tiene que arrancar debajo del cartel:
-        // el padding del body mueve el flujo pero no a un position:sticky.
-        ':root{--pegado-top:' + h + 'px}' +
-        (mover.length ? [...new Set(mover)].join(',') + '{top:' + h + 'px!important}' : '');
-    }
-    _correr();
-    window.addEventListener('resize', _correr);
-    setTimeout(_correr, 600);
-  }
-  if (document.body) _poner();
-  else document.addEventListener('DOMContentLoaded', _poner);
-})();
 
 // Detectar si está corriendo como app instalada (standalone)
 var _esAppInstalada = window.matchMedia('(display-mode: standalone)').matches
@@ -11352,7 +11291,6 @@ body.min-redesign:not(.hv-home):not(.hv-ofertas):not(.hv-favoritos) #mainContain
     requestAnimationFrame(function(){
       pendiente = false;
       emparejarCaras(document);
-      acomodarLuego();
     });
   }
   new MutationObserver(function(muts){
@@ -11362,93 +11300,71 @@ body.min-redesign:not(.hv-home):not(.hv-ofertas):not(.hv-favoritos) #mainContain
   }).observe(document.body, {childList: true, subtree: true});
   repasar();
 
-  /* 3 ── El carrito flotante tapaba 40x22px del boton "Agregar" de la columna
-     derecha y se quedaba con el toque. Ahora se esconde mientras bajas buscando
-     producto y vuelve apenas subis, frenas arriba o llegas al final. */
-  var ultimo = window.scrollY || 0, acumulado = 0, enEspera = false;
-  function alScrollear(){
-    var y = window.scrollY || 0;
-    var dif = y - ultimo;
-    ultimo = y;
-    if ((dif > 0) !== (acumulado > 0)) acumulado = 0;
-    acumulado += dif;
-    var cuerpo = document.body;
-    var finDePagina = (y + window.innerHeight) >= (document.documentElement.scrollHeight - 80);
-    if (y < 140 || finDePagina){
-      cuerpo.classList.remove('fab-escondido');
-      acumulado = 0;
-    } else if (acumulado > 90){
-      cuerpo.classList.add('fab-escondido');
-      acumulado = 0;
-    } else if (acumulado < -60){
-      cuerpo.classList.remove('fab-escondido');
-      acumulado = 0;
+  /* 3 ── El carrito flotante queda fijo en su lugar: antes se escondia al bajar
+     y se corria hacia arriba para no tapar los "Agregar", y al scrollear se movia
+     demasiado. Lo pidio el dueño (30-11-2026). */
+})();
+</script>
+<script>
+/* Popup navideño del juego de cartas. Sólo en el inicio y una vez por visitante,
+   igual que el tutorial al que reemplaza este mes. */
+(function(){
+  function mostrar(){
+    if(document.getElementById('pxpop'))return;
+    var ov=document.createElement('div');
+    ov.id='pxpop'; ov.className='pxpop';
+    ov.innerHTML=
+      '<div class="pxpop-caja">'+
+        '<img class="pxpop-img" src="seasonal/christmas/popup-navidad.webp?v=1" '+
+             'alt="Esta Navidad, probá tu suerte: con tu compra superior a $40.000 elegí una carta y participá por descuentos y regalos sorpresa.">'+
+        '<button type="button" class="pxpop-ir">Ver productos</button>'+
+      '</div>'+
+      '<button type="button" class="pxpop-x" aria-label="Cerrar">&times;</button>';
+    document.body.appendChild(ov);
+    try{localStorage.setItem(CLAVE,String(Date.now()));}catch(e){}
+
+    function cerrar(){
+      ov.classList.remove('pxpop-on');
+      document.removeEventListener('keydown',porTecla);
+      setTimeout(function(){ if(ov.parentNode)ov.parentNode.removeChild(ov); },300);
     }
-  }
-  /* Cuando el carrito esta a la vista, no puede quedar encima de un "Agregar":
-     antes se comia 40x22px del boton de la columna derecha y el toque abria el
-     carrito en vez de sumar el producto. Se corre hacia arriba lo minimo. */
-  function acomodarFab(){
-    var fab = document.getElementById('cart-fab');
-    if (!fab || document.body.classList.contains('fab-escondido')) return;
-    fab.style.setProperty('--fab-sube', '0px');
-    var arriba = document.getElementById('backToTop');
-    if (arriba) arriba.style.setProperty('--fab-sube', '0px');
-    var base = fab.getBoundingClientRect();
-    if (!base.width) return;
-    // El de subir esta encima del carrito: el hueco tiene que servir para los dos.
-    if (arriba && arriba.classList.contains('visible')) {
-      var ra = arriba.getBoundingClientRect();
-      if (ra.width) base = {top: Math.min(base.top, ra.top), bottom: Math.max(base.bottom, ra.bottom),
-                            left: Math.min(base.left, ra.left), right: Math.max(base.right, ra.right),
-                            width: Math.max(base.width, ra.width)};
-    }
-    var cajas = [];
-    document.querySelectorAll('.pcard .add-btn, .pcard .qty-row').forEach(function(b){
-      var r = b.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < window.innerHeight) cajas.push(r);
-    });
-    function pisa(dy){
-      var arriba = base.top + dy, abajo = base.bottom + dy;
-      for (var i = 0; i < cajas.length; i++){
-        var r = cajas[i];
-        if (Math.min(abajo, r.bottom) - Math.max(arriba, r.top) > 0 &&
-            Math.min(base.right, r.right) - Math.max(base.left, r.left) > 0) return true;
-      }
-      return false;
-    }
-    if (!pisa(0)) return;
-    var intentos = [-34, -68, -102, -136, -170, -204];
-    for (var i = 0; i < intentos.length; i++){
-      if (base.top + intentos[i] < 76) break;   // no meterse abajo del header
-      if (!pisa(intentos[i])){
-        fab.style.setProperty('--fab-sube', intentos[i] + 'px');
-        if (arriba) arriba.style.setProperty('--fab-sube', intentos[i] + 'px');
-        return;
-      }
-    }
+    function irAProductos(){ cerrar(); try{ if(typeof switchTab==='function')switchTab('minorista'); }catch(e){} }
+    function porTecla(e){ if(e.key==='Escape')cerrar(); }
+
+    ov.querySelector('.pxpop-x').onclick=cerrar;
+    ov.querySelector('.pxpop-ir').onclick=irAProductos;
+    ov.querySelector('.pxpop-img').onclick=irAProductos;
+    ov.addEventListener('click',function(e){ if(e.target===ov)cerrar(); });
+    document.addEventListener('keydown',porTecla);
+
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ ov.classList.add('pxpop-on'); }); });
   }
 
-  var relojFab = null;
-  function acomodarLuego(){
-    clearTimeout(relojFab);
-    relojFab = setTimeout(acomodarFab, 140);
+  function arrancar(){
+    /* Todo se decide acá adentro, no al cargar el script. El apagador de la
+       temporada quita la clase recién en DOMContentLoaded: si esto corriera
+       antes, con la navidad apagada igual pausaría el tutorial. */
+    if(!document.body.classList.contains('pal-christmas'))return;
+
+    /* Este mes no debe salir el tutorial «¿Cómo comprar?». Se le CAMBIA EL ID en
+       vez de ocultarlo por CSS: su código hace `if(!ov)return;` ANTES de marcar
+       su flag en localStorage, así que al no encontrarlo no consume la única
+       aparición que tiene por visitante y en enero vuelve a salir normal.
+       Los 120ms llegan antes que los 500ms del tutorial. */
+    var tut=document.getElementById('tutbOverlay');
+    if(tut)tut.id='tutbOverlay-pausa-navidad';
+
+    var CLAVE=(typeof window._LS==='function')?window._LS('pal_popup_navidad_v1'):'pal_popup_navidad_v1';
+    try{ if(localStorage.getItem(CLAVE))return; }catch(e){}
+    if(!document.body.classList.contains('hv-home'))return;
+
+    /* Se espera a que la imagen esté lista para que no aparezca el marco vacío. */
+    var pre=new Image();
+    pre.onload=pre.onerror=function(){ setTimeout(mostrar,250); };
+    pre.src='seasonal/christmas/popup-navidad.webp?v=1';
   }
-
-  window.addEventListener('scroll', function(){
-    if (enEspera) return;
-    enEspera = true;
-    requestAnimationFrame(function(){ enEspera = false; alScrollear(); acomodarLuego(); });
-  }, {passive: true});
-  window.addEventListener('resize', acomodarLuego, {passive: true});
-
-  /* Si algo suma al carrito, el boton vuelve: es justo cuando lo queres ver. */
-  ['click','touchend'].forEach(function(ev){
-    document.addEventListener(ev, function(e){
-      var b = e.target && e.target.closest && e.target.closest('.add-btn,.qty-btn');
-      if (b) document.body.classList.remove('fab-escondido');
-    }, true);
-  });
+  if(document.readyState==='complete')setTimeout(arrancar,120);
+  else window.addEventListener('load',function(){setTimeout(arrancar,120);});
 })();
 </script>
 </body>
