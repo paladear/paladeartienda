@@ -1,0 +1,153 @@
+/* Modo navideño Paladear. Todo queda aislado bajo .pal-christmas.
+   Diciembre 2026: la ambientación viene DENTRO de la foto del hero (luces,
+   bolitas, moño y estrellas). Por eso acá no se dibuja ninguna de esas cosas:
+   dibujarlas encima las duplicaba. Sólo se superpone el logo con gorro y
+   el regalo en la barra de abajo.
+
+   OJO: el logo y el regalo se dibujan con PSEUDO-ELEMENTOS, no con <img>
+   inyectados por JS. Antes los ponía christmas.js y, como el cargador espera
+   un fetch a catalogo-panel.json antes de pedir el CSS, se veía la página sin
+   navidad durante ~400ms en cada carga. Ahora el CSS entra estático en el
+   <head> y no hay un solo frame con la versión vieja. */
+.pal-christmas{--xmas-gold:#d6aa58;--xmas-light:#ffe7ad;--xmas-blue:#174e77}
+.pal-christmas .header,.pal-christmas .min-home-hero{overflow:visible}
+.pal-christmas .header-inner{z-index:4}
+
+/* Logo con el gorro ya integrado. Los numeros salen de ajustar un circulo por
+   minimos cuadrados sobre el borde del webp (error medio 0,6px): el circulo
+   ocupa el 76,76% del ancho de la imagen y su centro cae en (50,83% / 56,72%).
+   Al 130,3% del .logo-wrap el circulo mide los 68px que medía el .logo entero
+   y queda exactamente centrado; el gorro es lo unico que sobresale. */
+.pal-christmas .header .logo-wrap::after{content:'';position:absolute;z-index:12;
+  pointer-events:none;user-select:none;
+  left:-16.2%;top:-22.5%;width:130.3%;aspect-ratio:430/422;
+  background:url('logo-navidad.webp') center/contain no-repeat;
+  filter:drop-shadow(0 7px 10px rgba(18,49,72,.20))}
+
+/* El .logo del header trae padding:2px + border:1px + box-shadow, y encima el
+   PNG pone su propia sombra: eran dos halos superpuestos y se leia como un
+   borde grueso y translucido alrededor del logo. En navidad se esconde entero
+   (visibility, no display, para no mover el layout) y queda solo la imagen de
+   Juani, que ya trae su circulo terminado. */
+.pal-christmas .header .logo{visibility:hidden!important}
+/* El .logo-wrap puede traer background y border propios: escondida la imagen,
+   quedarian como un aro traslucido alrededor del logo. */
+.pal-christmas .header .logo-wrap{background:none!important;border:0!important;box-shadow:none!important}
+
+/* ── DICIEMBRE SIN OFERTAS ───────────────────────────────────────────
+   Este mes no hay ofertas, asi que se esconden las dos entradas a esa seccion.
+   El bloque del home se oculta solo: hvRenderOfertas() hace
+   `if(!of.length){ box.style.display='none' }` cuando ningun producto tiene
+   descuento. Esto es solo para los botones. */
+.pal-christmas .bnav button[data-b="ofertas"],
+.pal-christmas #tabOfertas{display:none!important}
+/* La barra es un grid de 5 columnas fijas: al esconder Ofertas quedaba la
+   quinta vacia y un hueco de 76px a la derecha. Con 4 botones, 4 columnas.
+   Lleva `body` para ganarle a las tres reglas `.min-redesign .bnav` que
+   reparten las columnas en cada breakpoint. */
+body.pal-christmas .bnav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+
+/* Al tutorial se le cambia el id para pausarlo (ver el script del popup), pero
+   su `display:none` vive en `#tutbOverlay{...}`: con el id cambiado esa regla
+   deja de alcanzarlo y el bloque aparecia suelto al final de la pagina.
+   Por eso hay que ocultarlo tambien por el id nuevo. */
+#tutbOverlay-pausa-navidad{display:none!important}
+
+/* ── REGALO EN EL BOTON PRODUCTOS ────────────────────────────────────
+   Antes estaba en Ofertas; como ese boton se va este mes, el regalo pasa a
+   Productos, en la barra de abajo y en las pestanas de escritorio.
+   Se cambia el `content` del <img> que ya esta, en vez de dibujar un
+   pseudo-elemento encima: asi hereda la caja, el tamano y la alineacion
+   exactos del icono original y queda calzado con los vecinos sin numeros
+   magicos. El svg es plano y usa los mismos azules que el resto (#2f668e /
+   #79a9c8); la foto del regalo desentonaba porque era la unica a color. */
+.pal-christmas .bnav button[data-b="minorista"]>img,
+.pal-christmas #tabMinorista>img.may-tab-icon{
+  content:url('icono-regalo.svg?v=2');object-fit:contain}
+
+@media(max-width:767px){
+  /* La foto se recorto a 941x1528: el hero oficial deja 27px de crema plano
+     abajo (4,1% del alto) y este dejaba 84px, que es el espacio vacio que se
+     veia antes del banner. Ahora deja los mismos 27px.
+     El selector lleva `body` y `.min-redesign` a proposito: en el index hay un
+     `body.min-redesign.hv-home .min-home-hero{aspect-ratio:941/1672!important}`
+     que tiene mas especificidad y le ganaba a la regla de antes. */
+  body.pal-christmas.min-redesign.hv-home .min-home-hero{aspect-ratio:941/1528!important}
+  /* El header tiene height Y min-height en 70px desde .min-redesign .header:
+     hay que ganarle a las dos para que el gorro tenga aire arriba. */
+  .pal-christmas.hv-home .header{height:92px!important;min-height:92px!important}
+  /* Los botones y el search van abajo del todo del header: la guirnalda de la
+     foto baja hasta los 48px y antes la tapaban. align-items:flex-end los deja
+     arrancando justo donde terminan las luces.
+     El padding-right de 17px (eran 8) corre el par de botones 9px a la
+     izquierda: los tres hilos dorados de la foto caen en x 273, 308 y 331, y
+     asi los tres nacen DEBAJO de un boton en vez de quedar colgando al aire. */
+  .pal-christmas.hv-home .header-inner{min-height:92px!important;
+    align-items:flex-end!important;
+    padding-top:8px!important;padding-bottom:2px!important;padding-right:17px!important}
+  /* Va sin .hv-home a proposito: en
+     Productos, Ofertas, etc. el logo esta a 8px y ahi la punta del gorro se
+     cortaba contra el borde de la pantalla. */
+  .pal-christmas .header .logo-wrap{top:21px!important}
+  .pal-christmas .bnav button[data-b="ofertas"]::after{width:29px;height:29px}
+  /* El hero de diciembre trae bolitas colgando a la derecha y el titulo normal
+     (clamp(29px,8.35vw,35px)) llegaba hasta x=258, pegado a la bolita azul que
+     arranca en 248. Bajado a 7,4vw termina en 233 y queda aire. */
+  .pal-christmas.hv-home .min-home-hero-copy h1{font-size:clamp(26px,7.4vw,31px)!important}
+}
+@media(min-width:768px){
+  /* El hero de escritorio nuevo es 2:1 y el hueco venia en 16/9: con la
+     proporcion vieja la foto se recortaba por arriba y por abajo. */
+  /* El aspect-ratio solo no alcanza: hay una regla que le fija el height al
+     hero y la caja quedaba en 1,59 en vez de 2,00 (la foto se recortaba).
+     Con height:auto manda la proporcion. */
+  body.pal-christmas.min-redesign.hv-home .min-home-hero{aspect-ratio:2/1!important;height:auto!important}
+  .pal-christmas .header .logo-wrap{z-index:10;overflow:visible!important}
+  /* En escritorio el logo esta a 12px del borde y el gorro sobresale 24px:
+     arrancaba en y=-12 y se cortaba contra el borde de la pantalla. A 26px
+     entra entero. Lleva body + .min-redesign porque
+     `body.min-redesign.hv-home .header .logo-wrap` le ganaba en especificidad. */
+  body.pal-christmas.min-redesign .header .logo-wrap{top:26px!important}
+}
+@media(min-width:1024px){
+  .pal-christmas.hv-home .header{height:112px;min-height:112px}
+  .pal-christmas.hv-home .header-inner{min-height:112px;padding-top:26px!important}
+  body.pal-christmas.min-redesign .header .logo-wrap{top:30px!important}
+}
+
+/* ── POPUP DEL JUEGO DE CARTAS ───────────────────────────────────────
+   Reemplaza este mes al tutorial «¿Cómo comprar?». El fondo va oscuro y
+   desenfocado para que la pieza resalte, y el marco lleva un resplandor dorado
+   que respira despacio (las lucecitas ya vienen dibujadas en la imagen: esto
+   sólo las acompaña). */
+.pxpop{position:fixed;inset:0;z-index:10400;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;padding:22px 18px;
+  background:rgba(8,20,34,.76);
+  backdrop-filter:blur(9px) saturate(.9);-webkit-backdrop-filter:blur(9px) saturate(.9);
+  opacity:0;transition:opacity .28s ease}
+.pxpop.pxpop-on{opacity:1}
+.pxpop-caja{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;
+  transform:scale(.94) translateY(8px);transition:transform .34s cubic-bezier(.22,1,.36,1)}
+.pxpop.pxpop-on .pxpop-caja{transform:none}
+.pxpop-img{display:block;width:auto;height:auto;max-width:min(88vw,400px);max-height:70vh;
+  cursor:pointer;animation:pxpopGlow 3.6s ease-in-out infinite}
+@keyframes pxpopGlow{
+  0%,100%{filter:drop-shadow(0 0 14px rgba(242,196,106,.30)) drop-shadow(0 20px 42px rgba(0,0,0,.55))}
+  50%    {filter:drop-shadow(0 0 28px rgba(248,210,132,.58)) drop-shadow(0 20px 42px rgba(0,0,0,.55))}
+}
+.pxpop-ir{border:0;border-radius:999px;cursor:pointer;
+  min-height:50px;padding:0 30px;font:800 15.5px/1 'Montserrat',sans-serif;
+  color:#2a1a06;background:linear-gradient(180deg,#f7d58a,#e0ad51);
+  box-shadow:0 10px 26px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.65);
+  transition:transform .18s ease, box-shadow .18s ease}
+.pxpop-ir:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.65)}
+.pxpop-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);
+  color:#fff;font:300 26px/1 system-ui,sans-serif;
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.pxpop-x:hover{background:rgba(255,255,255,.24)}
+@media(prefers-reduced-motion:reduce){
+  .pxpop,.pxpop-caja{transition:none}
+  .pxpop-img{animation:none;filter:drop-shadow(0 0 18px rgba(242,196,106,.4)) drop-shadow(0 20px 42px rgba(0,0,0,.55))}
+}
