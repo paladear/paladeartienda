@@ -262,7 +262,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', 
 let PRODS = [], PORCOD = {}, CAMBIOS = {}, FICHAS = {};
 // presets: {seccion: {nombre: {cods, titulo, cols, f}}}; ultimas: {seccion: {cods, titulo, cols, f}}
 let ESTADO = {base: null, impresas: {}, nombres: {}, ofertaGlobal: 15, ofertaPct: {}, ofertasImpresas: {},
-              presets: {}, ultimas: {}, tamanos: {}, por100: {}};
+              presets: {}, ultimas: {}, tamanos: {}, por100: {}, vistosEnOferta: {}, semillas: {}};
 let SHA = null;
 let SEC = 'et';
 // Etiquetas abre en los ultimos productos que cambiaron de precio; Ofertas en los que estan en oferta.
@@ -428,6 +428,7 @@ async function cargar() {
   } catch (e) { avisar('No pude leer los precios: ' + e.message, true); return; }
   ESTADO.presets = ESTADO.presets || {}; ESTADO.ultimas = ESTADO.ultimas || {};
   ESTADO.tamanos = ESTADO.tamanos || {}; ESTADO.por100 = ESTADO.por100 || {};
+  repasarOfertas();
   const d = ESTADO.base ? new Date(ESTADO.base) : new Date(Date.now() - 7 * 864e5);
   $('desde').value = d.toISOString().slice(0, 10);
   $('pctGlobal').value = ESTADO.ofertaGlobal || 15;
@@ -440,6 +441,37 @@ async function cargar() {
   pintarTodo();
 }
 
+// ── ofertas que terminaron
+// El cartel de un producto en oferta muestra el precio con descuento. Cuando en el
+// panel le sacan la oferta, ese cartel queda mal: el producto pasa a «Cambiaron»
+// con su precio normal hasta que se imprime de nuevo. Para eso la pagina recuerda
+// que productos vio en oferta (ESTADO.vistosEnOferta) y cuando dejaron de estarlo.
+// Las ofertas de noviembre se sacaron el 1/12 antes de que existiera esto: van de semilla.
+const SEMILLA_FIN_OFERTA = {id: 'ofertas-nov-2026', fin: '2026-12-01T03:08:00.000Z', pct: 15,
+  cods: ['2141', '2265', '2142', '2266', '2072', '2459', '1154', '2040', '2048', '5071', '5078', '5081', '2233', '1849']};
+function repasarOfertas() {
+  const V = ESTADO.vistosEnOferta = ESTADO.vistosEnOferta || {};
+  ESTADO.semillas = ESTADO.semillas || {};
+  let cambio = false;
+  if (!ESTADO.semillas[SEMILLA_FIN_OFERTA.id]) {
+    SEMILLA_FIN_OFERTA.cods.forEach(c => { if (!V[c]) V[c] = {pct: SEMILLA_FIN_OFERTA.pct, fin: SEMILLA_FIN_OFERTA.fin}; });
+    ESTADO.semillas[SEMILLA_FIN_OFERTA.id] = true; cambio = true;
+  }
+  // Las ofertas que se imprimieron tambien cuentan como vistas.
+  Object.keys(ESTADO.ofertasImpresas || {}).forEach(c => {
+    if (!V[c]) { V[c] = {pct: ESTADO.ofertasImpresas[c].pct || pctDe(c)}; cambio = true; }
+  });
+  PRODS.forEach(p => {
+    const c = p.cod, v = V[c];
+    if (enOfertaPanel(c)) {
+      if (!v || v.fin || v.pct !== pctDe(c)) { V[c] = {pct: pctDe(c)}; cambio = true; }
+    } else if (v && !v.fin) { v.fin = hoyISO(); cambio = true; }
+  });
+  if (!cambio) return;
+  if (TOKEN) guardarEstado('Etiquetas: ofertas vistas').catch(e => console.warn('ofertas vistas:', e));
+  else { try { localStorage.setItem('etiquetas_estado', JSON.stringify(ESTADO, null, 1)); } catch (e) {} }
+}
+
 // ── listas de la izquierda
 function listaCambios() {
   const desde = new Date(($('desde').value || '2000-01-01') + 'T00:00:00');
@@ -448,6 +480,15 @@ function listaCambios() {
     const imp = ESTADO.impresas[p.cod], cam = CAMBIOS[p.cod];
     if (imp) { if (imp.p !== p.p) out.push({p, antes: imp.p, cuando: cam && cam.f, imp: imp.f}); }
     else if (cam && cam.f && new Date(cam.f) >= desde && cam.n === p.p) out.push({p, antes: cam.p, cuando: cam.f});
+  });
+  // Los que dejaron de estar en oferta: el cartel tiene el precio con descuento.
+  const ya = new Set(out.map(c => c.p.cod));
+  Object.keys(ESTADO.vistosEnOferta || {}).forEach(cod => {
+    const v = ESTADO.vistosEnOferta[cod], p = PORCOD[cod];
+    if (!p || !v.fin || enOfertaPanel(cod)) return;
+    const antes = Math.round(p.p * (1 - (v.pct || 15) / 100));
+    if (ya.has(cod)) { const c = out.find(x => x.p.cod === cod); c.finOferta = v.pct || 15; c.antes = antes; c.cuando = v.fin; return; }
+    out.push({p, antes, cuando: v.fin, finOferta: v.pct || 15});
   });
   return out.sort((a, b) => String(b.cuando || '').localeCompare(String(a.cuando || '')));
 }
@@ -487,7 +528,9 @@ function pintarIzq() {
     const ch = document.createElement('input'); ch.type = 'checkbox'; ch.checked = en; ch.tabIndex = -1;
     const mar = FICHAS[p.cod] && FICHAS[p.cod].marca ? '<b>' + esc(FICHAS[p.cod].marca) + '</b> · ' : '';
     let det = mar + esc(p.rubro.toLowerCase()) + ' · ' + p.cod;
-    if (c.cuando !== undefined || c.antes !== undefined) {
+    if (c.finOferta) {
+      det = '<span class="chip baja">sin oferta</span> antes $' + pl(c.antes) + ' con ' + c.finOferta + '% · termin\u00f3 ' + fecha(c.cuando);
+    } else if (c.cuando !== undefined || c.antes !== undefined) {
       const dif = c.antes ? (p.p > c.antes ? '<span class="chip sube">sube</span>' : '<span class="chip baja">baja</span>') : '<span class="chip">nuevo</span>';
       det = dif + ' ' + (c.antes ? 'antes $' + pl(c.antes) + ' · ' : '') + fecha(c.cuando) + (c.imp ? ' · impresa ' + fecha(c.imp) : '');
     } else if (SEC === 'of') det = 'antes $' + pl(p.p) + ' · ' + pctDe(p.cod) + '% · ' + det;
@@ -865,7 +908,14 @@ $('anotar').addEventListener('click', async () => {
   const ahora = hoyISO(), sec = SEC, cods = COLA[sec].slice();
   cods.forEach(cod => {
     const p = PORCOD[cod]; if (!p) return;
-    if (sec === 'et') ESTADO.impresas[cod] = {p: p.p, f: ahora};
+    if (sec === 'et') {
+      ESTADO.impresas[cod] = {p: p.p, f: ahora};
+      // ya tiene el cartel con el precio normal: deja de figurar como oferta terminada
+      if (ESTADO.vistosEnOferta && ESTADO.vistosEnOferta[cod] && ESTADO.vistosEnOferta[cod].fin) {
+        delete ESTADO.vistosEnOferta[cod];
+        if (ESTADO.ofertasImpresas) delete ESTADO.ofertasImpresas[cod];
+      }
+    }
     else ESTADO.ofertasImpresas[cod] = {p: p.p, o: precioOferta(p), pct: pctDe(cod), f: ahora};
   });
   if (sec === 'et' && !ESTADO.base) ESTADO.base = ahora;
