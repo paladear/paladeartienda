@@ -262,7 +262,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', 
 let PRODS = [], PORCOD = {}, CAMBIOS = {}, FICHAS = {}, VISTOS = {};
 // presets: {seccion: {nombre: {cods, titulo, cols, f}}}; ultimas: {seccion: {cods, titulo, cols, f}}
 let ESTADO = {base: null, impresas: {}, nombres: {}, ofertaGlobal: 15, ofertaPct: {}, ofertasImpresas: {},
-              presets: {}, ultimas: {}, tamanos: {}, por100: {}, vistosEnOferta: {}, semillas: {}};
+              presets: {}, ultimas: {}, tamanos: {}, por100: {}, vistosEnOferta: {}, semillas: {}, extrasVistos: {}};
 let SHA = null;
 let SEC = 'et';
 // Etiquetas abre en los ultimos productos que cambiaron de precio; Ofertas en los que estan en oferta.
@@ -413,9 +413,10 @@ async function _guardar(msg) {
 
 async function cargar() {
   try {
-    const [csv, panel] = await Promise.all([
+    const [csv, panel, pend] = await Promise.all([
       fetch('precios-min.csv?t=' + Date.now(), {cache: 'no-store'}).then(r => r.text()),
       fetch('catalogo-panel.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).catch(() => ({})),
+      fetch('pendientes.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).catch(() => ({})),
       leerEstado()]);
     filasCSV(csv).slice(1).forEach(f => {
       if (f.length < 7 || !f[2]) return;
@@ -423,6 +424,15 @@ async function cargar() {
       const prod = {cod: String(num(f[6])), nom: f[2].trim(), rubro: f[5].trim(), p};
       PRODS.push(prod); PORCOD[prod.cod] = prod;
     });
+    // Lo que esta en el local pero no en la tienda web: los productos nuevos que
+    // esperan ficha y foto, y los que no tienen la marca CATALOGO. Tambien llevan
+    // etiqueta, asi que se suman a la lista con el precio de E-Pyme.
+    [['nuevo', pend.nuevos], ['fuera', pend.fuera_catalogo]].forEach(([origen, lista]) => (lista || []).forEach(x => {
+      const cod = String(x.numero || '').trim(), precio = Number(x.precio);
+      if (!cod || !precio || PORCOD[cod]) return;
+      const prod = {cod, nom: String(x.nombre || '').replace(/^[\s*]+/, '').trim(), rubro: String(x.rubro || '').trim(), p: precio, origen};
+      PRODS.push(prod); PORCOD[cod] = prod;
+    }));
     CAMBIOS = panel.cambiosPrecio || {};
     VISTOS = panel.preciosVistos || {};
     FICHAS = panel.fichas || {};
@@ -430,6 +440,7 @@ async function cargar() {
   ESTADO.presets = ESTADO.presets || {}; ESTADO.ultimas = ESTADO.ultimas || {};
   ESTADO.tamanos = ESTADO.tamanos || {}; ESTADO.por100 = ESTADO.por100 || {};
   repasarOfertas();
+  repasarExtras();
   const d = ESTADO.base ? new Date(ESTADO.base) : new Date(Date.now() - 7 * 864e5);
   $('desde').value = d.toISOString().slice(0, 10);
   $('pctGlobal').value = ESTADO.ofertaGlobal || 15;
@@ -473,6 +484,32 @@ function repasarOfertas() {
   else { try { localStorage.setItem('etiquetas_estado', JSON.stringify(ESTADO, null, 1)); } catch (e) {} }
 }
 
+// ── productos que no estan en la tienda web
+// De estos no hay historia de precios en el panel. La pagina se acuerda del
+// primer precio que les vio (ESTADO.extrasVistos): si es un producto que
+// aparecio despues, sale como nuevo; si el precio se movio, sale como cambio.
+// Al imprimir la etiqueta pasan a controlarse como cualquier otro (impresas).
+// La manzanilla flor cambio el 2/12 antes de que existiera esto: va de semilla.
+const SEMILLA_EXTRAS = {id: 'extras-2026-12-02', antes: {'1384': 50070}};
+function repasarExtras() {
+  const V = ESTADO.extrasVistos = ESTADO.extrasVistos || {};
+  ESTADO.semillas = ESTADO.semillas || {};
+  const ahora = new Date().toISOString(), primera = !ESTADO.semillas[SEMILLA_EXTRAS.id];
+  let cambio = false;
+  PRODS.forEach(p => {
+    if (!p.origen || V[p.cod]) return;
+    // La primera vez, lo que no va a la web ya estaba en el local: solo los
+    // nuevos de verdad (pendientes de ficha) cuentan como nuevos.
+    const conocido = primera && p.origen === 'fuera';
+    V[p.cod] = {p: conocido ? (SEMILLA_EXTRAS.antes[p.cod] || p.p) : null, f: ahora};
+    cambio = true;
+  });
+  if (primera) { ESTADO.semillas[SEMILLA_EXTRAS.id] = true; cambio = true; }
+  if (!cambio) return;
+  if (TOKEN) guardarEstado('Etiquetas: productos fuera de la web').catch(e => console.warn('extras:', e));
+  else { try { localStorage.setItem('etiquetas_estado', JSON.stringify(ESTADO, null, 1)); } catch (e) {} }
+}
+
 // ── listas de la izquierda
 function listaCambios() {
   const desde = new Date(($('desde').value || '2000-01-01') + 'T00:00:00');
@@ -487,6 +524,15 @@ function listaCambios() {
     // Como en el panel, las diferencias de centavos no cuentan.
     else if (typeof VISTOS[p.cod] === 'number' && VISTOS[p.cod] > 0 && Math.abs(VISTOS[p.cod] - p.p) >= 1)
       out.push({p, antes: VISTOS[p.cod], cuando: new Date().toISOString()});
+    // Fuera de la web: nuevo o con el precio cambiado desde que se vio por primera vez.
+    else if (p.origen) {
+      const v = (ESTADO.extrasVistos || {})[p.cod];
+      if (!v || v.p === null || v.p === undefined) out.push({p, cuando: (v && v.f) || new Date().toISOString()});
+      else if (Math.abs(v.p - p.p) >= 1) out.push({p, antes: v.p, cuando: new Date().toISOString()});
+    }
+    // Ya en la web, pero el panel todavia no lo vio nunca: es nuevo.
+    else if (!cam && VISTOS[p.cod] === undefined && Object.keys(VISTOS).length)
+      out.push({p, cuando: new Date().toISOString()});
   });
   // Los que dejaron de estar en oferta: el cartel tiene el precio con descuento.
   const ya = new Set(out.map(c => c.p.cod));
