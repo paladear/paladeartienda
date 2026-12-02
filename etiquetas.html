@@ -259,7 +259,7 @@ const fecha = iso => iso ? new Date(iso).toLocaleDateString('es-AR', {day: '2-di
 const esKg = nom => /X\s*KG|XKG|X\s*KILO|X\s*1\s*KG/i.test(nom);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
-let PRODS = [], PORCOD = {}, CAMBIOS = {}, FICHAS = {};
+let PRODS = [], PORCOD = {}, CAMBIOS = {}, FICHAS = {}, VISTOS = {};
 // presets: {seccion: {nombre: {cods, titulo, cols, f}}}; ultimas: {seccion: {cods, titulo, cols, f}}
 let ESTADO = {base: null, impresas: {}, nombres: {}, ofertaGlobal: 15, ofertaPct: {}, ofertasImpresas: {},
               presets: {}, ultimas: {}, tamanos: {}, por100: {}, vistosEnOferta: {}, semillas: {}};
@@ -424,6 +424,7 @@ async function cargar() {
       PRODS.push(prod); PORCOD[prod.cod] = prod;
     });
     CAMBIOS = panel.cambiosPrecio || {};
+    VISTOS = panel.preciosVistos || {};
     FICHAS = panel.fichas || {};
   } catch (e) { avisar('No pude leer los precios: ' + e.message, true); return; }
   ESTADO.presets = ESTADO.presets || {}; ESTADO.ultimas = ESTADO.ultimas || {};
@@ -480,6 +481,12 @@ function listaCambios() {
     const imp = ESTADO.impresas[p.cod], cam = CAMBIOS[p.cod];
     if (imp) { if (imp.p !== p.p) out.push({p, antes: imp.p, cuando: cam && cam.f, imp: imp.f}); }
     else if (cam && cam.f && new Date(cam.f) >= desde && cam.n === p.p) out.push({p, antes: cam.p, cuando: cam.f});
+    // cambiosPrecio lo escribe el panel recien cuando alguien lo abre. Si el precio
+    // cambio en E-Pyme y el panel todavia no se entero, el ultimo precio que vio
+    // (preciosVistos) es el que tiene el cartel: tambien cuenta como cambio.
+    // Como en el panel, las diferencias de centavos no cuentan.
+    else if (typeof VISTOS[p.cod] === 'number' && VISTOS[p.cod] > 0 && Math.abs(VISTOS[p.cod] - p.p) >= 1)
+      out.push({p, antes: VISTOS[p.cod], cuando: new Date().toISOString()});
   });
   // Los que dejaron de estar en oferta: el cartel tiene el precio con descuento.
   const ya = new Set(out.map(c => c.p.cod));
