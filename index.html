@@ -2249,18 +2249,30 @@ body.fab-escondido #backToTop{transform:translateY(96px) scale(.8);opacity:0!imp
   body.fab-escondido #cart-fab,body.fab-escondido #backToTop{transform:none}
 }
 </style>
-<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=29">
-<link rel="stylesheet" href="seasonal/christmas/juego-cartas.css?v=3">
+<link id="palXmasCss" rel="stylesheet" media="not all" href="seasonal/christmas/christmas.css?v=29">
+<link id="palXmasJuegoCss" rel="stylesheet" media="not all" href="seasonal/christmas/juego-cartas.css?v=3">
 <script src="seasonal/christmas/juego-cartas.js?v=5" defer></script>
 <script>
 /* Temporada navideña. Va ENCENDIDA en el HTML (clase en el body, CSS en el
    head, hero de diciembre en el <source>): asi se pinta navideña desde el
    primer frame. Antes se encendia por JS despues de este fetch y se veia la
    pagina sin navidad unos 400ms en cada carga.
-   Este bloque solo la APAGA si el panel dice que no corresponde. */
+   La Navidad queda APAGADA por defecto: solo se enciende si el panel la activa
+   o si el tester recibe ?navidad=1. Así no hay flash ni popup gigante residual. */
 (function(){
   var esTester=location.hostname==='localhost'||location.hostname==='127.0.0.1'||/-test(\/|$)/.test(location.pathname);
   var forzado=esTester?new URLSearchParams(location.search).get('navidad'):null;
+  function encender(){
+    document.documentElement.classList.remove('pal-sin-navidad');
+    var b=document.body;if(b)b.classList.add('pal-christmas');
+    ['palXmasCss','palXmasJuegoCss'].forEach(function(id){
+      var l=document.getElementById(id);if(l)l.media='all';
+    });
+    document.querySelectorAll('.min-home-hero picture [data-pal-original]').forEach(function(el){
+      if(el.tagName==='SOURCE')el.setAttribute('srcset','seasonal/christmas/hero-navidad.webp?v=3');
+      else el.setAttribute('src','seasonal/christmas/hero-nav-desktop.webp?v=2');
+    });
+  }
   function apagar(){
     document.documentElement.classList.add('pal-sin-navidad');
     var q=function(){
@@ -2274,17 +2286,17 @@ body.fab-escondido #backToTop{transform:translateY(96px) scale(.8);opacity:0!imp
     if(document.body)q();else document.addEventListener('DOMContentLoaded',q,{once:true});
   }
   if(forzado==='0'){apagar();return;}
-  if(forzado==='1')return;
+  if(forzado==='1'){encender();return;}
   fetch('catalogo-panel.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{};}).then(function(j){
     var n=j&&j.config&&j.config.temporadas&&j.config.temporadas.navidad||{};
     var ahora=Date.now(),desde=n.desde?Date.parse(n.desde):0,hasta=n.hasta?Date.parse(n.hasta):0;
     var activo=!!n.activo&&(!desde||ahora>=desde)&&(!hasta||ahora<hasta);
-    if(!activo)apagar();
+    if(activo)encender(); else apagar();
   }).catch(function(){});
 })();
 </script>
 </head>
-<body class="hv-home min-redesign pal-christmas">
+<body class="hv-home min-redesign">
 
 <div id="loadingOverlay">
   <div class="loader-bubbles" aria-hidden="true">
@@ -3247,8 +3259,8 @@ body.min-redesign.hv-home .min-home-hero>picture img{object-fit:cover;object-pos
 <div id="homeView">
   <section class="min-home-hero" aria-label="Descubrí el placer de Paladear">
     <picture>
-      <source media="(max-width:767px)" srcset="seasonal/christmas/hero-navidad.webp?v=3" data-pal-original="home-hero-minorista-mobile-v12.webp">
-      <img src="seasonal/christmas/hero-nav-desktop.webp?v=2" data-pal-original="home-hero-minorista-desktop-v6.webp" alt="Mesa navideña con productos Paladear: bolsa, frutos secos y bolitas de Navidad" fetchpriority="high" decoding="async">
+      <source media="(max-width:767px)" srcset="home-hero-minorista-mobile-v12.webp" data-pal-original="home-hero-minorista-mobile-v12.webp">
+      <img src="home-hero-minorista-desktop-v6.webp" data-pal-original="home-hero-minorista-desktop-v6.webp" alt="Productos Paladear" fetchpriority="high" decoding="async">
     </picture>
     <div class="min-home-hero-copy">
       <h1><span class="hero-may">Descubrí el</span><span class="hero-may">placer de</span><span class="min-brand-line"><i class="min-brand-word" aria-hidden="true"></i><b class="min-brand-punto" aria-hidden="true">.</b><i class="min-visually-hidden">Paladear.</i></span></h1>
