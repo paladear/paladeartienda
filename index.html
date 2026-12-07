@@ -10183,7 +10183,11 @@ window.copiarLinkParaNavegador = function() {
   .descb-copy strong{letter-spacing:-.01em}
 }
 @media(min-width:768px){
-  .min-redesign .descb-banner{height:clamp(270px,21.5vw,330px)!important;min-height:270px!important}
+  /* El texto de adentro ocupa 98px y la caja media 270: quedaban 86px de crema
+     vacia arriba y otros 86 abajo. Se baja el alto para que la franja acompañe
+     al contenido; la ilustracion de los costados va con object-fit:cover y
+     sigue entrando. */
+  .min-redesign .descb-banner{height:clamp(190px,15vw,240px)!important;min-height:190px!important}
   .min-redesign .descb-art{object-fit:cover!important;object-position:center!important}
   .min-redesign .descb-banner::before{
     left:50%!important;top:50%!important;width:min(760px,57vw)!important;height:74%!important;aspect-ratio:auto!important;
