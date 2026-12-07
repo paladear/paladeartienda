@@ -2249,9 +2249,9 @@ body.fab-escondido #backToTop{transform:translateY(96px) scale(.8);opacity:0!imp
   body.fab-escondido #cart-fab,body.fab-escondido #backToTop{transform:none}
 }
 </style>
-<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=29">
+<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=30">
 <link id="palXmasJuegoCss" rel="stylesheet" href="seasonal/christmas/juego-cartas.css?v=4">
-<script src="seasonal/christmas/juego-cartas.js?v=7" defer></script>
+<script src="seasonal/christmas/juego-cartas.js?v=8" defer></script>
 <!-- Temporada navideña: va escrita DIRECTO en el HTML —el CSS de arriba, la
      clase pal-christmas del body y las fotos de diciembre en el <picture>—, asi
      la pagina se pinta navideña desde el primer frame.
@@ -11325,7 +11325,14 @@ body.min-redesign:not(.hv-home):not(.hv-ofertas):not(.hv-favoritos) #mainContain
 
     ov.querySelector('.pxpop-x').onclick=cerrar;
 
-    ov.querySelector('.pxpop-img').onclick=irAProductos;
+    ov.querySelector('.pxpop-img').onclick=function(e){
+      /* La pieza trae una X dibujada arriba a la derecha. Como el click lo toma
+         la imagen entera, tocar esa X llevaba a productos en vez de cerrar.
+         Si el toque cae en esa esquina, cierra y deja al cliente en el home. */
+      var r=this.getBoundingClientRect();
+      if((e.clientX-r.left)/r.width > 0.84 && (e.clientY-r.top)/r.height < 0.17){ cerrar(); return; }
+      irAProductos();
+    };
     ov.addEventListener('click',function(e){ if(e.target===ov)cerrar(); });
     document.addEventListener('keydown',porTecla);
 
