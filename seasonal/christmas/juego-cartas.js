@@ -345,7 +345,9 @@
     if (lento) return;
     var ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr;
-    var colores = ['#f3d48a', '#e0b44c', '#c8333a', '#ffffff', '#2f7d4f'], P = [];
+    /* Azul y dorado, la paleta de la marca. Antes era el rojo/verde/blanco de
+       la navidad generica y no pegaba con las cartas ni con los fuegos. */
+    var colores = ['#f3d48a', '#e0b44c', '#c9a227', '#3a6f99', '#1e4a6d', '#8ab8d8'], P = [];
     var ox = cv.width / 2, oy = cv.height * 0.42;
     for (var i = 0; i < 150; i++) {
       var ang = Math.random() * Math.PI * 2, vel = (4 + Math.random() * 9) * dpr;
