@@ -2251,7 +2251,7 @@ body.fab-escondido #backToTop{transform:translateY(96px) scale(.8);opacity:0!imp
 </style>
 <link id="palXmasCss" rel="stylesheet" media="not all" href="seasonal/christmas/christmas.css?v=29">
 <link id="palXmasJuegoCss" rel="stylesheet" media="not all" href="seasonal/christmas/juego-cartas.css?v=3">
-<script src="seasonal/christmas/juego-cartas.js?v=5" defer></script>
+<script src="seasonal/christmas/juego-cartas.js?v=6" defer></script>
 <script>
 /* Temporada navideña. Va ENCENDIDA en el HTML (clase en el body, CSS en el
    head, hero de diciembre en el <source>): asi se pinta navideña desde el
@@ -8708,7 +8708,16 @@ function _coTotalPedido(){
    solo, el YA rebajado: una compra de $85.000 que con lista 2 pasa a pagar
    $72.000 caia por debajo del minimo, el juego la leia como nivel A y volvia a
    aplicar el 15% que ya no corresponde arriba de $80.000. */
-function _coNavidad(){ return (window.palJuego && _coVenta === 'minorista') ? palJuego.premio(_coBaseVolumen(), _coTotalPedido()) : null; }
+function _coNavidad(){
+  if (!window.palJuego || _coVenta !== 'minorista') return null;
+  var premio = palJuego.premio(_coBaseVolumen(), _coTotalPedido());
+  /* El 5% en efectivo no se acumula con el premio porcentual navideño. El
+     efectivo se coordina aparte; acá evitamos mostrar/aplicar ambos juntos.
+     Solo afecta a los descuentos (d5/d10/d15): los regalos fisicos —vino,
+     confituras, gift card— tienen desc=0 y se conservan igual. */
+  if (premio && premio.desc && _coPagoActual() === 'efectivo') return null;
+  return premio;
+}
 window._coRefrescarNavidad = function(){ _coRenderSummary(); _coRenderEnvio(); };
 
 /* costo: 0 sin cargo | >0 lo que se cobra | null no se puede calcular todavia
@@ -8799,7 +8808,10 @@ window._coRenderEnvio = _coRenderEnvio;
   document.addEventListener('change', function(ev){
     if (!ev.target) return;
     if (ev.target.name === 'coDirSel') { _coActualizarCargo(); _coRenderEnvio(); }
-    if (ev.target.name === 'coPago') _coRenderEnvio();
+    /* Al cambiar el metodo de pago hay que redibujar TAMBIEN el resumen: con
+       efectivo el premio porcentual deja de aplicarse, y si solo se refresca el
+       envio el total en pantalla queda distinto del que se manda por WhatsApp. */
+    if (ev.target.name === 'coPago') _coRefrescarNavidad();
   });
 })();
 
