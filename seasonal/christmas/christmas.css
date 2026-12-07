@@ -125,12 +125,12 @@ body.pal-christmas .bnav{grid-template-columns:repeat(4,minmax(0,1fr))!important
 /* Empujado el texto abajo del menu, el hero 16:9 queda muy bajo en ventanas
    chicas (528px de alto a 938 de ancho) y el boton "Ver productos" caia sobre
    la crema. Debajo de 1024 el hero se hace mas alto para que entre entero. */
-@media(max-width:1023px){
+@media(min-width:768px) and (max-width:1023px){
   body.pal-christmas.min-redesign.hv-home .min-home-hero{aspect-ratio:16/11!important;height:auto!important}
 }
 /* Y el titulo baja de tamaño mientras el hero sigue siendo angosto: a 44px las
    tres lineas no entraban entre el menu y la onda crema. */
-@media(max-width:1199px){
+@media(min-width:768px) and (max-width:1199px){
   body.pal-christmas.min-redesign.hv-home .min-home-hero-copy h1{font-size:clamp(28px,3.5vw,40px)!important}
   body.pal-christmas.min-redesign.hv-home .min-home-hero-copy p{font-size:14px!important;margin-top:8px!important}
 }
