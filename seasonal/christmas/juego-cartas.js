@@ -219,13 +219,20 @@
     mesa.style.height = Hm + 'px';
     var cx = (W - cw) / 2, cy = (Hm - ch) / 2;
     var grande = Math.max(1.2, Math.min((Hm * 0.96) / ch, (W * 0.62) / cw, 2.1));
+    /* La carta se DIBUJA a cw*RES px y despues se achica otro tanto con scale:
+       se ve exactamente igual, pero el navegador la rasteriza RES veces mas
+       grande. Antes la caja medía 150px y la elegida se estiraba hasta 2,1x:
+       en una pantalla Retina eso es agrandar el bitmap casi al doble y las
+       letras de la carta se veian borrosas. will-change:transform mantiene la
+       capa, asi que el navegador no vuelve a dibujarla nitida por su cuenta. */
+    var RES = 3;
     var slotX = [cx - cw - gap, cx, cx + cw + gap], slotR = [-7, 0, 7], slotY = [cy + 6, cy - 4, cy + 6];
 
     var cartas = [0, 1, 2].map(function (i) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'pj-carta';
-      b.style.width = cw + 'px'; b.style.height = ch + 'px';
+      b.style.width = (cw * RES) + 'px'; b.style.height = (ch * RES) + 'px';
       b.setAttribute('aria-label', 'Carta ' + (i + 1));
       b.disabled = true;
       b.innerHTML = '<span class="pj-flota"><span class="pj-in">' +
@@ -236,8 +243,12 @@
       return b;
     });
     function pos(c, x, y, r, s, dur, curva) {
+      /* La caja es RES veces mas grande y el scale la devuelve a su tamaño: como
+         el origen es el centro, hay que correr la traslacion medio sobrante para
+         que la carta caiga en el mismo lugar de siempre. */
+      var dx = cw * (RES - 1) / 2, dy = ch * (RES - 1) / 2;
       c.style.transition = dur ? 'transform ' + (lento ? 0.12 : dur) + 's ' + (curva || 'cubic-bezier(.2,.85,.25,1)') + ', opacity .4s' : 'none';
-      c.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + s + ')';
+      c.style.transform = 'translate(' + (x - dx) + 'px,' + (y - dy) + 'px) rotate(' + r + 'deg) scale(' + (s / RES) + ')';
       c._x = x; c._y = y;
     }
     var rnd = function (a, b) { return a + Math.random() * (b - a); };
