@@ -61,6 +61,23 @@
     i.src = CARPETA + 'cartas/reverso.webp?v=5';
   });
   var img = function (n) { return CARPETA + 'cartas/' + n + '.webp?v=5'; };
+  /* Tener los bytes no alcanza: si la imagen no esta DECODIFICADA, el primer
+     frame del giro pinta la cara vacia y la carta se ve invisible. decode()
+     avisa cuando ya se puede pintar sin trabar el hilo. */
+  var listas = {};
+  function precargar(n) {
+    if (listas[n]) return listas[n];
+    var i = new Image();
+    i.src = img(n);
+    listas[n] = i.decode ? i.decode().catch(function () {})
+                         : new Promise(function (ok) { i.onload = i.onerror = function () { ok(); }; });
+    return listas[n];
+  }
+  /* Nunca esperar de mas: si la red esta lenta se gira igual pasado el tope, y
+     el fondo crema de .pj-cara tapa el hueco hasta que la imagen llegue. */
+  function lista(n, tope) {
+    return Promise.race([precargar(n), new Promise(function (r) { setTimeout(r, tope || 450); })]);
+  }
   var fmt = function (n) { return Math.round(n).toLocaleString('es-AR'); };
   var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var esperar = function (ms) { return new Promise(function (r) { setTimeout(r, lento ? Math.min(ms, 120) : ms); }); };
@@ -144,7 +161,7 @@
     /* Los premios se bajan en segundo plano; el reverso ya viene pedido desde
        que cargo la pagina. 'segui' se suma aparte porque ya no se sortea pero
        igual se muestra en alguna de las cartas que no se eligieron. */
-    pool.concat(['segui']).forEach(function (k) { if (PREMIOS[k]) new Image().src = img(PREMIOS[k].img); });
+    pool.concat(['segui']).forEach(function (k) { if (PREMIOS[k]) precargar(PREMIOS[k].img); });
 
     var antes = leer().A, perdes = nv === 'B' && antes && antes !== 'segui';
     var ov = document.createElement('div');
@@ -289,6 +306,7 @@
       pos(c, cx, cy, 0, grande, 0.6, 'cubic-bezier(.3,1.25,.5,1)');
       c.querySelector('.pj-frente img').src = img(PREMIOS[k].img);
       await esperar(560);
+      await lista(PREMIOS[k].img);
       c.classList.add('pj-girada');
       await esperar(430);
       c.classList.add('pj-brilla');
@@ -311,31 +329,15 @@
          veces ocupa uno de los dos lugares que quedaron. */
       if (Math.random() < 0.5) resto[Math.floor(Math.random() * 2)] = 'segui';
       otras.forEach(function (o, i) {
-        o.querySelector('.pj-frente img').src = img(PREMIOS[resto[i % resto.length] || 'segui'].img);
-        setTimeout(function () { o.classList.add('pj-girada'); }, i * 220);
+        var n = PREMIOS[resto[i % resto.length] || 'segui'].img;
+        o.querySelector('.pj-frente img').src = img(n);
+        /* Antes el giro salia en el mismo tick que el src (i*220 vale 0 para la
+           primera): si la imagen no estaba lista, se veia la carta vacia. */
+        lista(n).then(function () {
+          setTimeout(function () { o.classList.add('pj-girada'); }, i * 220);
+        });
       });
     }
-  }
-
-  // ── nieve de fondo ─────────────────────────────────────────────────
-  function copos(cv) {
-    var ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), vivo = true, P = [];
-    function medir() { cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr; }
-    medir(); window.addEventListener('resize', medir);
-    var n = lento ? 0 : Math.round(Math.min(90, cv.clientWidth / 6));
-    for (var i = 0; i < n; i++) P.push({ x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 2.2, v: 0.0006 + Math.random() * 0.0014, o: Math.random() * 6 });
-    (function paso(t) {
-      if (!vivo) return;
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.fillStyle = 'rgba(255,255,255,.75)';
-      P.forEach(function (p) {
-        p.y += p.v; if (p.y > 1.02) { p.y = -0.02; p.x = Math.random(); }
-        var x = (p.x + Math.sin(t / 1600 + p.o) * 0.012) * cv.width;
-        ctx.beginPath(); ctx.arc(x, p.y * cv.height, p.r * dpr, 0, 6.283); ctx.fill();
-      });
-      requestAnimationFrame(paso);
-    })(0);
-    return { parar: function () { vivo = false; window.removeEventListener('resize', medir); } };
   }
 
   // ── papelitos al ganar ─────────────────────────────────────────────
