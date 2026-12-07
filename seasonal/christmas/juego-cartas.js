@@ -36,9 +36,9 @@
     d15: { img: 'descuento-15', pct: 15, titulo: '¡Ganaste 15% OFF!', corto: '15% OFF navideño' },
     vino: { img: 'vinos', titulo: '¡Ganaste un vino!', corto: 'Vino de regalo',
             sub: 'Va de regalo junto con tu pedido.', msg: 'Un vino de regalo' },
-    caja: { img: 'caja-dulce', titulo: '¡Ganaste una caja dulce!', corto: 'Caja dulce de regalo',
-            sub: 'Nueces confitadas y maní con chocolate, de regalo junto con tu pedido.',
-            msg: 'Caja dulce (nueces confitadas y maní con chocolate)' },
+    caja: { img: 'caja-dulce', titulo: '¡Ganaste confituras!', corto: 'Confituras de regalo',
+            sub: 'De regalo junto con tu pedido.',
+            msg: 'Confituras' },
     /* La Gift Card NO se descuenta de esta compra: vale para el proximo pedido.
        Tecnicamente ya era asi (sin `pct`, el descuento es 0), pero el texto no
        lo decia y se podia entender al reves. */
@@ -58,9 +58,9 @@
   var dorsoListo = new Promise(function (ok) {
     var i = new Image();
     i.onload = i.onerror = function () { ok(); };
-    i.src = CARPETA + 'cartas/reverso.webp?v=4';
+    i.src = CARPETA + 'cartas/reverso.webp?v=5';
   });
-  var img = function (n) { return CARPETA + 'cartas/' + n + '.webp?v=4'; };
+  var img = function (n) { return CARPETA + 'cartas/' + n + '.webp?v=5'; };
   var fmt = function (n) { return Math.round(n).toLocaleString('es-AR'); };
   var lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var esperar = function (ms) { return new Promise(function (r) { setTimeout(r, lento ? Math.min(ms, 120) : ms); }); };
