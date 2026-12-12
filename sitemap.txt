@@ -1,7 +1,7 @@
 https://paladear.com.ar/
 https://paladear.com.ar/catalogo.html
-https://paladear.com.ar/c/aceites-y-vinagres/
 https://paladear.com.ar/c/suplementos/
+https://paladear.com.ar/c/aceites-y-vinagres/
 https://paladear.com.ar/c/paladear-home/
 https://paladear.com.ar/c/aceitunas/
 https://paladear.com.ar/c/especias/
@@ -24,6 +24,7 @@ https://paladear.com.ar/c/bebidas/
 https://paladear.com.ar/c/mantecas-y-pastas/
 https://paladear.com.ar/c/tomate/
 https://paladear.com.ar/c/productos-de-frio/
+https://paladear.com.ar/p/aceite-de-cannabis-en-gotas-5100/
 https://paladear.com.ar/p/aceite-de-coco-neutro-2265/
 https://paladear.com.ar/p/aceite-de-coco-neutro-2141/
 https://paladear.com.ar/p/aceite-de-coco-virgen-2142/
@@ -50,6 +51,7 @@ https://paladear.com.ar/p/aceite-puro-de-arnica-2493/
 https://paladear.com.ar/p/aceite-puro-de-ricino-2352/
 https://paladear.com.ar/p/aceite-puro-de-rosa-mosqueta-5043/
 https://paladear.com.ar/p/aceitero-spray-2006/
+https://paladear.com.ar/p/aceitunas-griegas-1024/
 https://paladear.com.ar/p/aceitunas-griegas-1025/
 https://paladear.com.ar/p/aceitunas-rellenas-1036/
 https://paladear.com.ar/p/aceitunas-verdes-n-00-1043/
@@ -97,6 +99,7 @@ https://paladear.com.ar/p/arandanos-congelados-1126/
 https://paladear.com.ar/p/arandanos-deshidratados-1127/
 https://paladear.com.ar/p/arroz-basmati-5089/
 https://paladear.com.ar/p/arroz-integral-1131/
+https://paladear.com.ar/p/arroz-yamani-1133/
 https://paladear.com.ar/p/ashwagandha-2073/
 https://paladear.com.ar/p/ashwagandha-2411/
 https://paladear.com.ar/p/avellanas-con-chocolate-2010/
@@ -534,6 +537,7 @@ https://paladear.com.ar/p/salsa-de-soja-1571/
 https://paladear.com.ar/p/salsa-inglesa-2502/
 https://paladear.com.ar/p/salsa-jalapeno-roja-1573/
 https://paladear.com.ar/p/salsa-jalapeno-verde-1683/
+https://paladear.com.ar/p/salsa-picante-5099/
 https://paladear.com.ar/p/salsa-tahine-2144/
 https://paladear.com.ar/p/salsa-teriyaki-1575/
 https://paladear.com.ar/p/salvado-de-avena-1576/
@@ -594,6 +598,7 @@ https://paladear.com.ar/p/tutucas-sin-azucar-1636/
 https://paladear.com.ar/p/unguento-hidratante-5061/
 https://paladear.com.ar/p/valeriana-2175/
 https://paladear.com.ar/p/valeriana-2375/
+https://paladear.com.ar/p/vela-en-lata-mandala-chica-2516/
 https://paladear.com.ar/p/vermut-2392/
 https://paladear.com.ar/p/vinagre-de-alcohol-1637/
 https://paladear.com.ar/p/vinagre-de-manzana-1638/
