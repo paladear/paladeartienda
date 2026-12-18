@@ -178,7 +178,7 @@ dialog p{margin:0 0 6px}
             <option value="">Todos los rubros</option></select><span id="cuenta"></span>
           <button type="button" class="btn" id="marcarTodos">Marcar todos</button>
           <button type="button" class="btn" id="desmarcarTodos">Desmarcar</button>
-          <button type="button" class="btn" id="noImprimir" title="Los marcados de esta lista dejan de aparecer para imprimir. Siguen en Listas A4.">No imprimir más</button>
+          <button type="button" class="btn" id="noImprimir" title="Los marcados de esta lista no aparecen para imprimir hasta que cambien de precio. Siguen en Listas A4.">No imprimir</button>
           <button type="button" class="btn" id="devolverTodos" hidden>Devolver todos</button></div>
       </div>
       <div class="lista" id="lista"></div>
@@ -449,6 +449,8 @@ async function cargar() {
   ESTADO.presets = ESTADO.presets || {}; ESTADO.ultimas = ESTADO.ultimas || {};
   ESTADO.tamanos = ESTADO.tamanos || {}; ESTADO.por100 = ESTADO.por100 || {};
   ESTADO.noImprimir = ESTADO.noImprimir || {};
+  // Los primeros se anotaron solo con la fecha: se toma el precio de hoy.
+  Object.keys(ESTADO.noImprimir).forEach(c => { if (typeof ESTADO.noImprimir[c] === 'string' && PORCOD[c]) ESTADO.noImprimir[c] = marcaOculto(c); });
   repasarOfertas();
   repasarExtras();
   const d = ESTADO.base ? new Date(ESTADO.base) : new Date(Date.now() - 7 * 864e5);
@@ -522,8 +524,15 @@ function repasarExtras() {
 
 // ── productos que no llevan etiqueta propia (por ejemplo los suplementos, que van
 // en una lista). No aparecen en Etiquetas ni en Ofertas; en Listas A4 si.
-const oculto = (cod, sec) => (sec || SEC) !== 'li' && !!(ESTADO.noImprimir && ESTADO.noImprimir[cod]);
-const listaOcultos = () => PRODS.filter(p => ESTADO.noImprimir[p.cod]);
+// No es para siempre: se guarda el precio (y la oferta) que tenian al sacarlos, y
+// si algo de eso cambia vuelven a aparecer solos.
+const ofertaHoy = cod => enOfertaPanel(cod) ? pctDe(cod) : 0;
+const marcaOculto = cod => ({p: PORCOD[cod].p, o: ofertaHoy(cod), f: hoyISO()});
+const cambioPrecioOculto = p => { const n = ESTADO.noImprimir[p.cod]; return !!n && Math.abs(n.p - p.p) >= 1; };
+const sigueOculto = cod => { const n = ESTADO.noImprimir && ESTADO.noImprimir[cod], p = PORCOD[cod];
+  return !!(n && p) && !cambioPrecioOculto(p) && n.o === ofertaHoy(cod); };
+const oculto = (cod, sec) => (sec || SEC) !== 'li' && sigueOculto(cod);
+const listaOcultos = () => PRODS.filter(p => sigueOculto(p.cod));
 function guardarOcultos(msg, aviso) {
   guardarEstado(msg).then(() => { if (TOKEN) avisar(aviso); })
     .catch(e => avisar('No pude guardarlo: ' + e.message + '. Probá de nuevo.', true));
@@ -537,12 +546,12 @@ $('noImprimir').addEventListener('click', () => {
   const nombres = cods.slice(0, 6).map(c => '· ' + nombreDe(PORCOD[c])).join('\n') +
     (cods.length > 6 ? '\n· y ' + (cods.length - 6) + ' más' : '');
   if (!confirm('¿Dejo de mostrar ' + cuantos(cods.length) + ' para imprimir?\n\n' + nombres +
-    '\n\nEn Listas A4 siguen estando. Los podés devolver desde «No imprimir».')) return;
-  const ahora = hoyISO(), fuera = new Set(cods);
-  cods.forEach(c => { ESTADO.noImprimir[c] = ahora; });
+    '\n\nSi cambian de precio vuelven a aparecer solos. En Listas A4 siguen estando.')) return;
+  const fuera = new Set(cods);
+  cods.forEach(c => { ESTADO.noImprimir[c] = marcaOculto(c); });
   ['et', 'of'].forEach(k => { COLA[k] = COLA[k].filter(c => !fuera.has(c)); });
   FOCO = null; guardarColas(); pintarTodo(true);
-  guardarOcultos('Etiquetas: no imprimir más (' + cods.length + ')', cuantos(cods.length) + ' en «No imprimir».');
+  guardarOcultos('Etiquetas: no imprimir hasta que cambien (' + cods.length + ')', cuantos(cods.length) + ' en «No imprimir».');
 });
 function devolver(cods) {
   cods.forEach(c => { delete ESTADO.noImprimir[c]; });
@@ -560,7 +569,9 @@ function listaCambios() {
   const out = [];
   PRODS.forEach(p => {
     const imp = ESTADO.impresas[p.cod], cam = CAMBIOS[p.cod];
-    if (imp) { if (imp.p !== p.p) out.push({p, antes: imp.p, cuando: cam && cam.f, imp: imp.f}); }
+    // Estaba en «No imprimir» y cambio de precio: sale igual.
+    if (cambioPrecioOculto(p)) out.push({p, antes: ESTADO.noImprimir[p.cod].p, cuando: (cam && cam.n === p.p && cam.f) || hoyISO()});
+    else if (imp) { if (imp.p !== p.p) out.push({p, antes: imp.p, cuando: cam && cam.f, imp: imp.f}); }
     else if (cam && cam.f && new Date(cam.f) >= desde && cam.n === p.p) out.push({p, antes: cam.p, cuando: cam.f});
     // cambiosPrecio lo escribe el panel recien cuando alguien lo abre. Si el precio
     // cambio en E-Pyme y el panel todavia no se entero, el ultimo precio que vio
@@ -614,14 +625,14 @@ function pintarIzq() {
   ORDEN_IZQ = filas.map(c => c.p);
   caja.textContent = '';
   const enOcultos = FUENTE[SEC] === 'ocultos', marcados = filas.filter(x => cola.has(x.p.cod)).length;
-  $('cuenta').textContent = enOcultos ? cuantos(filas.length) + ' sin etiqueta propia'
+  $('cuenta').textContent = enOcultos ? cuantos(filas.length) + ' · vuelven solos si cambia el precio'
     : filas.length + ' productos · ' + marcados + ' marcados';
   $('marcarTodos').hidden = $('desmarcarTodos').hidden = enOcultos;
   $('noImprimir').hidden = enOcultos || SEC === 'li'; $('noImprimir').disabled = !marcados;
   $('devolverTodos').hidden = !enOcultos || !filas.length;
   if (!filas.length) {
     caja.innerHTML = '<div class="vacio">' + (FUENTE[SEC] === 'inicio' ? 'Tocá el buscador para ver todos los productos.'
-      : enOcultos && !$('rubro').value ? 'Para sacar productos de la impresión, marcalos en «Todos» y tocá «No imprimir más».'
+      : enOcultos && !$('rubro').value ? 'Para sacar productos de la impresión, marcalos en «Todos» y tocá «No imprimir».'
       : FUENTE[SEC] === 'cambios' ? 'No hay precios nuevos para imprimir.' : 'No encontré nada.') + '</div>';
     return;
   }
@@ -1030,6 +1041,7 @@ $('anotar').addEventListener('click', async () => {
     const p = PORCOD[cod]; if (!p) return;
     if (sec === 'et') {
       ESTADO.impresas[cod] = {p: p.p, f: ahora};
+      delete ESTADO.noImprimir[cod];   // ahora tiene etiqueta propia: se controla como las demas
       // ya tiene el cartel con el precio normal: deja de figurar como oferta terminada
       if (ESTADO.vistosEnOferta && ESTADO.vistosEnOferta[cod] && ESTADO.vistosEnOferta[cod].fin) {
         delete ESTADO.vistosEnOferta[cod];
