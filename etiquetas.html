@@ -71,6 +71,8 @@ small.tam{color:var(--banda);font-weight:700;margin-left:4px}
 .chip{display:inline-block;font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:4px;background:var(--cielo);
   color:var(--banda);text-transform:uppercase;letter-spacing:.03em}
 .chip.sube{background:#fdecea;color:var(--mal)} .chip.baja{background:#e6f4ea;color:var(--ok)}
+.prod.fuera{cursor:default;grid-template-columns:1fr auto}
+.prod.fuera .d{grid-column:1 / -1}
 .vacio{color:var(--tenue);padding:24px 14px;text-align:center}
 
 /* derecha: opciones, vista previa e imprimir */
@@ -175,7 +177,9 @@ dialog p{margin:0 0 6px}
         <div class="acc"><select id="rubro" style="padding:4px 6px;border:1px solid var(--linea);border-radius:6px;max-width:46%">
             <option value="">Todos los rubros</option></select><span id="cuenta"></span>
           <button type="button" class="btn" id="marcarTodos">Marcar todos</button>
-          <button type="button" class="btn" id="desmarcarTodos">Desmarcar</button></div>
+          <button type="button" class="btn" id="desmarcarTodos">Desmarcar</button>
+          <button type="button" class="btn" id="noImprimir" title="Los marcados de esta lista dejan de aparecer para imprimir. Siguen en Listas A4.">No imprimir más</button>
+          <button type="button" class="btn" id="devolverTodos" hidden>Devolver todos</button></div>
       </div>
       <div class="lista" id="lista"></div>
     </section>
@@ -262,12 +266,13 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', 
 let PRODS = [], PORCOD = {}, CAMBIOS = {}, FICHAS = {}, VISTOS = {};
 // presets: {seccion: {nombre: {cods, titulo, cols, f}}}; ultimas: {seccion: {cods, titulo, cols, f}}
 let ESTADO = {base: null, impresas: {}, nombres: {}, ofertaGlobal: 15, ofertaPct: {}, ofertasImpresas: {},
-              presets: {}, ultimas: {}, tamanos: {}, por100: {}, vistosEnOferta: {}, semillas: {}, extrasVistos: {}};
+              presets: {}, ultimas: {}, tamanos: {}, por100: {}, vistosEnOferta: {}, semillas: {}, extrasVistos: {}, noImprimir: {}};
 let SHA = null;
 let SEC = 'et';
 // Etiquetas abre en los ultimos productos que cambiaron de precio; Ofertas en los que estan en oferta.
 // El listado entero ('todos') aparece recien al tocar el buscador, como en E-Codbar.
-const FUENTES = {et: [['cambios', 'Cambiaron'], ['todos', 'Todos']], of: [['ofertas', 'En oferta'], ['todos', 'Todos']],
+const FUENTES = {et: [['cambios', 'Cambiaron'], ['todos', 'Todos'], ['ocultos', 'No imprimir']],
+                 of: [['ofertas', 'En oferta'], ['todos', 'Todos'], ['ocultos', 'No imprimir']],
                  li: [['ofertas', 'En oferta'], ['todos', 'Todos']]};
 const FUENTE_INICIAL = {et: 'cambios', of: 'ofertas', li: 'inicio'};
 let FUENTE = Object.assign({}, FUENTE_INICIAL);
@@ -377,7 +382,11 @@ async function leerEstado() {
   if (TOKEN) {
     try {
       const r = await api(ARCHIVO + '?ref=main');
-      if (r.status === 404) return;
+      if (r.status === 404) {
+        // Todavia no hay nada guardado para todas las compus: vale lo que se anoto en esta.
+        try { const l = JSON.parse(localStorage.getItem('etiquetas_estado') || 'null'); if (l) ESTADO = Object.assign(ESTADO, l); } catch (e) {}
+        return;
+      }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json(); SHA = j.sha;
       ESTADO = Object.assign(ESTADO, JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g, ''))))));
@@ -439,6 +448,7 @@ async function cargar() {
   } catch (e) { avisar('No pude leer los precios: ' + e.message, true); return; }
   ESTADO.presets = ESTADO.presets || {}; ESTADO.ultimas = ESTADO.ultimas || {};
   ESTADO.tamanos = ESTADO.tamanos || {}; ESTADO.por100 = ESTADO.por100 || {};
+  ESTADO.noImprimir = ESTADO.noImprimir || {};
   repasarOfertas();
   repasarExtras();
   const d = ESTADO.base ? new Date(ESTADO.base) : new Date(Date.now() - 7 * 864e5);
@@ -446,7 +456,7 @@ async function cargar() {
   $('pctGlobal').value = ESTADO.ofertaGlobal || 15;
   [...new Set(PRODS.map(p => p.rubro))].sort()
     .forEach(r => $('rubro').append(new Option(r.charAt(0) + r.slice(1).toLowerCase(), r)));
-  Object.keys(COLA).forEach(k => { COLA[k] = (COLA[k] || []).filter(c => PORCOD[c]); });
+  Object.keys(COLA).forEach(k => { COLA[k] = (COLA[k] || []).filter(c => PORCOD[c] && !oculto(c, k)); });
   avisar(PRODS.length + ' productos · ' + PRODS.filter(p => enOfertaPanel(p.cod)).length + ' en oferta · ' +
     Object.keys(ESTADO.impresas).length + ' etiquetas anotadas' +
     (TOKEN ? '' : ' · sin la clave del panel: lo que anotes queda solo en esta compu'));
@@ -510,6 +520,40 @@ function repasarExtras() {
   else { try { localStorage.setItem('etiquetas_estado', JSON.stringify(ESTADO, null, 1)); } catch (e) {} }
 }
 
+// ── productos que no llevan etiqueta propia (por ejemplo los suplementos, que van
+// en una lista). No aparecen en Etiquetas ni en Ofertas; en Listas A4 si.
+const oculto = (cod, sec) => (sec || SEC) !== 'li' && !!(ESTADO.noImprimir && ESTADO.noImprimir[cod]);
+const listaOcultos = () => PRODS.filter(p => ESTADO.noImprimir[p.cod]);
+function guardarOcultos(msg, aviso) {
+  guardarEstado(msg).then(() => { if (TOKEN) avisar(aviso); })
+    .catch(e => avisar('No pude guardarlo: ' + e.message + '. Probá de nuevo.', true));
+}
+const cuantos = n => n + (n === 1 ? ' producto' : ' productos');
+// Solo los marcados que se ven en la lista de la izquierda: lo demas que haya en la hoja no se toca.
+const marcadosVisibles = () => filasIzq().map(c => c.p.cod).filter(c => COLA[SEC].includes(c));
+$('noImprimir').addEventListener('click', () => {
+  const cods = marcadosVisibles();
+  if (!cods.length) return;
+  const nombres = cods.slice(0, 6).map(c => '· ' + nombreDe(PORCOD[c])).join('\n') +
+    (cods.length > 6 ? '\n· y ' + (cods.length - 6) + ' más' : '');
+  if (!confirm('¿Dejo de mostrar ' + cuantos(cods.length) + ' para imprimir?\n\n' + nombres +
+    '\n\nEn Listas A4 siguen estando. Los podés devolver desde «No imprimir».')) return;
+  const ahora = hoyISO(), fuera = new Set(cods);
+  cods.forEach(c => { ESTADO.noImprimir[c] = ahora; });
+  ['et', 'of'].forEach(k => { COLA[k] = COLA[k].filter(c => !fuera.has(c)); });
+  FOCO = null; guardarColas(); pintarTodo(true);
+  guardarOcultos('Etiquetas: no imprimir más (' + cods.length + ')', cuantos(cods.length) + ' en «No imprimir».');
+});
+function devolver(cods) {
+  cods.forEach(c => { delete ESTADO.noImprimir[c]; });
+  pintarTodo(true);
+  guardarOcultos('Etiquetas: vuelven a imprimirse (' + cods.length + ')', 'De nuevo para imprimir: ' + cuantos(cods.length) + '.');
+}
+$('devolverTodos').addEventListener('click', () => {
+  const cods = filasIzq().map(c => c.p.cod);
+  if (cods.length && confirm('¿Vuelvo a mostrar ' + cuantos(cods.length) + ' para imprimir?')) devolver(cods);
+});
+
 // ── listas de la izquierda
 function listaCambios() {
   const desde = new Date(($('desde').value || '2000-01-01') + 'T00:00:00');
@@ -543,23 +587,25 @@ function listaCambios() {
     if (ya.has(cod)) { const c = out.find(x => x.p.cod === cod); c.finOferta = v.pct || 15; c.antes = antes; c.cuando = v.fin; return; }
     out.push({p, antes, cuando: v.fin, finOferta: v.pct || 15});
   });
-  return out.sort((a, b) => String(b.cuando || '').localeCompare(String(a.cuando || '')));
+  return out.filter(c => !oculto(c.p.cod)).sort((a, b) => String(b.cuando || '').localeCompare(String(a.cuando || '')));
 }
-const listaOfertas = () => PRODS.filter(p => enOfertaPanel(p.cod));
+const listaOfertas = () => PRODS.filter(p => enOfertaPanel(p.cod) && !oculto(p.cod));
 function filasIzq() {
   const r = $('rubro').value;
   const pasa = p => !r || p.rubro === r;
   const f = FUENTE[SEC];
   if (f === 'inicio') return [];
   if (f === 'cambios') return listaCambios().filter(c => pasa(c.p));
-  const base = f === 'ofertas' ? listaOfertas() : PRODS.slice().sort((a, b) => nombreDe(a).localeCompare(nombreDe(b), 'es'));
+  const base = f === 'ofertas' ? listaOfertas()
+    : (f === 'ocultos' ? listaOcultos() : PRODS.filter(p => !oculto(p.cod))).sort((a, b) => nombreDe(a).localeCompare(nombreDe(b), 'es'));
   return base.filter(pasa).map(p => ({p}));
 }
 function pintarIzq() {
   const fu = $('fuentes'); fu.textContent = '';
   FUENTES[SEC].forEach(([id, et]) => {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(FUENTE[SEC] === id));
-    b.textContent = et + (id === 'cambios' ? ' (' + listaCambios().length + ')' : id === 'ofertas' ? ' (' + listaOfertas().length + ')' : '');
+    b.textContent = et + (id === 'cambios' ? ' (' + listaCambios().length + ')' : id === 'ofertas' ? ' (' + listaOfertas().length + ')'
+      : id === 'ocultos' ? ' (' + listaOcultos().length + ')' : '');
     b.addEventListener('click', () => { FUENTE[SEC] = id; pintarTodo(); });
     fu.append(b);
   });
@@ -567,15 +613,28 @@ function pintarIzq() {
   const filas = filasIzq(), caja = $('lista'), cola = new Set(COLA[SEC]);
   ORDEN_IZQ = filas.map(c => c.p);
   caja.textContent = '';
-  $('cuenta').textContent = filas.length + ' productos · ' + filas.filter(x => cola.has(x.p.cod)).length + ' marcados';
+  const enOcultos = FUENTE[SEC] === 'ocultos', marcados = filas.filter(x => cola.has(x.p.cod)).length;
+  $('cuenta').textContent = enOcultos ? cuantos(filas.length) + ' sin etiqueta propia'
+    : filas.length + ' productos · ' + marcados + ' marcados';
+  $('marcarTodos').hidden = $('desmarcarTodos').hidden = enOcultos;
+  $('noImprimir').hidden = enOcultos || SEC === 'li'; $('noImprimir').disabled = !marcados;
+  $('devolverTodos').hidden = !enOcultos || !filas.length;
   if (!filas.length) {
     caja.innerHTML = '<div class="vacio">' + (FUENTE[SEC] === 'inicio' ? 'Tocá el buscador para ver todos los productos.'
+      : enOcultos && !$('rubro').value ? 'Para sacar productos de la impresión, marcalos en «Todos» y tocá «No imprimir más».'
       : FUENTE[SEC] === 'cambios' ? 'No hay precios nuevos para imprimir.' : 'No encontré nada.') + '</div>';
     return;
   }
   const frag = document.createDocumentFragment();
   filas.slice(0, 700).forEach(c => {
     const p = c.p, en = cola.has(p.cod);
+    if (enOcultos) {
+      const o = document.createElement('div'); o.className = 'prod fuera'; o.dataset.cod = p.cod;
+      o.innerHTML = '<span class="n">' + esc(nombreDe(p)) + tamTxt(p) + '</span><button type="button" class="btn">Devolver</button>' +
+        '<span class="d">' + esc(p.rubro.toLowerCase()) + ' · ' + p.cod + ' · $' + pl(p.p) + '</span>';
+      o.querySelector('button').addEventListener('click', () => devolver([p.cod]));
+      frag.append(o); return;
+    }
     const d = document.createElement('div'); d.className = 'prod' + (en ? ' en' : '') + (p.cod === FOCO ? ' foco' : '');
     d.dataset.cod = p.cod;
     const ch = document.createElement('input'); ch.type = 'checkbox'; ch.checked = en; ch.tabIndex = -1;
@@ -619,6 +678,7 @@ function marcarFoco(centrar) {
 function saltar(txt) {
   const t = normal(txt.trim());
   $('q').classList.remove('nada');
+  if ($('okBusca').classList.contains('esta-fuera')) { $('okBusca').className = 'ayuda-b'; $('okBusca').textContent = ''; }
   if (!t) { FOCO = null; marcarFoco(); return; }
   let i = -1;
   if (/^\d+$/.test(t)) i = ORDEN_IZQ.findIndex(p => p.cod === t);
@@ -628,7 +688,12 @@ function saltar(txt) {
     FUENTE[SEC] = 'todos'; pintarTodo();
     return saltar(txt);
   }
-  if (i < 0) { $('q').classList.add('nada'); return; }
+  if (i < 0) {
+    $('q').classList.add('nada');
+    const f = SEC !== 'li' && listaOcultos().find(p => p.cod === t || normal(nombreDe(p) + ' ' + p.nom).includes(t));
+    if (f) { FOCO = null; marcarFoco(); $('okBusca').className = 'ayuda-b ya esta-fuera'; $('okBusca').textContent = nombreDe(f) + ' está en «No imprimir»'; }
+    return;
+  }
   FOCO = ORDEN_IZQ[i].cod; marcarFoco(true);
 }
 $('q').addEventListener('input', () => saltar($('q').value));
@@ -879,7 +944,9 @@ $('pctGlobal').addEventListener('change', () => {
 // ── listas guardadas y la ultima impresa
 function fotoDeLista() { return {cods: COLA[SEC].slice(), fmt: SEC === 'li' ? fmtLista() : null, f: hoyISO()}; }
 function aplicarLista(l) {
-  COLA[SEC] = (l.cods || []).filter(c => PORCOD[c]);
+  COLA[SEC] = (l.cods || []).filter(c => PORCOD[c] && !oculto(c));
+  const n = (l.cods || []).filter(c => PORCOD[c] && oculto(c)).length;
+  if (n) avisar('Sin cargar por estar en «No imprimir»: ' + cuantos(n) + '.');
   if (SEC === 'li' && l.fmt) {
     ponerFmtLista(Object.assign(leerFmtLista(), l.fmt));
     try { localStorage.setItem('etiquetas_li_fmt', JSON.stringify(fmtLista())); } catch (e) {}
