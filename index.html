@@ -4316,7 +4316,7 @@ function renderCatsUI(){
 
   // Menú de categorías compartido por Home y catálogo
   const dg=document.getElementById('catsDropdownGrid');
-  if(dg)dg.innerHTML=`<button class="min-cat-menu-btn" type="button" onclick="window.switchTab('minorista');volverInicio();closeCatsDropdown()"><span class="min-cat-thumb min-cat-all"><img src="may-icon-catalog-filled.png" alt="" aria-hidden="true"></span><span class="min-cat-menu-name">Todos los productos</span><span class="min-cat-menu-arrow" aria-hidden="true">›</span></button>`+sortedCats.map(c=>`<button class="min-cat-menu-btn${activeCatId===c.id?' active':''}" type="button" onclick="hvGoCat('${c.id}');closeCatsDropdown()"><span class="min-cat-thumb"><img src="cat-v2-${c.id}.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"></span><span class="min-cat-menu-name">${c.n}</span><span class="min-cat-menu-arrow" aria-hidden="true">›</span></button>`).join('');
+  if(dg)dg.innerHTML=`<button class="min-cat-menu-btn" type="button" onclick="menuTodosLosProductos()"><span class="min-cat-thumb min-cat-all"><img src="may-icon-catalog-filled.png" alt="" aria-hidden="true"></span><span class="min-cat-menu-name">Todos los productos</span><span class="min-cat-menu-arrow" aria-hidden="true">›</span></button>`+sortedCats.map(c=>`<button class="min-cat-menu-btn${activeCatId===c.id?' active':''}" type="button" onclick="hvGoCat('${c.id}');closeCatsDropdown()"><span class="min-cat-thumb"><img src="cat-v2-${c.id}.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'"></span><span class="min-cat-menu-name">${c.n}</span><span class="min-cat-menu-arrow" aria-hidden="true">›</span></button>`).join('');
 }
 
 /* ── SELECCIONAR CATEGORÍA ── */
@@ -4787,6 +4787,18 @@ function verTodoElCatalogo(){
   window.scrollTo({top:0,behavior:'instant'});
 }
 window.verTodoElCatalogo=verTodoElCatalogo;
+
+/* "Todos los productos" del menú. Sube hasta el principio a la vista: si ya estabas
+   en el catálogo completo la lista es la misma, y sin movimiento parecía que el botón
+   no andaba. */
+function menuTodosLosProductos(){
+  window.switchTab('minorista');
+  volverInicio();
+  closeCatsDropdown();
+  var quieto=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:0,behavior:quieto?'instant':'smooth'});
+}
+window.menuTodosLosProductos=menuTodosLosProductos;
 
 /* Cuando hay un sello puesto se avisa arriba del listado, con el botón para
    sacarlo. Sin esto, el filtro se aplica desde un menú que se cerró y no queda
