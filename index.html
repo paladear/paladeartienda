@@ -5943,7 +5943,7 @@ function responderChat(msg){
   if(/envio|enviar|delivery|despacho|mando|mandar|entrega|reparto/.test(t))
     return '🚚 Envíos a domicilio\n\n📍 Ciudad, Godoy Cruz y Guaymallén:\n• $5.000 de envío\n• SIN CARGO en pedidos de más de $40.000\n\n📍 Luján de Cuyo, Maipú y Las Heras:\n• $7.000 de envío, también en pedidos grandes\n\n📍 Resto de Mendoza y otras provincias:\n• Se cotiza según el destino: escribinos y te pasamos el costo\n\nEl costo del envío te queda a la vista en el checkout, antes de mandar el pedido.\n\nTambién podés retirar en el local sin costo:\nPueyrredón 588, Mendoza.';
   if(/metodo.*pago|medio.*pago|como.*pagar|abonar|pagar|transferencia|efectivo|tarjeta|mercado.*pago|mp|qr/.test(t)||t==='¿qué métodos de pago aceptan?')
-    return '💳 Métodos de pago\n\n📍 En el local:\n• Efectivo (5% de descuento)\n• Tarjetas de crédito y débito\n• Mercado Pago o MODO\n\n🚚 Envíos a domicilio:\n• Efectivo al recibir el pedido\n• Transferencia bancaria (pedinos el ALIAS)\n• Tarjeta de crédito/débito via link de Mercado Pago\n\nEl envío sale lo mismo con cualquiera de los tres.';
+    return '💳 Métodos de pago\n\n📍 En el local:\n• Efectivo (5% de descuento)\n• Tarjetas de crédito y débito\n• Mercado Pago o MODO\n\n🚚 Envíos a domicilio:\n• Transferencia bancaria: te pasamos el alias por WhatsApp\n• Podés transferir desde Mercado Pago, tu banco o tu billetera virtual\n• ¿Necesitás pagar de otra forma? Consultanos disponibilidad por WhatsApp: +549 261 651 2823';
   if(/horario|hora|abren|abrir|cuando|dias|abre|cierra/.test(t))
     return 'Nuestros horarios son:\n\n🛒 Lunes a Sábados · 10:00 a 20:00 hs\nPueyrredón 588, Mendoza\n\nTambién podés hacer tu pedido online las 24hs por este catálogo.';
   if(/direccion|ubicacion|donde|local|tienda|lugar|mapa/.test(t))
@@ -8775,17 +8775,13 @@ window._coActualizarCargo = _coActualizarCargo;
      $40.000.
    Fuera de ahi no se puede poner un numero en pantalla: el flete depende de la
    distancia, asi que se avisa que el costo se coordina por WhatsApp.
-   Vale igual para transferencia, efectivo o tarjeta: el medio de pago no
-   cambia lo que sale el envio. */
+*/
 var _ENVIO_Z1 = 5000;
 var _ENVIO_Z2 = 7000;
 var _ENVIO_GRATIS_DESDE = 40000;   // "no supera los $40.000" => se cobra
 
-var _PAGO_LBL = {
-  transferencia: 'Transferencia bancaria',
-  efectivo: 'Efectivo al recibir el pedido',
-  tarjeta: 'Tarjeta de credito o debito (link de Mercado Pago)'
-};
+// Los envios a domicilio se pagan solo por transferencia: no hay nada para elegir.
+var _PAGO_ENVIO = 'Transferencia bancaria';
 
 // Total del pedido, el mismo numero que muestra el resumen del checkout.
 /* Total a precio de lista 1. Es la base con la que la tienda decide el precio
@@ -8813,11 +8809,6 @@ function _coTotalPedido(){
 function _coNavidad(){
   if (!window.palJuego || _coVenta !== 'minorista') return null;
   var premio = palJuego.premio(_coBaseVolumen(), _coTotalPedido());
-  /* El 5% en efectivo no se acumula con el premio porcentual navideño. El
-     efectivo se coordina aparte; acá evitamos mostrar/aplicar ambos juntos.
-     Solo afecta a los descuentos (d5/d10/d15): los regalos fisicos —vino,
-     confituras, gift card— tienen desc=0 y se conservan igual. */
-  if (premio && premio.desc && _coPagoActual() === 'efectivo') return null;
   return premio;
 }
 window._coRefrescarNavidad = function(){ _coRenderSummary(); _coRenderEnvio(); };
@@ -8837,13 +8828,8 @@ function _coEnvioActual(){
   return _coEnvioCalc(lp.loc, lp.prov, _coTotalPedido());
 }
 
-function _coPagoActual(){
-  var r = document.querySelector('input[name="coPago"]:checked');
-  return r ? r.value : '';
-}
-
 /* El desglose en pantalla. Se vuelve a dibujar cada vez que cambia la
-   localidad, la direccion elegida o el medio de pago, asi el costo del envio
+   localidad o la direccion elegida, asi el costo del envio
    esta a la vista antes de mandar el pedido. */
 function _coRenderEnvio(){
   var box = document.getElementById('coEnvioBox');
@@ -8880,18 +8866,6 @@ function _coRenderEnvio(){
       : 'Env\u00edo $' + fmt(_ENVIO_Z1) + '. Pasando los $' + fmt(_ENVIO_GRATIS_DESDE) + ' en productos te lo hacemos sin cargo.';
   }
 
-  /* Al interior el paquete lo lleva Via Cargo y no hay repartidor propio que
-     cobre, asi que el efectivo tampoco se promete: se coordina por WhatsApp
-     junto con el costo del envio. */
-  if (_coPagoActual() === 'efectivo') {
-    if (e.zona === 'lejos')
-      nota += ' Al interior el pedido viaja por V\u00eda Cargo: el pago en efectivo lo coordinamos por WhatsApp junto con el env\u00edo.';
-    else if (e.costo)
-      nota += ' Le pag\u00e1s al repartidor cuando llega, env\u00edo incluido: conviene tener el importe justo.';
-    else if (e.zona)
-      nota += ' Le pag\u00e1s al repartidor cuando llega.';
-  }
-
   box.innerHTML = '<div class="co-env-tit">\ud83d\ude9a Tu env\u00edo</div>' + filas +
                   (nota ? '<div class="co-env-nota">' + nota + '</div>' : '');
   _coRenderSummary();
@@ -8910,10 +8884,6 @@ window._coRenderEnvio = _coRenderEnvio;
   document.addEventListener('change', function(ev){
     if (!ev.target) return;
     if (ev.target.name === 'coDirSel') { _coActualizarCargo(); _coRenderEnvio(); }
-    /* Al cambiar el metodo de pago hay que redibujar TAMBIEN el resumen: con
-       efectivo el premio porcentual deja de aplicarse, y si solo se refresca el
-       envio el total en pantalla queda distinto del que se manda por WhatsApp. */
-    if (ev.target.name === 'coPago') _coRefrescarNavidad();
   });
 })();
 
@@ -8927,11 +8897,6 @@ function _coAutocompletar() {
   _coSet('coCargoNombre', p.cargoNombre || p.nombre);
   _coSet('coCargoDni', p.cargoDni);
   _coSet('coCargoMail', p.cargoMail);
-  // El medio de pago que eligio la vez anterior queda preseleccionado.
-  if (p.pago) {
-    var _pr = document.querySelector('input[name="coPago"][value="' + p.pago + '"]');
-    if (_pr) _pr.checked = true;
-  }
   // Los detalles de la dirección (piso, tipo, entre calles, indicaciones) viven en cada
   // dirección guardada; los campos quedan vacíos para cargar una dirección nueva.
 }
@@ -8942,9 +8907,7 @@ window.coBorrarPerfil = function() {
     var el = document.getElementById(id);
     if (el) el.value = '';
   });
-  document.querySelectorAll('input[name="coTipo"],input[name="coPago"]').forEach(function(r){ r.checked = false; });
-  var _pdef = document.querySelector('input[name="coPago"][value="transferencia"]');
-  if (_pdef) _pdef.checked = true;
+  document.querySelectorAll('input[name="coTipo"]').forEach(function(r){ r.checked = false; });
   var _pv = document.getElementById('coProvincia'); if (_pv) _pv.value = 'Mendoza';
   _coBuildDirOpts();
   _coNombreCompacto();
@@ -9308,9 +9271,7 @@ function coEnviar() {
       deliveryMsg += '\n🪪 DNI: ' + _cargo.dni;
       deliveryMsg += '\n✉️ Email: ' + _cargo.mail;
     }
-    // Medio de pago y costo del envio. El envio no depende del medio de pago:
-    // sale lo mismo por transferencia, en efectivo o con tarjeta.
-    pago = _PAGO_LBL[_coPagoActual()] || _PAGO_LBL.transferencia;
+    pago = _PAGO_ENVIO;
     _envio = _coEnvioActual();
     deliveryMsg += '\n\ud83d\udcb3 Pago: ' + pago;
   }
@@ -9373,7 +9334,7 @@ function coEnviar() {
     if (horario) _perfil.horarioRetiro = horario;
   } else {
     _perfil.direccion = direccion;
-    _perfil.pago = _coPagoActual() || 'transferencia';
+    delete _perfil.pago;   // antes se elegia; ahora es siempre transferencia
     if (_cargo) {
       _perfil.cargoNombre = _cargo.nombre;
       _perfil.cargoDni = _cargo.dni;
@@ -10138,12 +10099,9 @@ window.copiarLinkParaNavegador = function() {
           </div>
         </div>
         <div class="co-field" style="margin-top:2px">
-          <label>¿Cómo vas a pagar? <span style="color:#e53935">*</span></label>
-          <div class="co-pago-opts">
-            <label class="co-radio"><input type="radio" name="coPago" value="transferencia" checked><span><b>Transferencia bancaria</b><small>Te pasamos el alias por WhatsApp.</small></span></label>
-            <label class="co-radio"><input type="radio" name="coPago" value="efectivo"><span><b>Efectivo al recibir</b><small>Le pagás al repartidor cuando te entrega el pedido.</small></span></label>
-            <label class="co-radio"><input type="radio" name="coPago" value="tarjeta"><span><b>Tarjeta de crédito o débito</b><small>Te mandamos un link de Mercado Pago.</small></span></label>
-          </div>
+          <label>Forma de pago</label>
+          <div class="co-pago-nota" style="margin:0"><b>Transferencia bancaria</b><br>Te pasamos el alias por WhatsApp. Podés transferir desde Mercado Pago, tu banco o tu billetera virtual.</div>
+          <p style="font-size:13px;line-height:1.45;color:var(--fg);margin:10px 2px 0">¿Necesitás pagar de otra forma? <a href="https://wa.me/5492616512823?text=Hola%2C%20quiero%20hacer%20un%20pedido%20con%20env%C3%ADo.%20%C2%BFHay%20disponible%20otra%20forma%20de%20pago%3F" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:6px 0;color:inherit;font-weight:700;text-decoration:underline">Consultanos disponibilidad por WhatsApp</a></p>
         </div>
         <!-- Desglose del envío: se calcula con la localidad y el total del pedido. -->
         <div class="co-env-box" id="coEnvioBox"></div>
