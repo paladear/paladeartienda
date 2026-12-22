@@ -816,18 +816,6 @@ textarea.co-input{resize:vertical;min-height:60px;font-family:inherit}
   .catalog-sort-opt{width:100%;min-height:38px;border:0;border-radius:10px;background:transparent;
     color:var(--fg);padding:8px 10px;text-align:left;font:650 12px/1.2 inherit;cursor:pointer}
   .catalog-sort-opt:hover,.catalog-sort-opt.on{background:var(--pal-cielo);color:var(--azul-dark)}
-  .catalog-filter-label{display:block;margin:0 0 5px;color:var(--muted-fg);font-size:9px;font-weight:800}
-  .catalog-filter-brand{width:100%;height:36px;border:1px solid rgba(84,118,146,.28);
-    border-radius:10px;background:#fff;color:var(--fg);padding:0 10px;font:650 12px inherit}
-  .catalog-filter-checks{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:7px 0 8px}
-  .catalog-filter-check{display:flex;align-items:center;gap:6px;min-height:32px;padding:5px 7px;
-    border:1px solid rgba(84,118,146,.2);border-radius:10px;color:var(--azul-dark);
-    font-size:11px;font-weight:700;cursor:pointer}
-  .catalog-filter-check input{width:16px;height:16px;margin:0;accent-color:var(--azul)}
-  .catalog-filter-actions{display:flex;justify-content:flex-end;gap:7px;padding-top:2px}
-  .catalog-filter-actions button{height:32px;border-radius:9px;padding:0 11px;font:750 10.5px inherit;cursor:pointer}
-  .catalog-filter-clear{border:1px solid rgba(84,118,146,.25);background:#fff;color:var(--azul-dark)}
-  .catalog-filter-apply{border:1px solid var(--azul);background:var(--azul);color:#fff}
   body.min-redesign:not(.hv-home) .filtro-activo{position:relative;overflow:visible;
     top:auto;z-index:2;margin:0 0 15px!important;padding:10px 0 7px!important;
     background:transparent!important;border:0!important;box-shadow:none!important}
@@ -2185,18 +2173,6 @@ input[type=search]{-webkit-appearance:none;appearance:none}
   .catalog-sort-opt{width:100%;min-height:38px;border:0;border-radius:10px;background:transparent;
     color:var(--fg);padding:8px 11px;text-align:left;font:650 12.5px/1.2 inherit;cursor:pointer}
   .catalog-sort-opt:hover,.catalog-sort-opt.on{background:var(--pal-cielo);color:var(--azul-dark)}
-  .catalog-filter-label{display:block;margin:0 0 5px;color:var(--muted-fg);font-size:9.5px;font-weight:800}
-  .catalog-filter-brand{width:100%;height:38px;border:1px solid rgba(84,118,146,.28);
-    border-radius:10px;background:#fff;color:var(--fg);padding:0 10px;font:650 12.5px inherit}
-  .catalog-filter-checks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 9px}
-  .catalog-filter-check{display:flex;align-items:center;gap:7px;min-height:34px;padding:5px 8px;
-    border:1px solid rgba(84,118,146,.2);border-radius:10px;color:var(--azul-dark);
-    font-size:11.5px;font-weight:700;cursor:pointer}
-  .catalog-filter-check input{width:16px;height:16px;margin:0;accent-color:var(--azul)}
-  .catalog-filter-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:2px}
-  .catalog-filter-actions button{height:34px;border-radius:9px;padding:0 13px;font:750 11px inherit;cursor:pointer}
-  .catalog-filter-clear{border:1px solid rgba(84,118,146,.25);background:#fff;color:var(--azul-dark)}
-  .catalog-filter-apply{border:1px solid var(--azul);background:var(--azul);color:#fff}
   @keyframes catalogPopIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
 }
 
@@ -2273,6 +2249,84 @@ body.min-redesign:not(.hv-home) .filtro-activo .fa-share{flex:0 0 auto;width:28p
 .filtro-activo .fa-share:hover,.filtro-activo .fa-share:focus-visible{opacity:.85;background:rgba(84,118,146,.12)}
 .filtro-activo .fa-share.fa-share-ok,
 body.min-redesign:not(.hv-home) .filtro-activo .fa-share.fa-share-ok{opacity:1;color:#17724a;background:transparent}
+</style>
+<style id="barra-filtros">
+/* ── DÓNDE ESTOY Y QUÉ FILTRO TENGO ──
+   1) .chips-filtro: los filtros puestos, debajo de los botones, cada uno con su ×.
+   2) .fbar: la misma información en una franja fina que queda pegada al header
+      cuando los botones ya no se ven. No ocupa lugar en el listado hasta entonces.
+   3) .fsheet: el panel para poner y sacar filtros, se abre desde cualquiera de los dos. */
+.chips-filtro{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 20px}
+.chip-f{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 9px 0 14px;border:0;
+  border-radius:999px;background:var(--pal-heading);color:#fff;font:700 12.5px/1 'Montserrat',sans-serif;
+  white-space:nowrap;cursor:pointer}
+.chip-f svg{width:18px;height:18px;padding:4px;border-radius:50%;background:rgba(255,255,255,.2)}
+.chip-f:hover svg{background:rgba(255,255,255,.36)}
+.chip-f-limpiar{background:transparent;color:var(--pal-heading);padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+.fbar{position:fixed;left:0;right:0;top:0;z-index:299;background:var(--pal-cielo);
+  border-bottom:1px solid rgba(84,118,146,.24);box-shadow:0 6px 14px rgba(28,67,96,.10);
+  opacity:0;visibility:hidden;transform:translateY(-100%);
+  transition:transform .2s ease,opacity .2s ease,visibility 0s .2s}
+.fbar.on{opacity:1;visibility:visible;transform:none;transition:transform .2s ease,opacity .2s ease}
+.fbar-in{max-width:1300px;margin:0 auto;height:48px;padding:0 24px;display:flex;align-items:center;gap:10px}
+.fbar button{font-family:'Montserrat',sans-serif;cursor:pointer}
+.fbar-cat{flex:0 1 auto;min-width:92px;height:40px;display:flex;align-items:center;gap:6px;padding:0;border:0;
+  background:none;color:var(--pal-heading);font-size:14.5px;font-weight:800;text-align:left}
+.fbar-cat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbar-cat svg{flex:0 0 auto;width:15px;height:15px}
+.fbar-chips{flex:1 1 0;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.fbar-chips::-webkit-scrollbar{display:none}
+.fbar .chip-f{height:34px;font-size:12px;padding:0 7px 0 12px}
+.fbar-filtrar{flex:0 0 auto;height:36px;display:flex;align-items:center;gap:6px;padding:0 13px;border:0;
+  border-radius:999px;background:#fff;color:var(--pal-heading);font-size:12px;font-weight:750}
+.fbar-filtrar svg{width:16px;height:16px}
+.fsheet-ov{position:fixed;inset:0;z-index:10020;display:none;align-items:center;justify-content:center;
+  background:rgba(17,48,72,.38)}
+.fsheet-ov.on{display:flex;animation:fadeIn .16s ease}
+.fsheet{width:min(460px,calc(100vw - 32px));max-height:82vh;display:flex;flex-direction:column;overflow:hidden;
+  border-radius:22px;background:#f9fcfe;color:var(--pal-heading);box-shadow:0 24px 60px rgba(17,48,72,.32);
+  font-family:'Montserrat',sans-serif}
+.fsheet-head{display:flex;align-items:flex-start;gap:12px;padding:20px 20px 12px}
+.fsheet-head div{flex:1;min-width:0}
+.fsheet-head h2{margin:0;font-size:20px;font-weight:800;line-height:1.2;color:var(--pal-heading)}
+.fsheet-head p{margin:4px 0 0;font-size:12.5px;font-weight:600;color:var(--muted-fg)}
+.fsheet-x{flex:0 0 auto;width:40px;height:40px;border:0;border-radius:50%;background:#e3eef4;
+  color:var(--pal-heading);font-size:22px;line-height:1;cursor:pointer}
+.fsheet-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 18px}
+.fsheet-body h3{margin:12px 0 9px;font-size:13px;font-weight:800;color:var(--pal-heading)}
+.fsheet-ops{display:flex;flex-wrap:wrap;gap:8px}
+.fop{min-height:44px;display:inline-flex;align-items:center;gap:7px;padding:0 15px;border:1.5px solid rgba(84,118,146,.3);
+  border-radius:999px;background:#fff;color:var(--pal-heading);font:700 13px/1.15 'Montserrat',sans-serif;cursor:pointer}
+.fop small{font-size:11.5px;font-weight:700;opacity:.62}
+.fop[aria-pressed="true"]{background:var(--pal-heading);border-color:var(--pal-heading);color:#fff}
+.fop[aria-pressed="true"] small{opacity:.85}
+.fop:disabled{opacity:.42;cursor:default}
+.fsheet-marca{width:100%;height:48px;padding:0 12px;border:1.5px solid rgba(84,118,146,.3);border-radius:13px;
+  background:#fff;color:var(--pal-heading);font:650 16px 'Montserrat',sans-serif}
+.fsheet-nada{margin:8px 0;font-size:14px;line-height:1.45;color:var(--muted-fg)}
+.fsheet-pie{display:flex;gap:10px;padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(84,118,146,.18)}
+.fsheet-pie button{height:48px;border-radius:999px;font:750 14px 'Montserrat',sans-serif;cursor:pointer}
+.fsheet-limpiar{padding:0 16px;border:0;background:transparent;color:var(--pal-heading);text-decoration:underline;text-underline-offset:3px}
+.fsheet-limpiar:disabled{opacity:.35;cursor:default}
+.fsheet-ver{flex:1;border:0;background:var(--pal-action);color:#fff}
+.fsheet-ver:hover{background:var(--pal-action-hover)}
+.chip-f:focus-visible,.fbar button:focus-visible,.fsheet button:focus-visible,.fsheet select:focus-visible{outline:3px solid #3f789f;outline-offset:2px}
+@media(max-width:767px){
+  .fbar-in{height:46px;padding:0 12px;gap:8px}
+  .fbar-cat{font-size:13.5px}
+  .fbar.con-filtro .fbar-cat{max-width:44%}
+  .fbar.con-filtro .fbar-filtrar{width:36px;padding:0;justify-content:center}
+  .fbar.con-filtro .fbar-filtrar span{display:none}
+  .fsheet-ov{align-items:flex-end}
+  .fsheet{width:100%;border-radius:22px 22px 0 0}
+  .fsheet-ov.on .fsheet{animation:slideUp .22s ease}
+  /* El logo cuelga por debajo del header y taparía la franja: se achica mientras está. */
+  body.min-redesign .header .logo-wrap{transition:transform .2s ease;transform-origin:0 0}
+  body.min-redesign.fbar-on .header .logo-wrap{transform:translateY(-3px) scale(.76)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .fbar,.fbar.on,.fsheet-ov.on,.fsheet-ov.on .fsheet,body.min-redesign .header .logo-wrap{transition:none;animation:none}
+}
 </style>
 </head>
 <body class="hv-home min-redesign pal-christmas">
@@ -3389,6 +3443,12 @@ body.min-redesign.hv-home .min-home-hero>picture img{object-fit:cover;object-pos
   <button type="button" data-b="lista" onclick="window.location.href='catalogo.html'" title="Abrir lista de precios"><img class="may-price-list-icon" src="may-icon-price-list-filled.svg" alt="" aria-hidden="true"><span>Lista</span></button>
 </nav>
 
+<!-- Franja "dónde estoy" y panel de filtros (los llena el JS del catálogo) -->
+<div class="fbar" id="fbar"><div class="fbar-in"></div></div>
+<div class="fsheet-ov" id="fsheet" onclick="if(event.target===this)cerrarFiltros()">
+  <div class="fsheet" role="dialog" aria-modal="true" aria-labelledby="fsheetTit"></div>
+</div>
+
 <!-- Panel global de categorías: lo abre el hamburguesa de la barra compacta -->
 <div class="cats-dropdown-overlay" id="catsDropdownOverlay" onclick="toggleCatsDropdown()"></div>
 <div class="cats-dropdown-panel" id="catsDropdownPanel" style="display:none" role="dialog" aria-modal="true" aria-labelledby="minCatsDropdownTitle">
@@ -4084,6 +4144,7 @@ function verMarca(marca, desdeProducto){
   const clave = _norm(marca);
   const prods = PRODS.filter(q => _norm(_marcaDe(q) || '') === clave);
   // La marca manda sobre lo que hubiera puesto: no se suman.
+  _soltarFiltros();
   SELLO_ACTIVO = null; MARCA_ACTIVA = marca;
   _irAProductos();
   _olvidarCatalogo();
@@ -4266,6 +4327,9 @@ function selectCat(catId,productId,navOpts){
   // Guardar scroll del home para restaurarlo al volver
   if(!activeCatId){try{sessionStorage.setItem(_LS('paladear_home_scrollY'),String(window.scrollY));}catch(e){}}
   if(_carRotationInterval){clearInterval(_carRotationInterval);_carRotationInterval=null;}
+  // Entrar a una categoría muestra la categoría entera: un filtro puesto en otro lado
+  // la dejaba recortada (o vacía) sin que se notara por qué.
+  if(!navOpts.conservarFiltros)_soltarFiltros();
   activeCatId=catId;
   renderCatsUI();
   _saveAppState();
@@ -4306,6 +4370,7 @@ function volverInicio(conservarFiltro){
   _activeOfertasMes=false;
   activeCatId=null;
   if(!conservarFiltro){
+    try{ _soltarFiltros(); }catch(e){}
     try{ SELLO_ACTIVO=null; }catch(e){}
     try{ MARCA_ACTIVA=null; }catch(e){}
     try{ _marcaVolverA=null; _marcaEstadoPrevio=null; }catch(e){}
@@ -4377,7 +4442,9 @@ function _catalogApplyList(list){
   if(CATALOG_UI_SEALS.length){
     out=out.filter(function(p){
       var ids=_sellosDe(p).map(function(x){return x.id;});
-      return CATALOG_UI_SEALS.some(function(id){return ids.indexOf(id)!==-1;});
+      // Tienen que cumplirse todos: quien pide "Sin TACC" y "Sin azúcar" no puede
+      // recibir productos con gluten.
+      return CATALOG_UI_SEALS.every(function(id){return ids.indexOf(id)!==-1;});
     });
   }
   if(CATALOG_UI_SORT==='az')out.sort(function(a,b){return a[2].localeCompare(b[2],'es');});
@@ -4399,8 +4466,7 @@ function _catalogBrands(){
 }
 
 function _catalogTools(){
-  var activeCount=(CATALOG_UI_BRAND?1:0)+CATALOG_UI_SEALS.length;
-  var brands=_catalogBrands();
+  var activeCount=_filtrosPuestos().length;
   var sortLabels={'default':'Relevancia','az':'Nombre: A–Z','za':'Nombre: Z–A','price-asc':'Menor precio','price-desc':'Mayor precio'};
   // El boton muestra el orden elegido, no siempre la palabra "Ordenar": asi se ve
   // de un vistazo que la lista no esta en el orden normal.
@@ -4409,16 +4475,12 @@ function _catalogTools(){
   var sortOptions=Object.keys(sortLabels).map(function(k){
     return '<button type="button" class="catalog-sort-opt'+(CATALOG_UI_SORT===k?' on':'')+'" onclick="catalogSetSort(\''+k+'\')">'+sortLabels[k]+'</button>';
   }).join('');
-  var sealOpts=[['sintacc','Sin TACC'],['sinazucar','Sin azúcar'],['proteico','Proteico']].map(function(s){
-    return '<label class="catalog-filter-check"><input type="checkbox" value="'+s[0]+'"'+(CATALOG_UI_SEALS.indexOf(s[0])!==-1?' checked':'')+'><span>'+s[1]+'</span></label>';
-  }).join('');
   return '<div class="catalog-compact-tools">'+
     '<button type="button" class="catalog-tool-btn catalog-tool-rubro" onclick="toggleCatsDropdown()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span><small>Rubro</small><b>Categorías</b></span></button>'+
     '<button type="button" class="catalog-tool-btn'+(sortPuesto?' on':'')+'" onclick="catalogTogglePop(this,\'sort\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h12M8 12h9M8 18h6M4 4v16m0 0l-2-2m2 2l2-2"/></svg><span>'+sortCorto[CATALOG_UI_SORT]+'</span></button>'+
-    '<button type="button" class="catalog-tool-btn'+(activeCount?' on':'')+'" onclick="catalogTogglePop(this,\'filter\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg><span>Filtros</span>'+(activeCount?'<i class="catalog-tool-count">'+activeCount+'</i>':'')+'</button>'+
+    '<button type="button" class="catalog-tool-btn'+(activeCount?' on':'')+'" aria-haspopup="dialog" onclick="abrirFiltros()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg><span>Filtros</span>'+(activeCount?'<i class="catalog-tool-count">'+activeCount+'</i>':'')+'</button>'+
     '<div class="catalog-tool-pop" data-pop="sort"><h4>Ordenar productos</h4><div class="catalog-sort-list">'+sortOptions+'</div></div>'+
-    '<div class="catalog-tool-pop" data-pop="filter"><h4>Filtrar productos</h4><label class="catalog-filter-label">Marca</label><select class="catalog-filter-brand"><option value="">Todas las marcas</option>'+brands.map(function(m){return '<option value="'+_catalogEsc(m)+'"'+(CATALOG_UI_BRAND===m?' selected':'')+'>'+_catalogEsc(m)+'</option>';}).join('')+'</select><div class="catalog-filter-checks">'+sealOpts+'</div><div class="catalog-filter-actions"><button type="button" class="catalog-filter-clear" onclick="catalogClearFilters()">Limpiar</button><button type="button" class="catalog-filter-apply" onclick="catalogApplyFilters(this)">Aplicar</button></div></div>'+
-  '</div>';
+  '</div>'+_chipsArriba();
 }
 
 function catalogClosePops(){
@@ -4433,19 +4495,200 @@ function catalogTogglePop(btn,kind){
 }
 function _catalogRefresh(){
   catalogClosePops();_olvidarCatalogo();
-  if(activeCatId)selectCat(activeCatId,null,{history:false,preservePrevious:true});
+  if(activeCatId)selectCat(activeCatId,null,{history:false,preservePrevious:true,conservarFiltros:true});
   else renderCarruseles();
 }
-function catalogSetSort(sort){CATALOG_UI_SORT=sort||'default';_catalogRefresh();}
-function catalogApplyFilters(btn){
-  var pop=btn.closest('.catalog-tool-pop');if(!pop)return;
-  CATALOG_UI_BRAND=pop.querySelector('.catalog-filter-brand').value||'';
-  CATALOG_UI_SEALS=[].slice.call(pop.querySelectorAll('.catalog-filter-check input:checked')).map(function(i){return i.value;});
-  SELLO_ACTIVO=null;MARCA_ACTIVA=null;_catalogRefresh();
+function catalogSetSort(sort){CATALOG_UI_SORT=sort||'default';_vistaAFiltros();_catalogRefresh();}
+/* ── FILTROS PUESTOS ──────────────────────────────────────────────────────────
+   Sello y marca se pueden elegir desde el menú (SELLO_ACTIVO / MARCA_ACTIVA) o desde
+   el panel de filtros (CATALOG_UI_*). Para el cliente es lo mismo, así que los chips,
+   la franja y el panel los leen juntos desde acá. */
+function _soltarFiltros(){CATALOG_UI_BRAND='';CATALOG_UI_SEALS=[];}
+function _filtrosPuestos(){
+  var ids=CATALOG_UI_SEALS.slice();
+  if(SELLO_ACTIVO&&ids.indexOf(SELLO_ACTIVO)===-1)ids.unshift(SELLO_ACTIVO);
+  var out=ids.map(function(id){
+    var s=SELLOS_TIENDA.find(function(x){return x.id===id;});
+    return {tipo:'sello',id:id,n:s?s.chip:id};
+  });
+  var marca=CATALOG_UI_BRAND||MARCA_ACTIVA;
+  if(marca)out.push({tipo:'marca',id:marca,n:_tc(marca)});
+  return out;
 }
-function catalogClearFilters(){CATALOG_UI_BRAND='';CATALOG_UI_SEALS=[];SELLO_ACTIVO=null;MARCA_ACTIVA=null;_catalogRefresh();}
+/* Pasa el sello o la marca elegidos desde el menú al panel, para poder combinarlos. */
+function _vistaAFiltros(){
+  if(SELLO_ACTIVO&&CATALOG_UI_SEALS.indexOf(SELLO_ACTIVO)===-1)CATALOG_UI_SEALS.push(SELLO_ACTIVO);
+  if(MARCA_ACTIVA)CATALOG_UI_BRAND=MARCA_ACTIVA;
+  SELLO_ACTIVO=null;MARCA_ACTIVA=null;_marcaVolverA=null;_marcaEstadoPrevio=null;
+}
+const _ICO_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+const _ICO_FILTRO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>';
+function _chipsHTML(){
+  return _filtrosPuestos().map(function(f,i){
+    return '<button type="button" class="chip-f" onclick="quitarFiltro('+i+')" aria-label="Quitar el filtro '+_catalogEsc(f.n)+'">'+_catalogEsc(f.n)+_ICO_X+'</button>';
+  }).join('');
+}
+function _chipsArriba(){
+  // En la vista de un sello o de una marca, el título ya dice cuál es y tiene su flechita.
+  if(SELLO_ACTIVO||MARCA_ACTIVA)return '';
+  var n=_filtrosPuestos().length;
+  if(!n)return '';
+  return '<div class="chips-filtro" role="group" aria-label="Filtros puestos">'+_chipsHTML()+
+    (n>1?'<button type="button" class="chip-f chip-f-limpiar" onclick="catalogClearFilters()">Limpiar</button>':'')+'</div>';
+}
+/* Después de cambiar un filtro la lista es otra: si venías bajando, se vuelve al
+   primer producto en vez de dejarte en el medio de una lista distinta. */
+function _refrescarFiltrado(){
+  var bajando=document.body.classList.contains('fbar-on');
+  _catalogRefresh();
+  if(bajando){
+    var t=_fbarTools(), h=document.querySelector('.header');
+    if(t&&h)window.scrollTo({top:Math.max(0,window.scrollY+t.getBoundingClientRect().bottom-h.getBoundingClientRect().bottom+6),behavior:'instant'});
+  }
+  _fbarPintar();
+}
+function quitarFiltro(i){
+  var f=_filtrosPuestos()[i];if(!f)return;
+  _vistaAFiltros();
+  if(f.tipo==='marca')CATALOG_UI_BRAND='';
+  else CATALOG_UI_SEALS=CATALOG_UI_SEALS.filter(function(id){return id!==f.id;});
+  _refrescarFiltrado();
+}
+function catalogClearFilters(){_vistaAFiltros();_soltarFiltros();_refrescarFiltrado();}
+window.quitarFiltro=quitarFiltro;
+
+/* ── PANEL DE FILTROS ──
+   Se elige tranquilo y recién se aplica al tocar "Ver N productos". El número se
+   actualiza con cada toque y lo que daría cero queda apagado. */
+let _fSel=null, _fAlCerrar=null, _fFoco=null;
+function _fBase(){return activeCatId?PRODS.filter(function(p){return p[1]===activeCatId;}):PRODS;}
+function _fCumple(p,sellos,marca){
+  var ids=_sellosDe(p).map(function(x){return x.id;});
+  return sellos.every(function(id){return ids.indexOf(id)!==-1;})&&(!marca||_norm(_marcaDe(p)||'')===_norm(marca));
+}
+function _fCuenta(sellos,marca){return _fBase().filter(function(p){return _fCumple(p,sellos,marca);}).length;}
+function _fPintar(){
+  var caja=document.querySelector('#fsheet .fsheet');if(!caja||!_fSel)return;
+  var cuerpo=caja.querySelector('.fsheet-body'), y=cuerpo?cuerpo.scrollTop:0;
+  var foco=document.activeElement&&document.activeElement.getAttribute('data-f');
+  var base=_fBase(), total=_fCuenta(_fSel.sellos,_fSel.marca);
+  var sellos=SELLOS_TIENDA.filter(function(s){return _fSel.sellos.indexOf(s.id)!==-1||base.some(function(p){return _fCumple(p,[s.id],'');});});
+  var marcas=_catalogBrands().map(function(m){return {m:m,on:_norm(m)===_norm(_fSel.marca),n:_fCuenta(_fSel.sellos,m)};}).filter(function(x){return x.n||x.on;});
+  var hay=_fSel.sellos.length||_fSel.marca;
+  caja.innerHTML='<div class="fsheet-head"><div><h2 id="fsheetTit">Filtrar</h2><p>En '+_catalogEsc(_catalogCurrentRubro())+'</p></div>'+
+    '<button type="button" class="fsheet-x" data-f="x" onclick="cerrarFiltros()" aria-label="Cerrar filtros">×</button></div>'+
+    '<div class="fsheet-body">'+
+      (sellos.length?'<h3>Características</h3><div class="fsheet-ops">'+sellos.map(function(s){
+        var on=_fSel.sellos.indexOf(s.id)!==-1, n=_fCuenta(on?_fSel.sellos:_fSel.sellos.concat(s.id),_fSel.marca);
+        return '<button type="button" class="fop" data-f="'+s.id+'" aria-pressed="'+on+'"'+(!on&&!n?' disabled':'')+' onclick="filtroTocar(\''+s.id+'\')">'+s.chip+' <small>'+n+'</small></button>';
+      }).join('')+'</div>':'')+
+      (marcas.length?'<h3><label for="fsheetMarca">Marca</label></h3><select class="fsheet-marca" id="fsheetMarca" data-f="marca" onchange="filtroMarca(this.value)"><option value="">Todas las marcas</option>'+
+        marcas.map(function(x){return '<option value="'+_catalogEsc(x.m)+'"'+(x.on?' selected':'')+'>'+_catalogEsc(_tc(x.m))+' ('+x.n+')</option>';}).join('')+'</select>':'')+
+      (!sellos.length&&!marcas.length?'<p class="fsheet-nada">En esta categoría todavía no hay filtros para elegir.</p>':'')+
+    '</div><div class="fsheet-pie"><button type="button" class="fsheet-limpiar" data-f="limpiar"'+(hay?'':' disabled')+' onclick="filtroVaciar()">Limpiar</button>'+
+    '<button type="button" class="fsheet-ver" data-f="ver" onclick="aplicarFiltros()">Ver '+total+(total===1?' producto':' productos')+'</button></div>';
+  caja.querySelector('.fsheet-body').scrollTop=y;
+  var el=foco&&caja.querySelector('[data-f="'+foco+'"]');
+  if(el)(el.disabled?caja.querySelector('.fsheet-ver'):el).focus({preventScroll:true});
+}
+function abrirFiltros(){
+  catalogClosePops();
+  _fSel={sellos:_filtrosPuestos().filter(function(f){return f.tipo==='sello';}).map(function(f){return f.id;}),marca:CATALOG_UI_BRAND||MARCA_ACTIVA||''};
+  _fFoco=document.activeElement;
+  _fPintar();
+  document.getElementById('fsheet').classList.add('on');
+  // En <html> y no en <body>: con el body bloqueado el header sticky se despega.
+  document.documentElement.style.overflow='hidden';
+  _palPushOverlay('filtros');
+  document.querySelector('#fsheet .fsheet-x').focus({preventScroll:true});
+}
+function filtroTocar(id){
+  var i=_fSel.sellos.indexOf(id);
+  if(i===-1)_fSel.sellos.push(id);else _fSel.sellos.splice(i,1);
+  _fPintar();
+}
+function filtroMarca(m){_fSel.marca=m;_fPintar();}
+function filtroVaciar(){_fSel={sellos:[],marca:''};_fPintar();}
+function _filtrosAbierto(){var o=document.getElementById('fsheet');return !!(o&&o.classList.contains('on'));}
+function _filtrosCerrarDirecto(){
+  document.getElementById('fsheet').classList.remove('on');
+  document.documentElement.style.overflow='';
+  var cb=_fAlCerrar;_fAlCerrar=null;_fSel=null;
+  if(cb)cb();
+  else if(_fFoco&&_fFoco.isConnected)_fFoco.focus({preventScroll:true});
+  _fFoco=null;
+}
+/* Se cierra con "atrás" para no dejar una entrada de más en el historial. */
+function cerrarFiltros(cb){
+  if(!_filtrosAbierto())return;
+  _fAlCerrar=cb||null;
+  if(history.state&&history.state.view==='filtros')history.back();
+  else _filtrosCerrarDirecto();
+}
+function aplicarFiltros(){
+  var sel=_fSel;if(!sel)return;
+  cerrarFiltros(function(){
+    _vistaAFiltros();
+    CATALOG_UI_SEALS=sel.sellos;CATALOG_UI_BRAND=sel.marca;
+    _refrescarFiltrado();
+  });
+}
+document.addEventListener('keydown',function(e){
+  if(!_filtrosAbierto())return;
+  if(e.key==='Escape'){cerrarFiltros();return;}
+  if(e.key!=='Tab')return;
+  var els=[].slice.call(document.querySelectorAll('#fsheet button:not(:disabled),#fsheet select'));
+  var fin=e.shiftKey?els[0]:els[els.length-1];
+  if(document.activeElement===fin){e.preventDefault();(e.shiftKey?els[els.length-1]:els[0]).focus();}
+});
+window.abrirFiltros=abrirFiltros;window.cerrarFiltros=function(){cerrarFiltros();};window.aplicarFiltros=aplicarFiltros;
+window.filtroTocar=filtroTocar;window.filtroMarca=filtroMarca;window.filtroVaciar=filtroVaciar;
+
+/* ── FRANJA PEGADA AL HEADER ──
+   Aparece cuando los botones Categorías / Ordenar / Filtros quedaron arriba. En el
+   catálogo completo va nombrando el rubro que tenés adelante mientras bajás. */
+let _fbarClave='', _fbarTick=false;
+function _fbarTools(){
+  var a=document.getElementById(window.innerWidth<768?'mobileProdsArea':'desktopProdsArea');
+  if(!a)return null;
+  return a.querySelector('.chips-filtro')||a.querySelector('.catalog-compact-tools');
+}
+function _fbarTitulo(limite){
+  if(activeCatId)return _catalogCurrentRubro();
+  var n='';
+  document.querySelectorAll('.catalog-progressive-sections .allcat-sec').forEach(function(s){
+    if(!/-resultados$/.test(s.id)&&s.getBoundingClientRect().top<=limite+70)n=s.querySelector('.allcat-name').textContent;
+  });
+  return n||'Productos';
+}
+function _fbarPintar(){
+  _fbarTick=false;
+  var bar=document.getElementById('fbar'), h=document.querySelector('.header'), t=_fbarTools();
+  if(!bar||!h)return;
+  var tope=h.getBoundingClientRect().bottom;
+  var ver=!!t&&t.offsetParent!==null&&!searchTerm&&t.getBoundingClientRect().bottom<=tope+4;
+  bar.classList.toggle('on',ver);
+  document.body.classList.toggle('fbar-on',ver);
+  if(!ver)return;
+  bar.style.top=Math.round(tope)+'px';
+  var titulo=_fbarTitulo(tope), chips=_chipsHTML(), clave=titulo+'|'+chips;
+  if(clave===_fbarClave)return;
+  _fbarClave=clave;
+  bar.classList.toggle('con-filtro',!!chips);
+  bar.firstElementChild.innerHTML='<button type="button" class="fbar-cat" onclick="toggleCatsDropdown()" aria-label="'+_catalogEsc(titulo)+'. Cambiar de categoría"><span>'+_catalogEsc(titulo)+'</span>'+
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
+    '<div class="fbar-chips">'+chips+'</div>'+
+    '<button type="button" class="fbar-filtrar" onclick="abrirFiltros()" aria-label="Filtros">'+_ICO_FILTRO+'<span>Filtros</span></button>';
+}
+function _fbarPedir(){if(!_fbarTick){_fbarTick=true;requestAnimationFrame(_fbarPintar);}}
+window.addEventListener('scroll',_fbarPedir,{passive:true});
+window.addEventListener('resize',_fbarPedir);
+new MutationObserver(_fbarPedir).observe(document.body,{attributes:true,attributeFilter:['class']});
+['mobileProdsArea','desktopProdsArea'].forEach(function(id){
+  var a=document.getElementById(id);if(a)new MutationObserver(_fbarPedir).observe(a,{childList:true});
+});
 window.catalogTogglePop=catalogTogglePop;window.catalogSetSort=catalogSetSort;
-window.catalogApplyFilters=catalogApplyFilters;window.catalogClearFilters=catalogClearFilters;
+window.catalogClearFilters=catalogClearFilters;
 document.addEventListener('click',function(e){if(!e.target.closest('.catalog-compact-tools'))catalogClosePops();});
 
 /* La barra de arriba del listado: una flechita para volver a todos los productos y
@@ -4574,6 +4817,7 @@ function _filaSellos(prods){
 
 function filtrarSello(id){
   const nuevo = (SELLO_ACTIVO===id) ? null : id;
+  _soltarFiltros();
   SELLO_ACTIVO = nuevo;
   // El sello manda sobre lo que hubiera puesto: no se suman.
   MARCA_ACTIVA = null; activeCatId = null;
@@ -4596,6 +4840,7 @@ function verSello(id){
   if(!id) return;
   try{ closeProductDetail(); }catch(e){}
   try{ _cerrarSugerencias(); }catch(e){}
+  _soltarFiltros();
   SELLO_ACTIVO = id;
   activeCatId = null;
   try{ _catalogRenderMode=null; _catalogRenderedProds=null; _catalogRenderedCats=null; }catch(e){}
@@ -4616,7 +4861,7 @@ function renderProdsHTML(cat,prods,prefix,priorityProductId){
   if(!visibles.length){
     // Si lo que vacio la lista fue un filtro, hay que decirlo: antes culpaba a la
     // categoria y el cliente se iba creyendo que no vendemos el rubro entero.
-    var _conFiltro=!!(CATALOG_UI_BRAND||CATALOG_UI_SEALS.length);
+    var _conFiltro=_filtrosPuestos().length>0;
     return h+'<div class="catalog-vacio">'+(_conFiltro
       ? '<p>Ningún producto de esta categoría cumple con los filtros que pusiste.</p>'+
         '<button type="button" class="catalog-vacio-btn" onclick="catalogClearFilters()">Limpiar filtros</button>'
@@ -5770,7 +6015,7 @@ function _doSearch(val){
     // Limpiar resultados mobile
     if(srMobile){srMobile.classList.remove('active');srMobile.classList.add('hidden');srMobile.innerHTML='';}
     if(bannersWrap)bannersWrap.style.display='';
-    if(activeCatId)selectCat(activeCatId);
+    if(activeCatId)selectCat(activeCatId,null,{conservarFiltros:true});
     else{renderCarruseles();document.getElementById('mobileProdsArea').classList.remove('hidden');}
     return;
   }
@@ -6327,6 +6572,7 @@ function _palRestoreScroll(y){
   [60,220,600,1200,2200].forEach(function(ms){setTimeout(function(){window.scrollTo(0,y);},ms);});
 }
 function _palCloseTopLayer(){
+  if(_filtrosAbierto()){_filtrosCerrarDirecto();return true;}
   var el=document.getElementById('productDetail');
   if(el){_productDetailCloseDirect();return true;}
   if(_searchOverlayOpen){cerrarBusqueda();return true;}
@@ -6576,10 +6822,15 @@ function _abrirDesdeURL(){
         var c=(typeof CATS!=='undefined'?CATS:[]).filter(function(x){
           return _slugPal(x.n)===pedido.categoria;
         })[0];
-        if(c){ window.switchTab('minorista'); selectCat(c.id); return; }
+        if(c){ window.switchTab('minorista'); selectCat(c.id,null,{conservarFiltros:true}); return; }
       }
       if(pedido.sello && SELLOS_TIENDA.some(function(x){return x.id===pedido.sello;})){
-        window.switchTab('minorista'); filtrarSello(pedido.sello); return;
+        window.switchTab('minorista');
+        if(_filtrosLink.length){
+          CATALOG_UI_SEALS=[pedido.sello].concat(_filtrosLink.filter(function(id){return id!==pedido.sello;}));
+          _catalogRefresh();
+        }else filtrarSello(pedido.sello);
+        return;
       }
       if(_filtrosLink.length){ window.switchTab('minorista'); _catalogRefresh(); return; }
       // Si el producto ya no está en el catálogo no se rompe nada: queda la
@@ -8317,6 +8568,8 @@ function renderCarruseles(){
         return {cat:cat,prods:lista};
       }).filter(function(item){return item.prods.length;});
     }
+    if(!queue.length&&hayControles)sections.innerHTML='<div class="catalog-vacio"><p>Ningún producto cumple con los filtros que pusiste.</p>'+
+      '<button type="button" class="catalog-vacio-btn" onclick="catalogClearFilters()">Limpiar filtros</button></div>';
     var catIndex=0,prodIndex=0,renderedCount=0,currentGrid=null,pending=false;
     var token=_catalogBatchToken;
 
