@@ -2481,7 +2481,7 @@ function _LS(k){ return _ES_PRUEBA ? k + '__test' : k; }
       <img class="may-tab-icon" src="may-icon-home-filled.png" alt="" aria-hidden="true">
       <span>Home</span>
     </button>
-    <button class="may-tab" id="tabMinorista" onclick="switchTab('minorista')">
+    <button class="may-tab" id="tabMinorista" onclick="menuTodosLosProductos()">
       <img class="may-tab-icon" src="may-icon-products-bag.png" alt="" aria-hidden="true">
       <span>Productos</span>
     </button>
@@ -3437,7 +3437,7 @@ body.min-redesign.hv-home .min-home-hero>picture img{object-fit:cover;object-pos
 <nav class="bnav" aria-label="Navegación inferior">
   <div class="bnav-pill" id="bnavPill" aria-hidden="true"></div>
   <button type="button" data-b="home" class="active" onclick="switchTab('home')"><img src="may-icon-home-filled.png" alt="" aria-hidden="true"><span>Home</span></button>
-  <button type="button" data-b="minorista" onclick="switchTab('minorista')"><img src="may-icon-catalog-filled.png" alt="" aria-hidden="true"><span>Productos</span></button>
+  <button type="button" data-b="minorista" onclick="menuTodosLosProductos()"><img src="may-icon-catalog-filled.png" alt="" aria-hidden="true"><span>Productos</span></button>
   <button type="button" data-b="ofertas" onclick="hvIrOfertas()"><img src="may-icon-offers-filled.png" alt="" aria-hidden="true"><span>Ofertas</span></button>
   <button type="button" data-b="favoritos" onclick="openWishlist()"><img src="may-icon-favorites-filled.svg" alt="" aria-hidden="true"><span>Favoritos</span></button>
   <button type="button" data-b="lista" onclick="window.location.href='catalogo.html'" title="Abrir lista de precios"><img class="may-price-list-icon" src="may-icon-price-list-filled.svg" alt="" aria-hidden="true"><span>Lista</span></button>
@@ -4788,7 +4788,7 @@ function verTodoElCatalogo(){
 }
 window.verTodoElCatalogo=verTodoElCatalogo;
 
-/* "Todos los productos" del menú. Sube hasta el principio a la vista: si ya estabas
+/* "Todos los productos" del menú y pestaña "Productos". Sube hasta el principio a la vista: si ya estabas
    en el catálogo completo la lista es la misma, y sin movimiento parecía que el botón
    no andaba. */
 function menuTodosLosProductos(){
