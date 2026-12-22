@@ -2721,6 +2721,7 @@ body.hv-favoritos .bnav a,.bnav button.active,body.hv-favoritos .bnav a,.bnav bu
 }
 /* Catálogo completo por rubro */
 .allcat-sec{margin-bottom:34px}
+h2.allcat-name{margin:0}
 .catalog-intro{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:4px 0 24px;padding:18px 20px;background:var(--azul-light);border:1.5px solid rgba(84,118,146,.24);border-radius:16px}
 .catalog-intro h1{font-size:25px;line-height:1.15;color:var(--azul-dark);font-weight:800;margin:0 0 5px}
 .catalog-intro p{font-size:13px;line-height:1.45;color:var(--muted-fg);font-weight:550;margin:0}
@@ -4654,9 +4655,8 @@ function _fbarTools(){
   return a.querySelector('.chips-filtro')||a.querySelector('.catalog-compact-tools');
 }
 function _fbarTitulo(limite){
-  if(activeCatId)return _catalogCurrentRubro();
-  var n='';
-  document.querySelectorAll('.catalog-progressive-sections .allcat-sec').forEach(function(s){
+  var n=activeCatId?_catalogCurrentRubro():'';
+  document.querySelectorAll('.catalog-progressive-sections .allcat-sec,.grupo-sec').forEach(function(s){
     if(!/-resultados$/.test(s.id)&&s.getBoundingClientRect().top<=limite+70)n=s.querySelector('.allcat-name').textContent;
   });
   return n||'Productos';
@@ -4863,6 +4863,24 @@ function verSello(id){
 }
 window.verSello=verSello;
 
+/* Categorías grandes que se muestran separadas en grupos con título, siempre con todos
+   los productos a la vista. El grupo de cada producto se elige en el panel (campo
+   "grupo" de la ficha). La misma lista está en admin.html: si se cambia una, la otra. */
+const GRUPOS_CATEGORIA={suplementos:[
+  ['vitaminas','Vitaminas y minerales'],['hierbas','Hierbas y plantas'],['hongos','Hongos'],
+  ['deportivos','Deportivos y proteínas'],['colageno','Colágeno, omega 3 y más'],
+  ['aloe','Aloe, propóleo y vinagres'],['piel','Aceites para la piel']]};
+function _gruposDe(cat,prods){
+  const def=GRUPOS_CATEGORIA[cat.id];
+  // Con un orden o un filtro puesto se muestra la lista corrida, que es lo que se pidió.
+  if(!def||CATALOG_UI_SORT!=='default'||_filtrosPuestos().length)return null;
+  const de=p=>(p[12]&&p[12].grupo)||'';
+  if(!prods.some(de))return null;
+  const ids=def.map(g=>g[0]), alfa=l=>l.sort((a,b)=>a[2].localeCompare(b[2],'es'));
+  return def.map(g=>({n:g[1],prods:alfa(prods.filter(p=>de(p)===g[0]))}))
+    .concat({n:'Otros',prods:alfa(prods.filter(p=>ids.indexOf(de(p))===-1))})
+    .filter(g=>g.prods.length);
+}
 function renderProdsHTML(cat,prods,prefix,priorityProductId){
   // Una sola barra: la flechita, el nombre del rubro y el atajo a las categorías.
   // Antes eran dos renglones (botón "Volver a todos los productos" + título grande)
@@ -4879,9 +4897,15 @@ function renderProdsHTML(cat,prods,prefix,priorityProductId){
         '<button type="button" class="catalog-vacio-btn" onclick="catalogClearFilters()">Limpiar filtros</button>'
       : '<p>No hay productos en esta categoría</p>')+'</div>';
   }
-  h+='<div class="prod-grid">';
-  visibles.forEach((p,i)=>{h+=renderCard(p,prefix,i<4||p[0]===priorityProductId)});
-  h+='</div>';
+  let i=0;
+  const grilla=l=>'<div class="prod-grid">'+l.map(p=>renderCard(p,prefix,i++<4||p[0]===priorityProductId)).join('')+'</div>';
+  const grupos=_gruposDe(cat,visibles);
+  if(!grupos)return h+grilla(visibles);
+  grupos.forEach(g=>{
+    const foto=g.prods.find(p=>p[6]);
+    h+=`<section class="allcat-sec grupo-sec"><div class="allcat-head">${foto?`<img class="allcat-img" src="${foto[6]}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`:''}
+      <h2 class="allcat-name">${g.n}</h2><span class="allcat-count">${g.prods.length}</span></div>${grilla(g.prods)}</section>`;
+  });
   return h;
 }
 
@@ -6465,6 +6489,7 @@ function sincronizarDesdeSheets(){
           marca:_fb.marca||'',
           envase:_fb.envase||'',
           sellos:_fb.sellos||null,
+          grupo:_fb.grupo||'',
           envasado:_fb.envasado===true,
           mix:_fb.mix===true,
           granola:_fb.granola===true,
@@ -6496,7 +6521,7 @@ function sincronizarDesdeSheets(){
         }
         const esMix=inf.mix===true;const esGranola=inf.granola===true;
         const ofertaPct=inf.oferta||0;
-        prodsTemp.push([_pidFijo(productId,++_orden),cat.id,nombreFinal,esKg?'Granel':'Varios',esKg?'kg':'und',false,imgUrl,opts,infoText,sabores,esMix,esGranola,{productId,oferta:ofertaPct,fondo:(_fotoPanel&&_fotoPanel.fondo)||(_fb&&_fb.fondo)||'',marca:inf.marca,envase:inf.envase,sellos:inf.sellos,blend:inf.blend===true}]);
+        prodsTemp.push([_pidFijo(productId,++_orden),cat.id,nombreFinal,esKg?'Granel':'Varios',esKg?'kg':'und',false,imgUrl,opts,infoText,sabores,esMix,esGranola,{productId,oferta:ofertaPct,fondo:(_fotoPanel&&_fotoPanel.fondo)||(_fb&&_fb.fondo)||'',marca:inf.marca,envase:inf.envase,sellos:inf.sellos,grupo:inf.grupo,blend:inf.blend===true}]);
       });
       CATS=Object.keys(RUBRO_MAP).filter(k=>catMap[RUBRO_MAP[k].id]).map(k=>RUBRO_MAP[k]);
       PRODS=prodsTemp;
@@ -11006,22 +11031,6 @@ body.min-redesign.hv-home .descb-art{
    poner zoom crecia en proporcion y se montaba sobre el texto.
    Con clamp() los dos escalan igual y nunca se tocan. En 1280 px de ancho da los
    mismos valores de siempre, asi que en monitor grande se ve igual que antes. */
-@media (min-width:768px){
-  body.min-redesign .header .logo,
-  body.min-redesign.hv-home .header .logo{
-    width:clamp(62px, 8.4vw, 108px);
-    height:clamp(62px, 8.4vw, 108px);
-  }
-  body.min-redesign .header .logo-wrap,
-  body.min-redesign.hv-home .header .logo-wrap{
-    left:clamp(10px, 1.9vw, 24px);
-    top:clamp(8px, .95vw, 12px);
-  }
-  body.min-redesign .header-inner,
-  body.min-redesign.hv-home .header-inner{
-    padding-left:clamp(84px, 11.8vw, 150px);
-  }
-}
 @media (max-width:767px){
   body.min-redesign .header .logo{
     width:clamp(44px, 18.4vw, 68px);
@@ -11726,6 +11735,59 @@ body.min-redesign:not(.hv-home):not(.hv-ofertas):not(.hv-favoritos) #mainContain
   }
   if(document.readyState==='complete')setTimeout(arrancar,120);
   else window.addEventListener('load',function(){setTimeout(arrancar,120);});
+})();
+</script>
+<!-- Encabezado de tablet y compu: un solo diseño para todos los anchos y zooms -->
+<style id="encabezado-unico">
+@media(min-width:768px){
+  /* Una sola medida (--u) que crece de a poco con la pantalla: mismo dibujo en todos los anchos y zooms. */
+  body.min-redesign{--u:clamp(.72px,calc(.35px + .04758vw),2px);--lado:calc(var(--u)*150)}
+  body.min-redesign .header,body.min-redesign.hv-home .header{height:calc(var(--u)*132)!important;min-height:0!important}
+  body.min-redesign .header .logo-wrap,body.min-redesign.hv-home .header .logo-wrap{left:calc(var(--u)*24)!important;top:calc(var(--u)*20)!important}
+  body.min-redesign .header .logo,body.min-redesign.hv-home .header .logo{width:calc(var(--u)*104)!important;height:calc(var(--u)*104)!important}
+  body.min-redesign .header-inner,body.min-redesign.hv-home .header-inner{min-height:0!important;height:calc(var(--u)*78)!important;padding:0 calc(var(--u)*24)!important}
+  body.min-redesign .min-header-search{position:absolute!important;left:50%!important;top:calc(var(--u)*14)!important;transform:translateX(-50%)!important;width:min(calc(100vw - var(--lado)*2),calc(var(--u)*800))!important;min-width:0!important;max-width:none!important;margin:0!important}
+  body.min-redesign .min-header-search .compact-search{height:calc(var(--u)*50)!important;font-size:max(13px,calc(var(--u)*15))!important;padding-inline:calc(var(--u)*52)!important}
+  body.min-redesign .min-header-search-icon{left:calc(var(--u)*19)!important;width:calc(var(--u)*21)!important;height:calc(var(--u)*21)!important}
+  body.min-redesign .header-dropdowns{margin-left:auto!important;gap:calc(var(--u)*8)!important}
+  body.min-redesign .min-header-menu,body.min-redesign .min-header-cart{width:calc(var(--u)*50)!important;height:calc(var(--u)*50)!important}
+  body.min-redesign .min-header-menu svg{width:calc(var(--u)*24)!important;height:calc(var(--u)*24)!important}
+  body.min-redesign .min-header-cart>img{width:calc(var(--u)*29)!important;height:calc(var(--u)*29)!important}
+  body.min-redesign .tabs-zone,body.min-redesign.hv-home .tabs-zone{left:50%!important;right:auto!important;top:calc(var(--u)*74)!important;width:max-content!important;transform:translateX(-50%)!important;background:none!important}
+  body.min-redesign .may-tabs-wrap,body.min-redesign.hv-home .may-tabs-wrap{width:auto!important;min-height:0!important;gap:calc(var(--u)*11)!important;justify-content:center!important;background:none!important}
+  body.min-redesign .may-tab,body.min-redesign.hv-home .may-tab{min-height:calc(var(--u)*46)!important;padding:0 calc(var(--u)*20)!important;gap:calc(var(--u)*8)!important;font-size:max(12px,calc(var(--u)*14.5))!important;white-space:nowrap!important}
+  body.min-redesign .may-tab-icon,body.min-redesign.hv-home .may-tab-icon{width:calc(var(--u)*24)!important;height:calc(var(--u)*24)!important}
+  /* Al bajar: un renglón. El margen compensa lo que se achica, así los productos no saltan. */
+  body.enc-chico:not(.hv-home) .header{height:calc(var(--u)*68)!important;margin-bottom:calc(var(--u)*64)!important}
+  body.enc-chico:not(.hv-home) .header .logo-wrap{top:calc(var(--u)*13)!important}
+  body.enc-chico:not(.hv-home) .header .logo{width:calc(var(--u)*51)!important;height:calc(var(--u)*51)!important}
+  body.enc-chico:not(.hv-home) .header-inner{height:calc(var(--u)*68)!important}
+  body.enc-chico:not(.hv-home) .min-header-search{left:calc(var(--u)*98)!important;top:calc(var(--u)*11)!important;transform:none!important;width:min(calc(100vw - var(--u)*98 - var(--u)*150 - var(--tabs)),calc(var(--u)*620))!important}
+  body.enc-chico:not(.hv-home) .min-header-search .compact-search{height:calc(var(--u)*46)!important}
+  body.enc-chico:not(.hv-home) .tabs-zone{top:calc(var(--u)*11)!important;left:auto!important;right:calc(var(--u)*146)!important;transform:none!important}
+  body.enc-chico:not(.hv-home) .may-tabs-wrap{gap:calc(var(--u)*7)!important}
+  body.enc-chico:not(.hv-home) .may-tab{padding:0 calc(var(--u)*13)!important;font-size:max(12px,calc(var(--u)*13))!important;gap:calc(var(--u)*6)!important}
+  body.enc-chico:not(.hv-home) .may-tab-icon{width:calc(var(--u)*20)!important;height:calc(var(--u)*20)!important}
+  body.min-redesign{--tabs:calc(var(--u)*545)}
+  body.min-redesign .fbar{margin-top:-1px}
+  body.min-redesign:not(.hv-home) .tabs-zone{background:none!important}
+  body.min-redesign .cats-dropdown-panel{top:calc(var(--u)*132)!important;left:calc(var(--u)*24)!important;right:calc(var(--u)*24)!important}
+  body.enc-chico:not(.hv-home) .cats-dropdown-panel{top:calc(var(--u)*68)!important}
+}
+@media(min-width:768px) and (max-width:1099px){
+  body.enc-chico:not(.hv-home) .may-tab-icon{display:none!important}
+  body.min-redesign{--tabs:calc(var(--u)*150 + 262px)}
+}
+</style>
+<script>
+(function(){
+  function ver(){
+    var y=window.scrollY||0,b=document.body,ch=b.classList.contains('enc-chico');
+    var on=innerWidth>=768&&!b.classList.contains('hv-home')&&(ch?y>40:y>140);
+    if(on!==ch)b.classList.toggle('enc-chico',on);
+  }
+  addEventListener('scroll',ver,{passive:true});addEventListener('resize',function(){ver();setTimeout(ver,300)});
+  new MutationObserver(ver).observe(document.body,{attributes:true,attributeFilter:['class']});
 })();
 </script>
 </body>

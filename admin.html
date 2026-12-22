@@ -141,7 +141,7 @@
   .campo{margin-bottom:15px}
   .campo label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px}
   .campo .ayuda{font-weight:400;color:var(--suave)}
-  .campo input,.campo textarea{width:100%;border:1px solid var(--linea);border-radius:8px;
+  .campo input,.campo textarea,.campo select{width:100%;border:1px solid var(--linea);border-radius:8px;
                                padding:9px 11px;font:inherit;font-size:14px;background:var(--papel)}
   .campo textarea{min-height:92px;resize:vertical}
   .campo input:focus,.campo textarea:focus{outline:2px solid var(--marca);outline-offset:-1px;border-color:var(--marca)}
@@ -1273,6 +1273,10 @@ body:has(#barraFija:not([hidden])) main{padding-bottom:104px}
         <label>Rubro <span class="ayuda">— viene de E-Pyme, no se edita acá</span></label>
         <div class="solo-lectura" id="edRubro"></div>
       </div>
+      <div class="campo" id="edCampoGrupo" hidden>
+        <label for="edGrupo">Grupo dentro de la categoría <span class="ayuda">— bajo qué título aparece en la tienda</span></label>
+        <select id="edGrupo"></select>
+      </div>
       <div class="campo">
         <label>Sellos <span class="ayuda">— con esto el cliente puede filtrar en la tienda</span></label>
         <div class="sellos" id="edSellos"></div>
@@ -2294,6 +2298,7 @@ function abrirEditor(id){
   }
   FOTO_NUEVA = null; FOTO_BORRAR = false;
   pintarRubroEditor(p);
+  pintarGrupo(p);
   pintarMedidas(p.cantidades || '');
   pintarEnCatalogo(p);
   pintarFotoEditor(p);
@@ -2747,6 +2752,25 @@ function pintarPropuesta(p, pr){
 
 /* El rubro viene de E-Pyme. Si se cambiara acá se desarmaría la categoría en
    la tienda, así que se muestra nada más. */
+/* Grupos dentro de una categoría. La misma lista está en index.html
+   (GRUPOS_CATEGORIA): si se cambia una, hay que cambiar la otra. */
+const GRUPOS_RUBRO = { SUPLEMENTOS: [
+  ['vitaminas','Vitaminas y minerales'], ['hierbas','Hierbas y plantas'], ['hongos','Hongos'],
+  ['deportivos','Deportivos y proteínas'], ['colageno','Colágeno, omega 3 y más'],
+  ['aloe','Aloe, propóleo y vinagres'], ['piel','Aceites para la piel']] };
+
+function gruposDe(p){
+  return TIENDA === 'may' ? null : GRUPOS_RUBRO[String(p.rubro || '').trim().toUpperCase()];
+}
+
+function pintarGrupo(p){
+  var g = gruposDe(p);
+  $('edCampoGrupo').hidden = !g;
+  $('edGrupo').innerHTML = !g ? '' : '<option value="">Sin elegir (aparece en "Otros")</option>' +
+    g.map(function(x){ return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('');
+  if (g) $('edGrupo').value = (FICHAS_FB[p.id] || {}).grupo || '';
+}
+
 function pintarRubroEditor(p){
   const c = $('edRubro');
   if (!c) return;
@@ -3167,6 +3191,7 @@ async function guardarFicha(){
     actualizado: new Date().toISOString(),
     por: 'panel'
   };
+  if (gruposDe(p)) datos.grupo = $('edGrupo').value;
   if (!datos.nombre) { est.textContent = 'El nombre no puede quedar vacío.'; est.className = 'ed-estado mal'; return; }
   // Si eligió una foto y todavía se está procesando, no dejarlo guardar sin ella.
   if (FOTO_PROCESANDO) {
