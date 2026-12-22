@@ -1017,6 +1017,13 @@ textarea.co-input{resize:vertical;min-height:60px;font-family:inherit}
   .price-may{font-size:17px;padding:4px 7px}
   .price-label{font-size:11px}
 }
+/* Tablet y pantallas chicas de compu: con la letra grande los dos precios se encimaban. */
+@media(min-width:768px) and (max-width:1279px){
+  .pcard .prices{grid-template-columns:auto auto;justify-content:space-between;gap:4px}
+  .pcard .price-min,.pcard .price-min .precio-oferta{font-size:17px}
+  .pcard .price-may{font-size:14px;padding:3px 6px}
+  .pcard .price-label{font-size:10px;letter-spacing:.2px}
+}
 
 .card-cart-actions{border-top:0;margin-top:6px;padding-top:0}
 .pcard-body .card-cart-actions{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
@@ -2645,7 +2652,6 @@ body.hv-ofertas .bnav a,.bnav button.active,body.hv-ofertas .bnav a,.bnav button
 /* En escritorio se reduce el alto con un recorte equilibrado arriba y abajo.
    Mobile conserva su encuadre actual. */
 @media(min-width:721px){.ofview-hero img{aspect-ratio:1672/720;object-position:center center}}
-.ofview-h1-oculto{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 @media(max-width:620px){
   .ofview-hero{border-radius:12px;margin-bottom:11px}
 }
@@ -3373,8 +3379,8 @@ body.min-redesign.hv-home .min-home-hero>picture img{object-fit:cover;object-pos
   <section class="min-home-section min-home-featured" aria-labelledby="minFeaturedTitle">
     <div class="min-section-head">
       <div>
-        <span class="min-section-kicker">Selección Paladear</span>
-        <h2 id="minFeaturedTitle">Productos destacados</h2>
+        <span class="min-section-kicker">Los que más se llevan</span>
+        <h2 id="minFeaturedTitle">Lo más vendido</h2>
       </div>
       <button type="button" onclick="switchTab('minorista')">Ver todos <span aria-hidden="true">→</span></button>
     </div>
@@ -3403,16 +3409,10 @@ body.min-redesign.hv-home .min-home-hero>picture img{object-fit:cover;object-pos
 <!-- ═══ Vista independiente: Ofertas ═══ -->
 <div id="ofertasView">
   <section class="ofview-shell" aria-labelledby="ofertasViewTitle">
-    <div class="ofview-hero">
-      <picture>
-        <source media="(max-width:620px)" srcset="of-banner-noviembre-m.webp?v=4">
-        <img src="of-banner-noviembre.webp?v=4" alt="Mes Detox — ofertas especiales en Paladear" width="1600" height="900" fetchpriority="high" decoding="async">
-      </picture>
-    </div>
-    <h1 id="ofertasViewTitle" class="ofview-h1-oculto">Ofertas del mes</h1>
     <div class="ofview-head">
       <img class="ofview-icon" src="may-icon-offers-filled.png" alt="" aria-hidden="true">
-      <p class="ofview-nota">Precios de oferta solo para venta minorista. Los pedidos de más de $80.000 ya tienen su descuento por cantidad: los beneficios no se suman.</p>
+      <div><h1 id="ofertasViewTitle" style="color:#fff">Ofertas del mes</h1>
+      <p class="ofview-nota">Precios de oferta solo para venta minorista. Los pedidos de más de $80.000 ya tienen su descuento por cantidad: los beneficios no se suman.</p></div>
       <span class="ofview-stat" id="ofertasViewStat"></span>
     </div>
     <div id="ofertasViewContent"></div>
@@ -3711,6 +3711,7 @@ body.min-redesign.hv-home .min-home-hero>picture img{object-fit:cover;object-pos
   <div id="chat-msgs"></div>
 </div>
 
+<script src="buscador.js?v=1"></script>
 <script>
 (function(){
 const RUBRO_MAP={'FRUTOS SECOS':{id:'frutos',n:'Frutos Secos',ic:'🥜'},'DESHIDRATADOS':{id:'deshidratados',n:'Deshidratados',ic:'🍇'},'SEMILLAS':{id:'semillas',n:'Semillas',ic:'🌻'},'ESPECIAS':{id:'especias',n:'Especias',ic:'🌿'},'INFUSIONES Y HIERBAS':{id:'infusiones',n:'Infusiones y Hierbas',ic:'🍵'},'CEREALES':{id:'cereales',n:'Cereales',ic:'🥣'},'GRANOS Y LEGUMBRES':{id:'granos',n:'Granos y Legumbres',ic:'🫘'},'HARINAS':{id:'harinas',n:'Harinas',ic:'🌾'},'PRODUCTOS SIN TACC':{id:'sintacc',n:'Sin TACC',ic:'🌱'},'DULCES, MIEL Y CHOCOLATES':{id:'dulces',n:'Dulces, Miel y Chocolates',ic:'🍯'},'AZUCAR, CACAO Y REPOSTERIA':{id:'reposteria',n:'Azúcar, Cacao y Repostería',ic:'🍫'},'MANTECAS Y PASTAS':{id:'mantecas',n:'Mantecas y Pastas',ic:'🧈'},'ACEITES Y VINAGRES':{id:'aceites',n:'Aceites y Vinagres',ic:'🫙'},'ACEITUNAS':{id:'aceitunas',n:'Aceitunas',ic:'🫒'},'ENCURTIDOS':{id:'encurtidos',n:'Encurtidos',ic:'🥒'},'TOMATE TRITURADO':{id:'tomate',n:'Tomate',ic:'🍅'},'SNACK':{id:'snack',n:'Snacks',ic:'🍿'},'SUPLEMENTOS':{id:'suplementos',n:'Suplementos',ic:'💊'},'LINEA GOURMET':{id:'gourmet',n:'Línea Gourmet',ic:'⭐'},'BEBIDAS':{id:'bebidas',n:'Bebidas',ic:'🥤'},'VINOS':{id:'vinos',n:'Vinos y Licores',ic:'🍷'},'PRODUCTOS DE FRIO':{id:'frio',n:'Productos de Frío',ic:'❄️'},'PRODUCTOS CONGELADOS':{id:'congelados',n:'Congelados',ic:'🧊'},'PALADEAR HOME':{id:'home',n:'Paladear Home',ic:'🏠'}};
@@ -3908,42 +3909,26 @@ function _nomHTML(p,nombreYaPintado){
     +(mar?`<em class="nom-m">${mar}</em>`:'')
     +`</span>`;
 }
-const _STOPWORDS=new Set(['DE','DEL','LA','EL','LOS','LAS','UN','UNA','Y','O','CON','EN','X','POR']);
-function _fuzzyMatch(q,t){const qn=_norm(q).split(' ').filter(w=>w.length>1&&!_STOPWORDS.has(w));const tn=_norm(t);if(!qn.length)return false;return qn.some(w=>tn.includes(w))}
-function _levenshtein(a,b){
-  const m=a.length,n=b.length;
-  const dp=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i?j?0:i:j));
-  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)
-    dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);
-  return dp[m][n];
+/* La búsqueda vive en buscador.js; acá se le dice dónde está cada dato. */
+function _buscar(texto){
+  return palBuscar(PRODS,texto,function(p){
+    const c=CATS.find(function(x){return x.id===p[1];});
+    return {nombre:p[2],marca:_marcaDe(p),envase:_envaseDe(p),rubro:c?c.n:'',sellos:_sellosDe(p).map(function(x){return x.id;})};
+  });
 }
-function _wordScore(qw,tw){
-  // el texto ENTERO empieza con la palabra buscada (máxima prioridad)
-  if(tw.startsWith(qw))return qw.length>=3?20:14;
-  // alguna palabra DEL TEXTO empieza con la palabra buscada (ej "tr" en "mix tradicional")
-  if(tw.split(' ').some(w=>w.startsWith(qw)))return qw.length>=3?16:11;
-  // coincidencia exacta de subcadena en cualquier posición
-  if(tw.includes(qw))return qw.length>=3?12:8;
-  // si la palabra es muy corta no hacer fuzzy
-  if(qw.length<3)return 0;
-  // buscar si algún substring del texto de misma longitud es cercano
-  const maxDist=qw.length<=4?1:qw.length<=7?2:3;
-  for(let i=0;i<=tw.length-qw.length+maxDist;i++){
-    const sub=tw.substr(i,qw.length);
-    if(_levenshtein(qw,sub)<=maxDist)return 6-maxDist;
-  }
-  return 0;
+/* Mientras alguien escribe en el buscador nada puede moverle la página: ni volver a
+   donde estaba, ni un cartel, ni la lista que termina de cargar. */
+function _buscando(){
+  const i=document.getElementById('compactSearchInput');
+  return !!i&&(document.activeElement===i||!!i.value.trim());
 }
-function _matchScore(q,t){
-  const qn=_norm(q).split(' ').filter(w=>w.length>1&&!_STOPWORDS.has(w));
-  const tn=_norm(t);
-  if(!qn.length)return 0;
-  let score=0;
-  qn.forEach(w=>{score+=_wordScore(w,tn);});
-  const allMatch=qn.every(w=>_wordScore(w,tn)>0);
-  if(allMatch&&qn.length>1)score+=15;
-  return score;
-}
+window._buscando=_buscando;
+/* Cuándo movió la página la persona (con el dedo o la rueda). La página también se
+   desplaza sola, y eso no es motivo para cerrar el teclado. */
+let _dedoMovio=0;
+['touchmove','wheel'].forEach(function(ev){
+  document.addEventListener(ev,function(){_dedoMovio=Date.now();},{passive:true,capture:true});
+});
 function _imgZoomGoBack(){if(history.state&&history.state.modal==='imgZoom')history.back();else{const z=document.getElementById('imgZoom');if(z)z.remove();}}
 function zoomImg(el){let src=el.dataset.src||'';if(!src)return;src=src.replace(/=w\d+/,'=w1200').replace(/\/w_\d+\//,'/w_1200/');const old=document.getElementById('imgZoom');if(old)old.remove();const z=document.createElement('div');z.id='imgZoom';z.onclick=e=>{if(e.target===z||e.target.tagName==='IMG')_imgZoomGoBack();};z.innerHTML=`<img src="${src}" alt="">`;document.body.appendChild(z);_palPushOverlay('imgZoom',{modal:'imgZoom'});}
 window.addEventListener('popstate',function(e){const z=document.getElementById('imgZoom');if(z){z.remove();e.stopImmediatePropagation();}});
@@ -4792,6 +4777,7 @@ window.verTodoElCatalogo=verTodoElCatalogo;
    en el catálogo completo la lista es la misma, y sin movimiento parecía que el botón
    no andaba. */
 function menuTodosLosProductos(){
+  _soltarBusqueda();
   window.switchTab('minorista');
   volverInicio();
   closeCatsDropdown();
@@ -5820,23 +5806,10 @@ function _updateSuggestions(value){
     }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,2).map(x=>x.c);
   }
 
-  const scored=(list||[]).map(p=>{
-    const tn=_norm(p[2]);
-    let score=0;
-    if(tn.startsWith(qn))score=3;
-    else if(tn.split(' ').some(w=>w.startsWith(qn)))score=2;
-    else if(tn.includes(qn))score=1;
-    // Si no pegó por el nombre, se prueba por la marca.
-    if(!score){
-      const mn=_norm(_marcaDe(p)||'');
-      if(mn && (mn.startsWith(qn)||mn.split(' ').some(w=>w.startsWith(qn))))score=2;
-      else if(mn && mn.includes(qn))score=1;
-    }
-    return{p,score};
-  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  const scored=_buscar(value).prods;
   const seen=new Set();
   const top=[];
-  for(const{p}of scored){
+  for(const p of scored){
     const nombre=_tc(p[2]);
     if(seen.has(nombre))continue;
     seen.add(nombre);
@@ -5948,6 +5921,23 @@ function _pickCategorySuggestion(catId){
   selectCat(catId);
 }
 window._pickCategorySuggestion=_pickCategorySuggestion;
+/* Ir a otra parte con el menú termina la búsqueda: el texto no queda escrito. */
+function _soltarBusqueda(){
+  const inp=document.getElementById('compactSearchInput');
+  if(!inp||(!inp.value&&!searchTerm))return;
+  inp.value='';inp.blur();searchTerm='';
+  clearTimeout(_searchTimer);
+  _updateSearchClear('');_cerrarSugerencias();
+  document.body.style.overflow='';
+  _searchOverlayOpen=false;_searchPreScrollY=0;
+  const sr=document.getElementById('searchResultsMobile');
+  if(sr){sr.classList.remove('active');sr.classList.add('hidden');sr.innerHTML='';}
+  const bw=document.getElementById('bannersTrackWrap');
+  if(bw)bw.style.display='';
+}
+document.addEventListener('click',function(e){
+  if(e.target.closest('.bnav button,#mainTabs .may-tab,.logo-wrap'))_soltarBusqueda();
+},true);
 /* ── CERRAR LAS SUGERENCIAS ───────────────────────────────────────────────────
    Antes sólo se cerraban eligiendo una: tapaban los productos y tocar al costado
    no hacía nada. Ahora se van con todo lo que uno haría naturalmente para
@@ -5985,6 +5975,7 @@ window._hideSuggestionsDelayed=_hideSuggestionsDelayed;
   window.addEventListener('scroll', function(){
     if(!abierta()){ yAlAbrir=null; return; }
     if(yAlAbrir===null){ yAlAbrir=window.scrollY; return; }
+    if(Date.now()-_dedoMovio>700){ yAlAbrir=window.scrollY; return; }   // se movió sola
     if(Math.abs(window.scrollY-yAlAbrir)>60){
       _cerrarSugerencias();
       var i=document.getElementById('compactSearchInput');
@@ -6065,15 +6056,8 @@ function _doSearch(val){
   // Ocultar banners en mobile mientras se busca
   if(bannersWrap&&isMobile)bannersWrap.style.display='none';
 
-  // Calcular score
-  // La marca cuenta casi tanto como el nombre: buscar "entrenuts" tiene que traer
-  // sus aceites y sus mantequillas aunque la palabra no esté en el nombre.
-  const scored=PRODS.map(p=>({p,score:
-      _matchScore(searchTerm,p[2])*2
-    + _matchScore(searchTerm,_marcaDe(p))*2
-    + _matchScore(searchTerm,p[3])
-  })).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
-  const results=scored.map(x=>x.p);
+  const hallado=_buscar(val);
+  const results=hallado.prods;
 
   // Calcular el top del header para el padding del overlay mobile
   if(isMobile&&srMobile){
@@ -6083,7 +6067,7 @@ function _doSearch(val){
     srMobile.style.paddingTop=(headerH+12)+'px';
   }
 
-  let h=`<h1 style="font-size:18px;color:var(--azul-dark);margin-bottom:12px;font-weight:700">Resultados para "${searchTerm}"</h1>`;
+  let h=`<h1 style="font-size:18px;color:var(--azul-dark);margin-bottom:12px;font-weight:700">${hallado.exacta?'Resultados para':'Lo más parecido a'} "${searchTerm.replace(/[<>&"]/g,'')}"</h1>`;
   if(!results.length){
     h+='<div style="text-align:center;padding:44px 0;color:var(--muted-fg);font-size:17px">No se encontraron productos 🔍</div>';
   } else {
@@ -6524,6 +6508,7 @@ function sincronizarDesdeSheets(){
         prodsTemp.push([_pidFijo(productId,++_orden),cat.id,nombreFinal,esKg?'Granel':'Varios',esKg?'kg':'und',false,imgUrl,opts,infoText,sabores,esMix,esGranola,{productId,oferta:ofertaPct,fondo:(_fotoPanel&&_fotoPanel.fondo)||(_fb&&_fb.fondo)||'',marca:inf.marca,envase:inf.envase,sellos:inf.sellos,grupo:inf.grupo,blend:inf.blend===true}]);
       });
       CATS=Object.keys(RUBRO_MAP).filter(k=>catMap[RUBRO_MAP[k].id]).map(k=>RUBRO_MAP[k]);
+      const _sinLista=!PRODS.length;
       PRODS=prodsTemp;
       _MIN_BY_ID=null;
       // Recien llegada la lista nueva: si el carrito traia precios viejos, se corrigen.
@@ -6534,6 +6519,7 @@ function sincronizarDesdeSheets(){
       renderCatsUI();
       renderCarruseles();
       hideLoader();
+      if(_sinLista&&searchTerm)_doSearch(searchTerm);   // buscó antes de que llegaran los productos
       // Las fotos del panel ya vienen resueltas: son archivos, se cargan solas.
     }
 
@@ -6903,12 +6889,13 @@ function _restoreAppState() {
   function _restoreScroll() {
     if (state.scrollY > 0) {
       // Múltiples intentos porque el layout puede seguir reacomodándose
-      setTimeout(() => window.scrollTo(0, state.scrollY), 100);
-      setTimeout(() => window.scrollTo(0, state.scrollY), 350);
-      setTimeout(() => window.scrollTo(0, state.scrollY), 800);
+      let toco = false;   // si la persona ya empezó a usar la página, no se la mueve más
+      ['pointerdown','touchstart','wheel','keydown'].forEach(ev => window.addEventListener(ev, () => { toco = true; }, {once:true, passive:true, capture:true}));
+      [100, 350, 800].forEach(ms => setTimeout(() => { if (!toco && !_buscando()) window.scrollTo(0, state.scrollY); }, ms));
     }
   }
 
+  if (_buscando()) { _palHistoryApplying=false; return; }
   {
     // Restaurar la pestaña (con Home como default del tester, hay que volver explícitamente)
     if (state.tab === 'home' || state.tab === 'minorista' || state.tab === 'ofertas' || state.tab === 'favoritos') window.switchTab(state.tab);
@@ -6918,6 +6905,7 @@ function _restoreAppState() {
       intentos++;
       if (PRODS && PRODS.length) {
         clearInterval(waitMin);
+        if (_buscando()) { _finishRestore(); return; }
         if (state.tab==='ofertas'&&state.ofertasMes) {
           selectOfertasMes();
         } else if (state.tab==='minorista'&&state.catMin) {
@@ -8196,24 +8184,12 @@ function minRenderFeatured(){
   var grid=document.getElementById('minFeaturedGrid');
   if(!grid||typeof PRODS==='undefined'||!PRODS.length)return;
   var maxCount=window.innerWidth<768?6:8;
-  var today=new Date();
-  var seed=today.getFullYear()*372+today.getMonth()*31+today.getDate();
-  var catOrder=(CATS||[]).map(function(c){return c.id;});
-  var grouped={};
-  PRODS.forEach(function(p){
-    if(!p[6]||!p[7]||!Object.keys(p[7]).length)return;
-    (grouped[p[1]]||(grouped[p[1]]=[])).push(p);
-    if(catOrder.indexOf(p[1])<0)catOrder.push(p[1]);
-  });
-  var availableCats=catOrder.filter(function(cid){return grouped[cid]&&grouped[cid].length;});
-  if(availableCats.length){
-    var offset=seed%availableCats.length;
-    availableCats=availableCats.slice(offset).concat(availableCats.slice(0,offset));
-  }
-  var elegidas=availableCats.slice(0,maxCount).map(function(cid,index){
-    var list=grouped[cid].slice().sort(function(a,b){return String(a[2]||'').localeCompare(String(b[2]||''),'es');});
-    return list[(seed+index)%list.length];
-  }).filter(Boolean);
+  /* Lo más vendido en el local, de mayor a menor (ventas del kit de la mayorista). Un solo
+     producto por familia, para no repetir nueces. Si uno falta o no tiene foto, entra el siguiente. */
+  var MAS_VENDIDOS=['1441','1955','1842','1381','1208','1911','1635','2228','1180','1127','1212','1583','1587','1522'];
+  var elegidas=MAS_VENDIDOS.map(function(id){
+    return PRODS.find(function(p){return p[12]&&String(p[12].productId)===id;});
+  }).filter(function(p){return p&&p[6]&&p[7]&&Object.keys(p[7]).length;}).slice(0,maxCount);
   grid.innerHTML=elegidas.map(function(p){
     var cat=CATS.find(function(c){return c.id===p[1];});
     var opts=_sortOpts(Object.keys(p[7]));
@@ -8422,6 +8398,8 @@ function _bnavActiveTab(){
       window.scrollTo({top:0,behavior:'instant'});
       return;
     }
+    // Sin productos en oferta no hay página de ofertas: se va al catálogo.
+    if(tab==='ofertas'&&(PRODS||[]).length&&!PRODS.some(function(p){return p[12]&&p[12].oferta>0;}))tab='minorista';
     if(tab==='ofertas'){
       _prev('minorista');
       document.body.classList.remove('hv-home','hv-favoritos');
@@ -8552,7 +8530,10 @@ function renderCarruseles(){
   for(const k in _carState)delete _carState[k];
   try{ hvRenderOfertas(); }catch(e){}
   try{ minRenderFeatured(); }catch(e){}
-  if(document.body.classList.contains('hv-ofertas'))try{renderOfertasView();}catch(e){}
+  if(document.body.classList.contains('hv-ofertas'))try{
+    if(PRODS.length&&!PRODS.some(function(p){return p[12]&&p[12].oferta>0;})){window.switchTab('minorista');return;}
+    renderOfertasView();
+  }catch(e){}
   if(document.body.classList.contains('hv-favoritos'))try{renderWishlistView();}catch(e){}
   var desktopArea=document.getElementById('desktopProdsArea');
   var mobileArea=document.getElementById('mobileProdsArea');
@@ -10498,6 +10479,7 @@ window.copiarLinkParaNavegador = function() {
     // Y sólo en el inicio: en el medio de la compra tapaba justo el producto que
     // la persona acababa de abrir.
     if(!document.body.classList.contains('hv-home')) return;
+    if(_buscando())return;   // ya está buscando: sale en la próxima visita
     var ov=document.getElementById('tutbOverlay');
     if(!ov)return;
     try{localStorage.setItem(FLAG,String(Date.now()));}catch(e){}
@@ -11674,6 +11656,7 @@ body.min-redesign:not(.hv-home):not(.hv-ofertas):not(.hv-favoritos) #mainContain
   var CLAVE=(typeof window._LS==='function')?window._LS('pal_popup_navidad_v1'):'pal_popup_navidad_v1';
   function mostrar(){
     if(document.getElementById('pxpop'))return;
+    if(_buscando()||!document.body.classList.contains('hv-home'))return;   // ya está buscando: sale en la próxima visita
     var ov=document.createElement('div');
     ov.id='pxpop'; ov.className='pxpop';
     ov.innerHTML=
