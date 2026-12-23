@@ -149,6 +149,7 @@
   .ed-estado{font-size:13px;color:var(--suave);margin-right:auto}
   .ed-estado.ok{color:var(--ok);font-weight:600}
   .ed-estado.mal{color:var(--mal);font-weight:600}
+  .ed-estado.falta-est{color:#8a5310;font-weight:650}
   .solo-lectura{background:var(--papel-2);border:1px solid var(--linea);border-radius:8px;
                 padding:9px 11px;font-size:13.5px;color:var(--suave)}
 
@@ -393,6 +394,35 @@ body.es-vivo #franjaPruebas{display:none}
   color:#6d90aa;white-space:nowrap}
 .meta-env{color:#1f2d3a;font-weight:700}
 .meta-falta{color:#b8360f}
+
+/* ── Lo que le falta a un producto de la distribuidora ── */
+.kpi.k-falta{background:#fff4e0;border-color:#ecca8d}
+.kpi.k-falta span,.kpi.k-falta b{color:#8a5310}
+.kpi.k-falta.on{background:#8a5310;border-color:#8a5310}
+.kpi.k-falta.on span,.kpi.k-falta.on b{color:#fff}
+.aviso-falta{margin:0 0 14px;padding:14px;border:1px solid #ecca8d;border-radius:14px;background:#fff9ee}
+.aviso-falta>b{display:block;font-size:16px;line-height:1.3;color:#6d430c;margin-bottom:9px}
+.af-fila{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;
+  padding:9px 12px;margin-top:7px;border:1px solid #ecdcbd;border-radius:11px;background:var(--papel);
+  color:var(--tinta);font:inherit;text-align:left;cursor:pointer}
+.af-fila:hover{border-color:#cf9a45}
+.af-fila span{min-width:0;font-size:14.5px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.af-fila small{display:block;margin-top:2px;font-size:13px;font-weight:600;color:#8a5310}
+.af-fila i{flex:0 0 auto;font-style:normal;font-size:13.5px;font-weight:750;color:var(--marca)}
+.af-resto{display:block;min-height:44px;padding:9px 2px 3px;border:0;background:none;color:#6b5a3c;
+  font-family:inherit;font-size:13.5px;line-height:1.35;text-align:left;cursor:pointer}
+.af-resto u{color:var(--marca);font-weight:700;text-underline-offset:3px}
+.aviso-falta.chico{padding:2px 14px 6px;background:none;border-style:dashed}
+.falta{margin-top:8px;padding:11px 12px;border-radius:11px;border:1px solid #ecca8d;background:#fff9ee;
+  font-size:14px;line-height:1.4;color:#6d430c}
+.falta.quieta{border-color:var(--linea);background:none;color:var(--suave)}
+.falta b{font-weight:750}
+.falta-op{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.falta-op button{min-height:46px;max-width:100%;padding:8px 13px;border-radius:10px;border:1.5px solid #d9ae66;
+  background:var(--papel);color:var(--tinta);font-family:inherit;font-size:15px;font-weight:750;line-height:1.2;text-align:left;cursor:pointer}
+.falta-op button:hover{border-color:#8a5310}
+.falta-op button small{display:block;margin-top:3px;font-size:12px;font-weight:600;color:var(--suave)}
+.falta-op button.no{border-color:var(--linea);font-weight:650;color:#54606c}
 
 /* ── Lo que el panel leyó del nombre de E-Pyme ── */
 .propuesta{margin:0 0 16px;padding:13px 15px;border-radius:13px;
@@ -879,7 +909,7 @@ body.es-vivo .cartel-tienda{color:#8d2620}
 .mt-n{background:#c0392b;color:#fff;border-radius:999px;min-width:22px;padding:4px 7px;font-size:12.5px;line-height:1}
 @media(min-width:700px){ .may-tabs{max-width:520px;margin-left:auto;margin-right:auto} }
 body.con-previa .busca-fija,body.viendo-cambios #avisoImportar,body.viendo-cambios #kpis,
-body.viendo-cambios .fila-selects,body.viendo-cambios .fila-copiar,body.viendo-cambios #avisoPend,
+body.viendo-cambios .fila-selects,body.viendo-cambios .fila-copiar,body.viendo-cambios #avisoPend,body.viendo-cambios #avisoFalta,
 body.viendo-cambios #ayudaSubir,body.viendo-cambios #ayudaFiltro,body.viendo-cambios #barraRev,
 body.viendo-cambios #barraAltas,body.viendo-cambios .lista-cab,body.viendo-cambios #salida,
 body.viendo-cambios #estadoPublicar,body.viendo-cambios main > .nota{display:none!important}
@@ -936,6 +966,7 @@ button.cb-fila:hover{border-color:var(--marca)}
 .cb-chips em{font-style:normal;font-size:12px;font-weight:700;line-height:1;padding:5px 8px;border-radius:7px}
 .cb-ojo{background:#fdeacb;color:#7a4708}
 .cb-falta{background:var(--papel-2);color:var(--suave)}
+.cb-falta.dato{background:#fff0d6;color:#8a5310}
 .cb-der{flex:0 0 auto;max-width:42%;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:1px;
   font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .cb-der b{font-size:15.5px;font-weight:800;line-height:1.25}
@@ -1254,7 +1285,7 @@ body:has(#barraFija:not([hidden])) main{padding-bottom:104px}
     <h1>Panel de catálogo</h1>
     <span class="env"></span>
     <span class="quien" id="quien"></span>
-    <span class="sello-ver" id="selloVer" title="Si esta fecha es vieja, recargá manteniendo apretado el botón de recargar">v. 23/12 14:32</span><div class="hd-acc"><a class="btn-tienda" id="btnVerTienda" href="./" target="_blank" rel="noopener">Ver tienda</a><a class="btn-tienda" id="btnEtiquetas" href="etiquetas.html" target="_blank" rel="noopener" title="Imprimir etiquetas de precios para los porta precios de 5 x 3 cm">Etiquetas</a><button type="button" class="btn-herr" id="btnHerr" aria-haspopup="dialog" aria-expanded="false"><span class="bh-puntos" aria-hidden="true">&bull;&bull;&bull;</span>Herramientas</button></div>
+    <span class="sello-ver" id="selloVer" title="Si esta fecha es vieja, recargá manteniendo apretado el botón de recargar">v. 23/12 14:54</span><div class="hd-acc"><a class="btn-tienda" id="btnVerTienda" href="./" target="_blank" rel="noopener">Ver tienda</a><a class="btn-tienda" id="btnEtiquetas" href="etiquetas.html" target="_blank" rel="noopener" title="Imprimir etiquetas de precios para los porta precios de 5 x 3 cm">Etiquetas</a><button type="button" class="btn-herr" id="btnHerr" aria-haspopup="dialog" aria-expanded="false"><span class="bh-puntos" aria-hidden="true">&bull;&bull;&bull;</span>Herramientas</button></div>
   </div>
 </header>
 
@@ -1314,6 +1345,7 @@ body:has(#barraFija:not([hidden])) main{padding-bottom:104px}
       <div class="campo">
         <label for="edMarca">Marca <span class="ayuda">— opcional, dejalo vacío si es suelto</span></label>
         <input id="edMarca" maxlength="60" placeholder="Dos Hermanos">
+        <div class="falta" id="edFaltaMarca" hidden></div>
       </div>
       <!-- La distribuidora vende sólo bulto cerrado: acá no se elige nada, se
            muestra lo que vino en la columna Patente del último Excel. -->
@@ -1340,8 +1372,9 @@ body:has(#barraFija:not([hidden])) main{padding-bottom:104px}
         <div class="medidas-otro" id="edMedidasOtro"></div>
       </div>
       <div class="campo" id="edCampoEnvase">
-        <label for="edEnvase">Contenido del envase <span class="ayuda">— lo que dice el paquete</span></label>
+        <label for="edEnvase">Contenido del envase <span class="ayuda" id="edEnvaseAyuda">— lo que dice el paquete</span></label>
         <input id="edEnvase" maxlength="40" placeholder="500 g">
+        <div class="falta" id="edFaltaEnvase" hidden></div>
       </div>
       <div class="campo">
         <label>Sabores o variedades <span class="ayuda">— apagá el que no tengas en stock</span></label>
@@ -1514,6 +1547,7 @@ body:has(#barraFija:not([hidden])) main{padding-bottom:104px}
   <!-- ── QUÉ CAMBIÓ DESDE LA ÚLTIMA VEZ ──
        Sale sólo si el sistema de precios movió algo desde tu visita anterior.
        Cuando lo das por visto, no vuelve a aparecer hasta el próximo cambio. -->
+  <section class="aviso-falta" id="avisoFalta" hidden></section>
   <section class="aviso-pend" id="avisoPend" hidden>
     <div class="ap-icono" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -2454,6 +2488,7 @@ function abrirEditor(id){
   pintarSellos(p);
   pintarSabores(p);
   pintarPropuesta(p, pr);
+  empezarFalta(p);
   $('edDesc').value = p.desc || '';
   $('edOferta').value = p.oferta || 0;
   ['edMix','edGranola','edBlend'].forEach((i, k) => {
@@ -2892,6 +2927,179 @@ function pintarPropuesta(p, pr){
   });
 }
 
+/* ── LO QUE LE FALTA A UN PRODUCTO (distribuidora) ───────────────────────────
+   Marca y contenido del envase. Lo que se vende por kilo no lleva ninguno de los
+   dos: contarlo daba más de doscientos y no servía para nada. Lo que él marca como
+   "no lleva" queda guardado en la ficha y no se vuelve a pedir. */
+let NO_LLEVA = {}, RECORDADO = '', FALTA_NOMBRE = null;
+
+function esPorKilo(p){
+  var f = FICHAS_FB[p.id] || {};
+  return f.bultoUnidad === 'kg' || /(?:^|\s)X\s*(?:KG|KILO|K)\.?\s*$/i.test(p.nombreCsv || f.nombreEpyme || '');
+}
+
+function faltaDe(p){
+  if (TIENDA !== 'may' || p.salioDeLista || p.oculto || esPorKilo(p)) return [];
+  var no = (FICHAS_FB[p.id] || {}).noLleva || {}, out = [];
+  if (!p.marca && !no.marca) out.push('marca');
+  if (!p.envase && !no.envase) out.push('envase');
+  return out;
+}
+
+function textoFalta(l){
+  return l.length > 1 ? 'Faltan la marca y los gramos' : l[0] === 'marca' ? 'Falta la marca' : l.length ? 'Faltan los gramos' : '';
+}
+
+/* Qué marca puede ser, mirando el nombre. Nunca se pone sola.
+   Primero las que ya usa en otras fichas y aparecen escritas en el nombre. Después,
+   el final del nombre cuando otros productos lo traen igual en la lista y en su ficha
+   ya no está: "CRISTO DE LOS CERROS" lo sacó de los otros porque era la marca. */
+function marcasPosibles(p){
+  var nombre = p.nombre || p.nombreCsv || '', out = [], vistas = {};
+  var sumar = function(m, porque, frase){
+    var k = _clave(m); if (!k || vistas[k]) return;
+    vistas[k] = 1; out.push({ marca: m, porque: porque, frase: frase || '' });
+  };
+  var cuenta = {};
+  PRODUCTOS.forEach(function(q){ if (q !== p && q.marca) cuenta[q.marca] = (cuenta[q.marca] || 0) + 1; });
+  var usadas = Object.keys(cuenta).sort(function(a, b){ return b.length - a.length; });
+  var leida = partirNombre(nombre, usadas.concat(MARCAS_SABIDAS));
+  if (!leida.marca && p.nombreCsv) leida = partirNombre(p.nombreCsv, usadas.concat(MARCAS_SABIDAS));
+  if (leida.marca && !/\d/.test(leida.marca)) {
+    var igual = usadas.filter(function(m){ return _clave(m) === _clave(leida.marca); })[0];
+    sumar(igual || leida.marca, 'está en el nombre', leida.marca);
+    return out;
+  }
+  var palabras = function(t){ return _soloMarca(String(t).replace(/["“”.,;:()\/]/g, ' ')).split(' ').filter(Boolean); };
+  var A = palabras(nombre), mejor = 0, quienes = [];
+  PRODUCTOS.forEach(function(q){
+    if (q === p || !q.marca) return;
+    var B = palabras(q.nombreCsv), n = 0;
+    for (var fin = B.length; fin > 1; fin--) {
+      var k = 0;
+      while (k < fin - 1 && k < A.length - 1 && B[fin - 1 - k] === A[A.length - 1 - k]) k++;
+      if (k > n) n = k;
+    }
+    if (n < 2) return;
+    var frase = A.slice(-n).join(' ');
+    var fuertes = A.slice(-n).filter(function(w){ return w.length > 3 && !/^(PARA|SIN|CON|LOS|LAS|DEL)$/.test(w); });
+    if (fuertes.length < 2 || _norm(q.nombre).indexOf(frase) > -1) return;
+    if (n > mejor) { mejor = n; quienes = []; }
+    if (n === mejor) quienes.push(q);
+  });
+  if (quienes.length > 1) {
+    // "OLIVA VERDE OLIVA": la primera palabra quedó en el nombre de los otros, no es de la marca.
+    var suyas = quienes.map(function(q){ return palabras(q.nombre); });
+    while (mejor > 2 && suyas.some(function(l){ return l.indexOf(A[A.length - mejor]) > -1; })) mejor--;
+    var frase = A.slice(-mejor).join(' '), de = {};
+    var yaUsada = usadas.filter(function(m){ return _clave(m) === _clave(frase); })[0];
+    if (!_noEsMarca(frase)) sumar(yaUsada || _capitalizar(frase), 'está en el nombre', frase);
+    quienes.forEach(function(q){ de[q.marca] = (de[q.marca] || 0) + 1; });
+    Object.keys(de).sort(function(a, b){ return de[b] - de[a]; }).slice(0, 2).forEach(function(m){
+      sumar(m, de[m] === 1 ? 'la tiene otro que dice lo mismo' : 'la tienen otros ' + de[m] + ' que dicen lo mismo'); });
+  }
+  return out.slice(0, 3);
+}
+
+function empezarFalta(p){
+  NO_LLEVA = Object.assign({}, (FICHAS_FB[p.id] || {}).noLleva || {});
+  RECORDADO = ''; FALTA_NOMBRE = null;
+  $('edCancelar').textContent = 'Cancelar';
+  pintarFalta();
+}
+
+/* Los dos recordatorios de la ficha, según lo que hay escrito en este momento. */
+function pintarFalta(){
+  var cm = $('edFaltaMarca'), ce = $('edFaltaEnvase'), p = EDITANDO;
+  cm.hidden = ce.hidden = true;
+  if (!p || TIENDA !== 'may' || esPorKilo(p)) return;
+  var boton = function(que, valor, porque, frase){
+    return '<button type="button" data-pone="' + que + '" data-valor="' + esc(valor) + '" data-frase="' + esc(frase || '') + '">' +
+      esc(valor) + (porque ? '<small>' + esc(porque) + '</small>' : '') + '</button>'; };
+  var no = function(que, txt){ return '<button type="button" class="no" data-nolleva="' + que + '">' + txt + '</button>'; };
+  var quieto = function(caja, que, txt){
+    caja.hidden = false; caja.className = 'falta quieta';
+    caja.innerHTML = txt + '<div class="falta-op"><button type="button" class="no" data-silleva="' + que + '">Sí lleva</button></div>'; };
+
+  if (FALTA_NOMBRE && $('edMarca').value.trim()) {
+    cm.hidden = false; cm.className = 'falta quieta';
+    cm.innerHTML = 'También la saqué del nombre, para que el cliente no la lea dos veces.' +
+      '<div class="falta-op"><button type="button" class="no" data-nombreantes="1">Dejarla en el nombre</button></div>';
+  } else if (!$('edMarca').value.trim()) {
+    if (NO_LLEVA.marca) quieto(cm, 'marca', 'Anotado: no lleva marca.');
+    else {
+      var l = marcasPosibles(p);
+      cm.hidden = false; cm.className = 'falta';
+      cm.innerHTML = '<b>Falta la marca.</b>' + (l.length ? (l.length > 1 ? ' ¿Es una de estas?' : ' ¿Es esta?') : ' Escribila arriba.') +
+        '<div class="falta-op">' + l.map(function(x){ return boton('marca', x.marca, x.porque, x.frase); }).join('') +
+        no('marca', 'No lleva marca') + '</div>';
+    }
+  }
+  if (!$('edEnvase').value.trim()) {
+    if (NO_LLEVA.envase) quieto(ce, 'envase', 'Anotado: no lleva gramos.');
+    else {
+      var e = _envaseDe(p.nombreCsv || '') || _envaseDe(p.nombre || '');
+      ce.hidden = false; ce.className = 'falta';
+      ce.innerHTML = '<b>Faltan los gramos.</b>' + (e ? ' ¿Es esto?' : ' El nombre no los dice: fijate en el paquete.') +
+        '<div class="falta-op">' + (e ? boton('envase', e, 'está en el nombre') : '') + no('envase', 'No lleva gramos') + '</div>';
+    }
+  }
+}
+
+/* Saca la marca del nombre sin tocar nada más. Si no queda nombre, no la saca. */
+function sinFrase(nombre, frase){
+  if (!frase) return nombre;
+  var re = new RegExp('(^|[^\\p{L}])' + frase.split(/\s+/).map(function(w){ return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('\\s+') + '(?![\\p{L}])', 'iu');
+  var t = nombre.replace(re, '$1 ').replace(/["“”]+\s*["“”]*/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–.,]+|[\s\-–.,]+$/g, '');
+  return t.length > 2 ? t : nombre;
+}
+
+document.addEventListener('click', function(ev){
+  var b = ev.target.closest && ev.target.closest('.falta [data-pone],.falta [data-nolleva],.falta [data-silleva],.falta [data-nombreantes]');
+  if (!b || !EDITANDO) return;
+  var d = b.dataset;
+  if (d.pone === 'marca') {
+    var antes = $('edNombre').value, ahora = sinFrase(antes, d.frase);
+    $('edMarca').value = d.valor; NO_LLEVA.marca = false;
+    FALTA_NOMBRE = ahora !== antes ? antes : null;
+    $('edNombre').value = ahora;
+  } else if (d.pone === 'envase') { $('edEnvase').value = d.valor; NO_LLEVA.envase = false; }
+  else if (d.nolleva) NO_LLEVA[d.nolleva] = true;
+  else if (d.silleva) NO_LLEVA[d.silleva] = false;
+  else { $('edNombre').value = FALTA_NOMBRE; FALTA_NOMBRE = null; }
+  if ($('edEstado').classList.contains('falta-est')) { $('edEstado').textContent = 'Tocá Guardar para que quede.'; }
+  pintarFalta();
+});
+// Mientras escribe, el recordatorio se va y vuelve solo.
+['edMarca', 'edEnvase'].forEach(function(i){ $(i).addEventListener('input', function(){
+  if (i === 'edMarca') FALTA_NOMBRE = null;
+  pintarFalta(); }); });
+
+/* Arriba de los productos: a cuáles de la última lista les falta algo. Los de antes
+   van en un renglón aparte, sin apuro. */
+function pintarAvisoFalta(){
+  var c = $('avisoFalta');
+  var l = TIENDA === 'may' ? PRODUCTOS.filter(function(p){ return faltaDe(p).length; }) : [];
+  c.hidden = !l.length || FILTRO === 'falta';
+  if (c.hidden) { c.innerHTML = ''; return; }
+  var nuevos = l.filter(function(p){ return p.nuevoMay; }), resto = l.length - nuevos.length;
+  c.className = 'aviso-falta' + (nuevos.length ? '' : ' chico');
+  var ver = function(txt){ return '<button type="button" class="af-resto" data-verfalta="1">' + txt + '</button>'; };
+  c.innerHTML = (nuevos.length
+      ? '<b>' + (nuevos.length === 1 ? 'A un producto nuevo le faltan datos' : 'A ' + nuevos.length + ' productos nuevos les faltan datos') + '</b>' +
+        nuevos.slice(0, 4).map(function(p){
+          return '<button type="button" class="af-fila" data-cbficha="' + esc(p.id) + '"><span>' + esc(p.nombre) +
+            '<small>' + textoFalta(faltaDe(p)) + '</small></span><i>Completar</i></button>'; }).join('')
+      : '') +
+    (nuevos.length > 4 ? ver('<u>Ver todos</u>')
+      : resto ? ver((nuevos.length ? 'Y ' : '') + resto + (resto === 1 ? ' de antes está incompleto. ' : ' de antes están incompletos. ') + '<u>Ver</u>') : '');
+}
+document.addEventListener('click', function(ev){
+  if (!(ev.target.closest && ev.target.closest('[data-verfalta]'))) return;
+  elegirFiltro('kpi', 'falta');
+  $('salida').scrollIntoView({ block: 'start', behavior: 'smooth' });
+});
+
 /* El rubro viene de E-Pyme. Si se cambiara acá se desarmaría la categoría en
    la tienda, así que se muestra nada más. */
 /* Grupos dentro de una categoría. La misma lista está en index.html
@@ -2982,9 +3190,13 @@ function pintarVenta(p){
     pintarBulto(p);
     var g = $('edCampoGranel'), e = $('edCampoEnvase');
     if (g) g.hidden = true;
-    if (e) e.hidden = true;
+    // El contenido sí va: el cliente mayorista lo ve al lado del nombre. En lo que
+    // se vende por kilo no hay envase, así que ahí no se pide.
+    if (e) e.hidden = esPorKilo(p) && !p.envase;
+    $('edEnvaseAyuda').textContent = '— los gramos o ml que dice el paquete';
     return;
   }
+  $('edEnvaseAyuda').textContent = '— lo que dice el paquete';
   var cant = String(p.cantidades || '');
   ES_ENVASADO = p.envasado === true || (p.envasado === undefined && /unidad/i.test(cant));
   dibujarVenta();
@@ -3313,10 +3525,10 @@ async function guardarFicha(){
   const datos = {
     nombre: $('edNombre').value.trim(),
     marca: $('edMarca').value.trim(),
-    // En la distribuidora estos tres no se tocan: no hay granel, y el bulto vive
-    // en su propio campo. Guardarlos desde acá le pisaba el contenido a la ficha.
+    // En la distribuidora no hay granel y el bulto vive en su propio campo: eso no se
+    // toca. El contenido se guarda sólo si el campo está a la vista.
     envasado: TIENDA === 'may' ? (FICHAS_FB[p.id] || {}).envasado : ES_ENVASADO,
-    envase: TIENDA === 'may' ? ((FICHAS_FB[p.id] || {}).envase || '')
+    envase: TIENDA === 'may' ? ($('edCampoEnvase').hidden ? ((FICHAS_FB[p.id] || {}).envase || '') : $('edEnvase').value.trim())
                              : (ES_ENVASADO ? $('edEnvase').value.trim() : ''),
     cantidades: TIENDA === 'may' ? ((FICHAS_FB[p.id] || {}).cantidades || '')
                                  : (ES_ENVASADO ? '1 UNIDAD' : textoMedidas()),
@@ -3336,6 +3548,12 @@ async function guardarFicha(){
     por: 'panel'
   };
   if (gruposDe(p)) datos.grupo = $('edGrupo').value;
+  if (TIENDA === 'may') {
+    var noLleva = {};
+    if (NO_LLEVA.marca && !datos.marca) noLleva.marca = true;
+    if (NO_LLEVA.envase && !datos.envase) noLleva.envase = true;
+    if (Object.keys(noLleva).length || (FICHAS_FB[p.id] || {}).noLleva) datos.noLleva = noLleva;
+  }
   if (!datos.nombre) { est.textContent = 'El nombre no puede quedar vacío.'; est.className = 'ed-estado mal'; return; }
   // Si eligió una foto y todavía se está procesando, no dejarlo guardar sin ella.
   if (FOTO_PROCESANDO) {
@@ -3407,9 +3625,25 @@ async function guardarFicha(){
     FOTO_NUEVA = null; FOTO_BORRAR = false;
     est.textContent = 'Guardado'; est.className = 'ed-estado ok';
     pintarKpis(); pintar();
+    if (VISTA_MAY === 'cambios') pintarCambios();
+    // Ya está guardada. Si le falta algo se queda abierta una sola vez, para que lo
+    // vea en el momento; si vuelve a guardar igual, se cierra como siempre.
+    var falta = faltaDe(p);
+    if (falta.length && RECORDADO !== p.id && EDITANDO === p) {
+      RECORDADO = p.id;
+      b.disabled = false;
+      $('edCancelar').textContent = 'Cerrar';
+      est.textContent = (huboFoto ? 'Ficha y foto guardadas. ' : 'Ficha guardada. ') + textoFalta(falta) + '.';
+      est.className = 'ed-estado falta-est';
+      $('edTitulo').textContent = p.nombre;
+      pintarFotoEditor(p);
+      pintarFalta();
+      $(falta[0] === 'marca' ? 'edMarca' : 'edEnvase').closest('.campo').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
     avisar('ok', huboFoto ? 'Ficha y foto guardadas' : 'Ficha guardada',
            datos.nombre + (seVa ? ' — listo, sale de esta lista' : ' — la tienda ya lo muestra así'));
-    setTimeout(cerrarEditor, 700);
+    setTimeout(function(){ if (EDITANDO === p) cerrarEditor(); }, 700);
   } catch (e) {
     b.disabled = false;
     est.textContent = 'No se pudo guardar: ' + (e.message || e);
@@ -3673,6 +3907,7 @@ function pintarKpis(){
   const kpis = [
     ['precio',  cambios, 'Cambiaron', 'k-precio'],
     ['nuevos',  nuevos,  'Nuevos', 'k-nuevo'],
+    ...(TIENDA === 'may' ? [['falta', PRODUCTOS.filter(p => faltaDe(p).length).length, 'Faltan datos', 'k-falta']] : []),
     ['sinfoto', sinFoto, 'Sin foto', 'k-foto'],
     ['fuera',   fuera,   'Fuera', 'k-fuera'],
     ['sindesc', sinDesc, 'Sin descripción', 'k-desc'],
@@ -3712,6 +3947,7 @@ function pintarKpis(){
       '<button type="button" class="kpi ' + k[3] + (FILTRO === k[0] ? ' on' : '') + (k[1] ? '' : ' vacio') + '" data-f="' + k[0] + '">' +
       '<span>' + k[2] + '</span><b>' + k[1] + '</b></button>').join('');
   try { pintarAvisoPend(); } catch(e) {}
+  try { pintarAvisoFalta(); } catch(e) {}
   try { pintarBarraRev(); } catch(e) {}
   try { pintarBarraAltas(); } catch(e) {}
   try { pintarDeshacer(); } catch(e) {}
@@ -3807,6 +4043,7 @@ function enFiltroActual(p){
     case 'pendientes': return !!(p.nuevo || hayRenombre(p) || p.malRubro);
     case 'precio':     return !!p.cambioPrecio;
     case 'nuevos':     return esNuevo(p);
+    case 'falta':      return faltaDe(p).length > 0;
     case 'salieron':   return !!p.salioDeLista;
     case 'pisados':    return !!p.pisado;
     case 'sinstock':   return !p.p1;
@@ -4073,6 +4310,7 @@ function pintar(){
   if (FILTRO === 'pendientes') lista = lista.filter(p => p.nuevo || hayRenombre(p) || p.malRubro);
   if (FILTRO === 'precio')     lista = lista.filter(p => p.cambioPrecio);
   if (FILTRO === 'nuevos')     lista = lista.filter(p => esNuevo(p));
+  if (FILTRO === 'falta')      lista = lista.filter(p => faltaDe(p).length);
   if (FILTRO === 'salieron')   lista = lista.filter(p => p.salioDeLista);
   if (FILTRO === 'pisados')    lista = lista.filter(p => p.pisado);
   if (FILTRO === 'sinstock')   lista = lista.filter(p => !p.p1);
@@ -4278,7 +4516,8 @@ function pintar(){
           // entendía qué era ese "6 unid." suelto al final del renglón.
           (TIENDA === 'may'
             ? (p.cantidades ? ' · Bulto: <b class="meta-env">' + esc(p.cantidades) + '</b>'
-                            : ' · <span class="meta-falta">sin bulto cargado</span>')
+                            : ' · <span class="meta-falta">sin bulto cargado</span>') +
+              (faltaDe(p).length ? ' · <span class="meta-falta">' + textoFalta(faltaDe(p)).toLowerCase() + '</span>' : '')
             : (p.cantidades && p.cantidades !== '1 UNIDAD' ? ' · ' + esc(p.cantidades) : '') +
               (!p.envase && p.cantidades === '1 UNIDAD' ? ' · <span class="meta-falta">sin contenido cargado</span>' : '')) +
           '</div>' +
@@ -5447,6 +5686,7 @@ async function cambiarTienda(cual){
   if (cual === TIENDA) return;
   excelCancelar();
   verVistaMay('productos');
+  if (FILTRO === 'falta') FILTRO = 'todos';   // ese filtro es sólo de la distribuidora
   // guardar lo de la tienda que se deja
   var estado = { fichas: FICHAS_FB, fotos: FOTOS_FB, productos: PRODUCTOS, ultimoExcel: ULTIMO_EXCEL,
                  vistos: PRECIOS_VISTOS, aprobados: PRECIOS_APROBADOS, fechas: CAMBIOS_FECHA,
@@ -6972,7 +7212,8 @@ function cbCuando(iso){
 function cbFila(x, cuerpo, derecha, r, abre){
   var p = abre ? PRODUCTOS.find(function(q){ return q.id === x.id; }) : null;
   var chips = (r.marcas[x.id] || []).map(function(t){ return '<em class="cb-ojo">' + esc(t) + '</em>'; }).join('') +
-    (p && x._nuevo && !p.foto ? '<em class="cb-falta">Sin foto</em>' : '');
+    (p && x._nuevo && !p.foto ? '<em class="cb-falta">Sin foto</em>' : '') +
+    (p && x._nuevo && faltaDe(p).length ? '<em class="cb-falta dato">' + textoFalta(faltaDe(p)) + '</em>' : '');
   var adentro = '<span class="cb-izq"><b>' + esc(x.nombre || '(sin nombre)') + '</b>' +
       '<small>' + (x.id ? 'Art. ' + esc(x.id) : 'Sin número de artículo') + (cuerpo ? ' · ' + cuerpo : '') + '</small>' +
       (chips ? '<span class="cb-chips">' + chips + '</span>' : '') + '</span>' +
