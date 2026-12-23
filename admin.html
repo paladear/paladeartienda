@@ -46,7 +46,7 @@
      Antes eran tarjetas grandes que ocupaban dos pantallas antes de llegar a
      los productos. Ahora son chips que se corren de costado. */
   .tarjetas{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 12px;padding:2px 14px 8px;
-            scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+            scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
   .tarjetas::-webkit-scrollbar{height:5px}
   .tarjetas::-webkit-scrollbar-thumb{background:rgba(47,109,153,.22);border-radius:99px}
   .kpi{flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;
@@ -805,7 +805,7 @@ body.es-mayorista #btnPublicar{display:none}
    sólo lo que se usa siempre; el resto vive en Herramientas. */
 
 /* ── Encabezado ── */
-.hd-acc{margin-left:auto;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.hd-acc{margin-left:auto;display:flex;align-items:center;gap:8px;flex:0 1 auto;flex-wrap:wrap;max-width:100%}
 .btn-herr{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.22);
   background:rgba(255,255,255,.12);color:#f3ece0;border-radius:9px;padding:10px 14px;
   font:700 14px/1 inherit;cursor:pointer;white-space:nowrap;transition:background .13s}
@@ -815,8 +815,10 @@ body.es-mayorista #btnPublicar{display:none}
   .btn-herr{padding:9px 11px;font-size:13px}
   .hd-acc{gap:6px}
 }
-@media(max-width:374px){
-  .hd-acc{flex:1 1 100%;margin-left:0;flex-wrap:wrap}
+/* La letra del iPhone es más ancha que la de la compu: "Ver la distribuidora" empujaba
+   Herramientas afuera de la pantalla y toda la página se corría. Si no entran, bajan. */
+@media(max-width:480px){
+  .hd-acc{flex:1 1 100%;margin-left:0}
   .hd-acc .btn-tienda{margin-left:0;padding:9px}
   .btn-herr{padding:9px}
   .bh-puntos{display:none}
@@ -1252,7 +1254,7 @@ body:has(#barraFija:not([hidden])) main{padding-bottom:104px}
     <h1>Panel de catálogo</h1>
     <span class="env"></span>
     <span class="quien" id="quien"></span>
-    <span class="sello-ver" id="selloVer" title="Si esta fecha es vieja, recargá manteniendo apretado el botón de recargar">v. 23/12 14:22</span><div class="hd-acc"><a class="btn-tienda" id="btnVerTienda" href="./" target="_blank" rel="noopener">Ver tienda</a><a class="btn-tienda" id="btnEtiquetas" href="etiquetas.html" target="_blank" rel="noopener" title="Imprimir etiquetas de precios para los porta precios de 5 x 3 cm">Etiquetas</a><button type="button" class="btn-herr" id="btnHerr" aria-haspopup="dialog" aria-expanded="false"><span class="bh-puntos" aria-hidden="true">&bull;&bull;&bull;</span>Herramientas</button></div>
+    <span class="sello-ver" id="selloVer" title="Si esta fecha es vieja, recargá manteniendo apretado el botón de recargar">v. 23/12 14:32</span><div class="hd-acc"><a class="btn-tienda" id="btnVerTienda" href="./" target="_blank" rel="noopener">Ver tienda</a><a class="btn-tienda" id="btnEtiquetas" href="etiquetas.html" target="_blank" rel="noopener" title="Imprimir etiquetas de precios para los porta precios de 5 x 3 cm">Etiquetas</a><button type="button" class="btn-herr" id="btnHerr" aria-haspopup="dialog" aria-expanded="false"><span class="bh-puntos" aria-hidden="true">&bull;&bull;&bull;</span>Herramientas</button></div>
   </div>
 </header>
 
