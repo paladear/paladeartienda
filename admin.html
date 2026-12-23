@@ -861,6 +861,82 @@ body.es-vivo .cartel-tienda{color:#8d2620}
 .be-cta:hover{background:#9c6314}
 @media(max-width:700px){ .be-cta{width:100%;text-align:center} }
 
+/* ── Distribuidora: las dos pestañas y «Qué cambió» ── */
+.may-tabs{display:flex;gap:4px;margin:0 0 12px;border-bottom:2px solid var(--linea)}
+.may-tabs button{flex:1;min-height:48px;padding:0 12px;border:0;background:none;color:var(--suave);
+  font-family:inherit;font-size:15.5px;font-weight:700;line-height:1.2;cursor:pointer;margin-bottom:-2px;
+  border-bottom:3px solid transparent;display:flex;align-items:center;justify-content:center;gap:8px}
+.may-tabs button[aria-selected=true]{color:#8a4a10;border-bottom-color:#b4731a}
+.may-tabs button:focus-visible{outline:3px solid rgba(180,115,26,.35);outline-offset:-3px;border-radius:8px}
+.mt-n{background:#c0392b;color:#fff;border-radius:999px;min-width:22px;padding:4px 7px;font-size:12.5px;line-height:1}
+@media(min-width:700px){ .may-tabs{max-width:520px;margin-left:auto;margin-right:auto} }
+body.con-previa .busca-fija,body.viendo-cambios #avisoImportar,body.viendo-cambios #kpis,
+body.viendo-cambios .fila-selects,body.viendo-cambios .fila-copiar,body.viendo-cambios #avisoPend,
+body.viendo-cambios #ayudaSubir,body.viendo-cambios #ayudaFiltro,body.viendo-cambios #barraRev,
+body.viendo-cambios #barraAltas,body.viendo-cambios .lista-cab,body.viendo-cambios #salida,
+body.viendo-cambios #estadoPublicar,body.viendo-cambios main > .nota{display:none!important}
+/* Mientras se decide si publicar, sólo se ve lo del archivo nuevo. */
+body.con-previa #vistaCambios,body.con-previa #barraDeshacer{display:none!important}
+body.viendo-cambios #excelCaja .excel-caja{margin:0 0 12px}
+.vista-cambios,.cb-previa{max-width:760px;margin:0 auto}
+.cb-cab h2{margin:4px 0 2px;font-size:21px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
+.cb-cab p{margin:0;color:var(--suave);font-size:14.5px}
+.cb-todavia{display:inline-block;margin-top:4px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;
+  background:#fdeee0;color:#8a4a10}
+.cb-elegir{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:13.5px;color:var(--suave)}
+.cb-elegir select{flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--linea);border-radius:10px;
+  background:var(--papel);color:var(--tinta);font:inherit}
+.cb-raro,.cb-bien{margin:14px 0 0;padding:14px 16px;border-radius:13px}
+.cb-bien{background:#eef8f2;border:1px solid #bfe3cf;color:#1c5a3a;font-size:14.5px}
+.cb-raro{background:#fff7ea;border:1px solid #e9c88d;color:#6d420c}
+.cb-raro.grave{background:#fdf0ef;border-color:#e6aaa4;color:#7c211b}
+.cb-raro h3{margin:0;font-size:16px;font-weight:800}
+.cb-raro ul{list-style:none;margin:0;padding:0}
+.cb-raro li{padding:11px 0 0;margin:11px 0 0;border-top:1px solid rgba(120,70,20,.16)}
+.cb-raro li > b{display:block;font-size:15px;line-height:1.3}
+.cb-raro li > span{display:block;font-size:13.5px;line-height:1.45;margin-top:2px}
+.cb-ej i{display:block;font-style:normal;margin-top:5px;overflow-wrap:anywhere;color:var(--tinta)}
+.cb-ej u{text-decoration:none;color:var(--suave);font-variant-numeric:tabular-nums}
+.cb-ej .cb-resto{color:var(--suave)}
+.cb-cuentas{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.cb-cuentas button{min-height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--linea);background:var(--papel);
+  color:var(--tinta);font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer}
+.cb-cuentas b{font-size:17px;font-weight:800;margin-right:2px}
+.cb-cuentas .n b,.cb-cuentas .b b{color:#1d7a4a}
+.cb-cuentas .s b,.cb-cuentas .x b{color:#b4392f}
+.cb-cuentas .o b{color:#a2610f}
+.cb-quieto{margin:10px 0 0;font-size:14px;color:var(--suave)}
+.cb-botones{display:flex;gap:9px;margin:16px 0 0}
+.cb-botones .btn{flex:1;min-height:50px;font-size:15.5px}
+.cb-botones .btn.gris{flex:0 0 34%}
+.cb-sec{margin:24px 0 0}
+.cb-sec h3{margin:0 0 6px;font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+.cb-sec h3::before{content:'';width:10px;height:10px;border-radius:50%;background:#c98a1e;flex:0 0 10px}
+.cb-sec.n h3::before,.cb-sec.b h3::before{background:#2e9e63}
+.cb-sec.s h3::before,.cb-sec.x h3::before{background:#c0392b}
+.cb-sec h3 span{color:var(--suave);font-weight:700}
+.cb-nota{margin:0 0 8px;font-size:13.5px;color:var(--suave);line-height:1.45}
+.cb-fila{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;
+  padding:11px 13px;margin:0 0 6px;border:1px solid var(--linea);border-radius:11px;background:var(--papel);
+  color:var(--tinta);font:inherit;text-align:left}
+button.cb-fila{cursor:pointer}
+button.cb-fila:hover{border-color:var(--marca)}
+.cb-izq{min-width:0;flex:1}
+.cb-izq > b{display:block;font-size:14.5px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+.cb-izq small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--suave);overflow-wrap:anywhere}
+.cb-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.cb-chips em{font-style:normal;font-size:12px;font-weight:700;line-height:1;padding:5px 8px;border-radius:7px}
+.cb-ojo{background:#fdeacb;color:#7a4708}
+.cb-falta{background:var(--papel-2);color:var(--suave)}
+.cb-der{flex:0 0 auto;max-width:42%;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:1px;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cb-der b{font-size:15.5px;font-weight:800;line-height:1.25}
+.cb-der s,.cb-der small{font-size:13px;color:var(--suave)}
+.cb-der em{font-style:normal;font-size:13px;font-weight:700}
+.cb-sube{color:#b4392f}
+.cb-baja{color:#1d7a4a}
+.cb-mas{width:100%;min-height:46px;margin-top:2px}
+
 /* ── Rubro y orden, uno al lado del otro ── */
 .fila-selects{display:flex;gap:9px;margin:0 0 12px}
 .sel-caja{flex:1;min-width:0;display:flex;align-items:center;gap:8px;
@@ -1090,8 +1166,8 @@ body:has(#barraFija:not([hidden])) main{padding-bottom:104px}
   input,select,textarea,.campo input,.campo textarea,#buscar,.cmp-busca input{font-size:16px!important}
   .cmp-busca input{min-height:48px}
 }
-#capaAltas,#capaMarcas,#capaSellos,#capaRubros,#capaControl,#capaHistorial,#capaUltimo{position:fixed;inset:0;z-index:220;display:none;background:rgba(15,23,42,.55)}
-#capaAltas.abierto,#capaMarcas.abierto,#capaSellos.abierto,#capaRubros.abierto,#capaControl.abierto,#capaHistorial.abierto,#capaUltimo.abierto{display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto}
+#capaAltas,#capaMarcas,#capaSellos,#capaRubros,#capaControl,#capaHistorial{position:fixed;inset:0;z-index:220;display:none;background:rgba(15,23,42,.55)}
+#capaAltas.abierto,#capaMarcas.abierto,#capaSellos.abierto,#capaRubros.abierto,#capaControl.abierto,#capaHistorial.abierto{display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto}
 /* Las marcas que ya conoce, para tocarlas en vez de escribirlas. */
 .mca-sug{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
 /* ── Historial de precios ── */
@@ -1124,20 +1200,20 @@ body:has(#barraFija:not([hidden])) main{padding-bottom:104px}
 .mca-chip.on{background:#5b5680;border-color:#5b5680;color:#fff}
 .mca-antes{display:block;font-size:12px;color:#93a0ac;margin-top:2px}
 .mca-antes b{color:#1f7a4a;font-weight:700}
-#capaAltas .ed-caja,#capaMarcas .ed-caja,#capaSellos .ed-caja,#capaRubros .ed-caja,#capaControl .ed-caja,#capaHistorial .ed-caja,#capaUltimo .ed-caja{background:var(--papel);border-radius:14px;width:100%;max-width:620px;
+#capaAltas .ed-caja,#capaMarcas .ed-caja,#capaSellos .ed-caja,#capaRubros .ed-caja,#capaControl .ed-caja,#capaHistorial .ed-caja{background:var(--papel);border-radius:14px;width:100%;max-width:620px;
   box-shadow:0 22px 60px rgba(0,0,0,.3);display:flex;flex-direction:column;max-height:calc(100vh - 48px)}
-#capaAltas .ed-top,#capaMarcas .ed-top,#capaSellos .ed-top,#capaRubros .ed-top,#capaControl .ed-top,#capaHistorial .ed-top,#capaUltimo .ed-top{display:flex;align-items:center;justify-content:space-between;gap:12px;
+#capaAltas .ed-top,#capaMarcas .ed-top,#capaSellos .ed-top,#capaRubros .ed-top,#capaControl .ed-top,#capaHistorial .ed-top{display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:14px 18px;border-bottom:1px solid var(--linea)}
-#capaAltas .ed-cuerpo,#capaMarcas .ed-cuerpo,#capaSellos .ed-cuerpo,#capaRubros .ed-cuerpo,#capaControl .ed-cuerpo,#capaHistorial .ed-cuerpo,#capaUltimo .ed-cuerpo{flex:1 1 auto;overflow-y:auto;padding:16px 18px;-webkit-overflow-scrolling:touch}
-#capaAltas .ed-pie,#capaMarcas .ed-pie,#capaSellos .ed-pie,#capaRubros .ed-pie,#capaControl .ed-pie,#capaHistorial .ed-pie,#capaUltimo .ed-pie{flex:0 0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+#capaAltas .ed-cuerpo,#capaMarcas .ed-cuerpo,#capaSellos .ed-cuerpo,#capaRubros .ed-cuerpo,#capaControl .ed-cuerpo,#capaHistorial .ed-cuerpo{flex:1 1 auto;overflow-y:auto;padding:16px 18px;-webkit-overflow-scrolling:touch}
+#capaAltas .ed-pie,#capaMarcas .ed-pie,#capaSellos .ed-pie,#capaRubros .ed-pie,#capaControl .ed-pie,#capaHistorial .ed-pie{flex:0 0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
   padding:13px 18px;border-top:1px solid var(--linea);background:var(--papel)}
 .alt-item.on{border-color:#2e9e63;background:#f3faf6}
 .alt-falta{color:#c2582f}
 @media(max-width:700px){
-#capaAltas.abierto,#capaMarcas.abierto,#capaSellos.abierto,#capaRubros.abierto,#capaControl.abierto,#capaHistorial.abierto,#capaUltimo.abierto{padding:0;align-items:stretch}
-#capaAltas .ed-caja,#capaMarcas .ed-caja,#capaSellos .ed-caja,#capaRubros .ed-caja,#capaControl .ed-caja,#capaHistorial .ed-caja,#capaUltimo .ed-caja{max-width:none;border-radius:0;max-height:none;height:100vh;height:100dvh}
-#capaAltas .ed-pie,#capaMarcas .ed-pie,#capaSellos .ed-pie,#capaRubros .ed-pie,#capaControl .ed-pie,#capaHistorial .ed-pie,#capaUltimo .ed-pie{padding-bottom:calc(13px + env(safe-area-inset-bottom))}
-#capaAltas .ed-pie .btn,#capaMarcas .ed-pie .btn,#capaSellos .ed-pie .btn,#capaRubros .ed-pie .btn,#capaControl .ed-pie .btn,#capaHistorial .ed-pie .btn,#capaUltimo .ed-pie .btn{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center}
+#capaAltas.abierto,#capaMarcas.abierto,#capaSellos.abierto,#capaRubros.abierto,#capaControl.abierto,#capaHistorial.abierto{padding:0;align-items:stretch}
+#capaAltas .ed-caja,#capaMarcas .ed-caja,#capaSellos .ed-caja,#capaRubros .ed-caja,#capaControl .ed-caja,#capaHistorial .ed-caja{max-width:none;border-radius:0;max-height:none;height:100vh;height:100dvh}
+#capaAltas .ed-pie,#capaMarcas .ed-pie,#capaSellos .ed-pie,#capaRubros .ed-pie,#capaControl .ed-pie,#capaHistorial .ed-pie{padding-bottom:calc(13px + env(safe-area-inset-bottom))}
+#capaAltas .ed-pie .btn,#capaMarcas .ed-pie .btn,#capaSellos .ed-pie .btn,#capaRubros .ed-pie .btn,#capaControl .ed-pie .btn,#capaHistorial .ed-pie .btn{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center}
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -1163,7 +1239,7 @@ body:has(#barraFija:not([hidden])) main{padding-bottom:104px}
     <h1>Panel de catálogo</h1>
     <span class="env"></span>
     <span class="quien" id="quien"></span>
-    <span class="sello-ver" id="selloVer" title="Si esta fecha es vieja, recargá manteniendo apretado el botón de recargar">v. 20/09 12:45</span><div class="hd-acc"><a class="btn-tienda" id="btnVerTienda" href="./" target="_blank" rel="noopener">Ver tienda</a><a class="btn-tienda" id="btnEtiquetas" href="etiquetas.html" target="_blank" rel="noopener" title="Imprimir etiquetas de precios para los porta precios de 5 x 3 cm">Etiquetas</a><button type="button" class="btn-herr" id="btnHerr" aria-haspopup="dialog" aria-expanded="false"><span class="bh-puntos" aria-hidden="true">&bull;&bull;&bull;</span>Herramientas</button></div>
+    <span class="sello-ver" id="selloVer" title="Si esta fecha es vieja, recargá manteniendo apretado el botón de recargar">v. 23/12 14:09</span><div class="hd-acc"><a class="btn-tienda" id="btnVerTienda" href="./" target="_blank" rel="noopener">Ver tienda</a><a class="btn-tienda" id="btnEtiquetas" href="etiquetas.html" target="_blank" rel="noopener" title="Imprimir etiquetas de precios para los porta precios de 5 x 3 cm">Etiquetas</a><button type="button" class="btn-herr" id="btnHerr" aria-haspopup="dialog" aria-expanded="false"><span class="bh-puntos" aria-hidden="true">&bull;&bull;&bull;</span>Herramientas</button></div>
   </div>
 </header>
 
@@ -1364,6 +1440,12 @@ body:has(#barraFija:not([hidden])) main{padding-bottom:104px}
     <label class="btn primario be-cta" for="fileExcel">Subir Excel de precios</label>
   </section>
 
+  <!-- ── SOLO DISTRIBUIDORA: los productos, o todo lo que trajo la última lista ── -->
+  <div class="may-tabs" id="mayTabs" role="tablist" aria-label="Qué querés ver" hidden>
+    <button type="button" role="tab" id="tabProductos" aria-selected="true" onclick="verVistaMay('productos')">Productos</button>
+    <button type="button" role="tab" id="tabCambios" aria-selected="false" aria-controls="vistaCambios" onclick="verVistaMay('cambios')">Qué cambió <b class="mt-n" id="tabCambiosN" hidden></b></button>
+  </div>
+
   <!-- ── BUSCADOR + RUBRO ── -->
   <div class="busca-fija">
     <div class="busca-linea">
@@ -1460,6 +1542,9 @@ body:has(#barraFija:not([hidden])) main{padding-bottom:104px}
   <!-- ── VOLVER ATRÁS EL ÚLTIMO CAMBIO GRANDE ── -->
   <div class="barra-deshacer" id="barraDeshacer" hidden></div>
 
+  <!-- ── QUÉ CAMBIÓ: todo lo que trajo cada lista, en una sola pestaña ── -->
+  <section class="vista-cambios" id="vistaCambios" role="tabpanel" aria-labelledby="tabCambios" hidden></section>
+
   <!-- ── AGREGAR VARIOS DE UNA, cuando estás viendo los que faltan ── -->
   <div class="barra-altas" id="barraAltas" hidden>
     <span class="ba-txt"><b id="baCuenta"></b> fuera del catálogo</span>
@@ -1498,7 +1583,7 @@ body:has(#barraFija:not([hidden])) main{padding-bottom:104px}
           <button class="btn gris" id="btnRubros" onclick="abrirRubros()" title="Apagá un rubro entero: deja de verse en la tienda mayorista">Rubros de la distribuidora</button>
           <button class="btn gris" id="btnControl" onclick="abrirControl()" title="Comparar lo que hay en el panel con lo que el cliente ve de verdad">Control de la tienda</button>
           <button class="btn gris" id="btnHistorial" onclick="abrirHistorial()" title="Ver las listas de precios publicadas antes y qué cambió desde cada una">Historial de precios</button>
-          <button class="btn gris" id="btnUltimoExcel" onclick="abrirUltimoExcel()" title="Volver a ver qué trajo el último Excel que subiste">Último Excel subido</button>
+          <button class="btn gris" id="btnUltimoExcel" onclick="verVistaMay('cambios')" title="Todo lo que cambió con la última lista que subiste">Qué cambió en la última lista</button>
           <button class="btn gris" id="btnCompartir" onclick="abrirCompartir()">Compartir fotos con la distribuidora</button>
         </div>
         <div class="hoja-grupo" id="grupoPublicar">
@@ -1651,6 +1736,8 @@ async function gh(ruta, opciones, repo){
     'Accept': 'application/vnd.github+json',
     'Authorization': 'token ' + TOKEN
   }, o.headers || {});
+  // Sin esto el navegador puede contestar con lo que GitHub dijo hace un minuto.
+  o.cache = 'no-store';
   const r = await fetch('https://api.github.com/repos/' + (repo || REPO) + ruta, o);
   if (!r.ok) {
     let msg = 'HTTP ' + r.status;
@@ -1658,6 +1745,22 @@ async function gh(ruta, opciones, repo){
     const err = new Error(msg); err.status = r.status; throw err;
   }
   return r.json();
+}
+
+/* ── LEER LO ÚLTIMO DE VERDAD ─────────────────────────────────────────────────
+   La página publicada tarda uno o dos minutos en ponerse al día después de cada
+   guardado. El panel leía de ahí: si subías una lista y recargabas enseguida, te
+   mostraba la anterior, los productos nuevos no aparecían en el buscador y el
+   guardado siguiente volvía a escribir lo viejo encima. El repo, en cambio, está
+   al día en el mismo momento en que se guarda. */
+async function leerDelRepo(ruta, repo, ref){
+  const r = await fetch('https://api.github.com/repos/' + repo + '/contents/' + encodeURI(ruta) +
+                        '?ref=' + encodeURIComponent(ref || 'main'), {
+    cache: 'no-store',
+    headers: { 'Accept': 'application/vnd.github.raw+json', 'Authorization': 'token ' + TOKEN }
+  });
+  if (!r.ok) { const err = new Error('HTTP ' + r.status); err.status = r.status; throw err; }
+  return r.text();
 }
 
 async function claveSirve(){
@@ -1895,7 +1998,12 @@ async function mirarLoPublicado(){
   var ahora = Date.now();
   if (_REMOTO && _REMOTO_TIENDA === TIENDA && (ahora - _REMOTO_HORA) < REMOTO_VALE_MS) return _REMOTO;
   try {
-    const url = (TIENDA === 'may' ? SITIO_MAY : '') + ARCHIVO_FICHAS + '?t=' + ahora;
+    if (TIENDA === 'may') {
+      _REMOTO = JSON.parse(await leerDelRepo(ARCHIVO_FICHAS, REPO_MAY));
+      _REMOTO_HORA = ahora; _REMOTO_TIENDA = 'may';
+      return _REMOTO;
+    }
+    const url = ARCHIVO_FICHAS + '?t=' + ahora;
     const rr = await fetch(url, {cache:'no-store'});
     if (!rr.ok) return null;
     _REMOTO = await rr.json(); _REMOTO_HORA = ahora; _REMOTO_TIENDA = TIENDA;
@@ -1903,7 +2011,11 @@ async function mirarLoPublicado(){
   } catch(e) { return null; }
 }
 
-async function guardarFichasEnRepo(mensaje){
+/* Las versiones de la distribuidora que esta pantalla conoce: la que leyó y las que
+   guardó. Si en el repo hay otra, la escribió otro aparato y lo de acá quedó viejo. */
+var VERSIONES_MAY = {};
+
+async function guardarFichasEnRepo(mensaje, vuelveAtras){
   // Si desde otro dispositivo ya diste las novedades por vistas y esta pestaña
   // quedó con datos de antes, se respeta lo más nuevo. Sin esto, guardar
   // cualquier cosa desde una pestaña vieja hacía volver el cartel que ya habías
@@ -1937,6 +2049,15 @@ async function guardarFichasEnRepo(mensaje){
       throw new Error('Guardado cancelado: el archivo publicado es de ' + remoto.tienda);
     }
 
+    // ── LO DE ESTA PANTALLA QUEDÓ VIEJO ────────────────────────────────────
+    // El celular con el panel abierto desde ayer y la lista subida desde la compu:
+    // guardar cualquier cosa volvía a escribir las fichas de ayer.
+    if (TIENDA === 'may' && remoto.actualizado && !VERSIONES_MAY[remoto.actualizado]) {
+      avisar('mal', 'No guardé: hay cambios más nuevos',
+             'Se cambió algo desde otro aparato. Recargá el panel y volvé a hacerlo.');
+      throw new Error('hay cambios más nuevos hechos desde otro aparato. Recargá el panel');
+    }
+
     // ── FRENO DE MANO ──────────────────────────────────────────────────────
     // Si al arrancar falló la lectura del catálogo, FICHAS_FB queda vacío; con
     // eso, el primer guardado borraría los nombres, marcas, fotos y descripciones
@@ -1947,13 +2068,15 @@ async function guardarFichasEnRepo(mensaje){
     var habiaAntes = Object.keys((remoto.fichas) || {}).length;
     // Era 0.6 y no alcanzó: 395 contra 645 da 0.61 y pasó raspando, llevándose 324
     // fichas puestas a mano. Una caída de más del 10% ya es para frenar y mirar.
-    if (habiaAntes > 20 && hayAhora < habiaAntes * 0.9) {
+    // Al deshacer sí puede haber muchas menos: es volver a como estaba.
+    if (!vuelveAtras && habiaAntes > 20 && hayAhora < habiaAntes * 0.9) {
       avisar('mal', 'Frené el guardado para no borrar el catálogo',
              'Iba a guardar ' + hayAhora + ' fichas cuando hay ' + habiaAntes +
              ' publicadas. Recargá el panel y volvé a intentar.');
       throw new Error('Guardado cancelado: ' + hayAhora + ' fichas contra ' + habiaAntes + ' publicadas');
     }
   }
+  var version = new Date().toISOString();
   await guardarEnRepo(ARCHIVO_FICHAS,
     aB64(JSON.stringify({ fichas: FICHAS_FB, fotos: FOTOS_FB,
                           preciosVistos: PRECIOS_VISTOS,
@@ -1966,8 +2089,9 @@ async function guardarFichasEnRepo(mensaje){
                           // Queda firmado de qué tienda es. Antes los dos archivos eran
                           // indistinguibles y uno podía terminar encima del otro.
                           tienda: TIENDA,
-                          actualizado: new Date().toISOString() })),   // sin sangría: son 77 KB menos por guardado
+                          actualizado: version })),   // sin sangría: son 77 KB menos por guardado
     mensaje, 0, repoActivo());
+  if (TIENDA === 'may') VERSIONES_MAY[version] = true;
   // Lo que se acaba de escribir ES lo último publicado: no hay por qué volver a bajarlo.
   _REMOTO = { fichas: FICHAS_FB, fotos: FOTOS_FB, preciosVistos: PRECIOS_VISTOS,
               cambiosPrecio: CAMBIOS_FECHA, preciosAprobados: PRECIOS_APROBADOS,
@@ -2365,7 +2489,7 @@ function pintarRenombre(p){
 }
 
 async function decidirRenombre(p, aceptar){
-  const r = p.renombre; if (!r) return;
+  const r = hayRenombre(p); if (!r) return;
   const est = $('edEstado');
   est.textContent = 'Guardando...'; est.className = 'ed-estado';
   // En los dos casos se anota el nombre de E-Pyme como "ya revisado", asi la
@@ -2375,8 +2499,11 @@ async function decidirRenombre(p, aceptar){
   if (aceptar) datos.nombre = r.nombre_nuevo;
   try {
     FICHAS_FB[p.id] = Object.assign({}, FICHAS_FB[p.id] || {}, datos);
+    if (TIENDA === 'may' && ULTIMO_EXCEL && ULTIMO_EXCEL.renombres)
+      ULTIMO_EXCEL.renombres = ULTIMO_EXCEL.renombres.filter(function(x){ return String(x.id) !== p.id; });
     await guardarFichasEnRepo('Panel: nombre de ' + (datos.nombre || p.id));
     p.nombreEpyme = r.nombre_nuevo;
+    p.renombreMay = null;
     if (aceptar) { p.nombre = r.nombre_nuevo; $('edNombre').value = r.nombre_nuevo; $('edTitulo').textContent = r.nombre_nuevo; }
     p.editada = true;
     pintarRenombre(p); pintarKpis(); pintar();
@@ -3135,7 +3262,9 @@ async function elegirFoto(file){
 /* Cambia el precio de UN producto en precios-may.csv. Se toca solo esa celda:
    el resto del archivo queda igual, byte por byte. */
 async function guardarPrecioMay(id, precio, nombre){
-  var csv = await bajar(archivoPrecios());
+  // Del repo de la distribuidora. Antes la bajaba de la carpeta del panel, donde hay
+  // una copia de septiembre, y guardaba esa lista vieja entera con un precio cambiado.
+  var csv = await leerDelRepo(archivoPrecios(), repoActivo());
   var lineas = csv.split(/\r?\n/);
   var cab = leerCsv(lineas[0] + '\n')[0] || [];
   var iArt = colDe(cab, ['articulo']), iPre = colDe(cab, ['bt.lista 1', 'lista 1', 'precio']);
@@ -3587,6 +3716,7 @@ document.addEventListener('click', function(ev){
    que buscabas un artículo, tocabas "nuevos" y no aparecía ninguno de los 15,
    porque seguía filtrando además por el texto escrito. */
 function elegirFiltro(cual, valor){
+  if (VISTA_MAY !== 'productos') verVistaMay('productos');
   if (cual !== 'kpi')   { FILTRO = 'todos'; document.querySelectorAll('.filtro').forEach(b => b.classList.remove('on')); }
   if (cual !== 'rubro') { RUBRO = ''; var sr = document.getElementById('filtroRubro'); if (sr) sr.value = ''; }
   if (cual !== 'busca') { limpiarBusqueda(); }
@@ -4018,7 +4148,7 @@ function pintar(){
     // se sabe en qué lista aparece, sin abrir nada.
     const chips = [];
     const eti = function(clase, texto){ return '<span class="chip ' + clase + '"><i></i>' + texto + '</span>'; };
-    if (p.nuevo && !p.altaOk)               chips.push(eti('c-nuevo', 'Nuevo'));
+    if (esNuevo(p))                         chips.push(eti('c-nuevo', 'Nuevo'));
     if (p.cambioPrecio)                     chips.push(eti('c-precio', p.nuevo ? 'Precio a revisar'
                                               : (p.subio ? 'Subió' : 'Bajó') + ' — antes $' + (p.precioAntes || 0).toLocaleString('es-AR')));
     if (!resuelto(p) && !p.sinPrecio && !p.malRubro) chips.push(eti('c-fuera', 'Fuera del catálogo'));
@@ -4036,8 +4166,8 @@ function pintar(){
         '{className:\'foto rota\',textContent:\'foto rota\'}))">'
       : '<div class="foto rota">sin foto</div>';
     const ren = hayRenombre(p)
-      ? '<div class="renombre">En la tienda dice <b>' + esc(p.renombre.nombre_publicado) +
-        '</b><br>En E-Pyme ahora es <b>' + esc(p.renombre.nombre_nuevo) + '</b></div>'
+      ? '<div class="renombre">En la tienda dice <b>' + esc(hayRenombre(p).nombre_publicado) +
+        '</b><br>En E-Pyme ahora es <b>' + esc(hayRenombre(p).nombre_nuevo) + '</b></div>'
       : '';
     // Los dos precios importan: el de lista y el de +$80.000. Ninguno va tachado.
     const precio = p.p1
@@ -4212,6 +4342,8 @@ function buscarAhora(txt){
    primera fila, así no importa en qué orden estén ni si se agrega alguna.
    Acepta lo mismo que el gestor de pedidos (.xlsx, .xls, .xlsm y .csv). */
 var EXCEL_FILAS = null;
+var EXCEL_TURNO = 0;       // si se elige otro archivo mientras se lee uno, vale el último
+var EXCEL_PREVIA = null;   // la comparación que se está mostrando antes de publicar (distribuidora)
 
 // Busca una columna por cualquiera de sus nombres posibles (sin acentos ni mayúsculas).
 function excelCol(hdr, alternativas){
@@ -4252,7 +4384,8 @@ function excelCelda(t){
 }
 
 function excelLeer(file){
-  var caja = $('excelCaja');
+  var caja = $('excelCaja'), turno = ++EXCEL_TURNO;
+  EXCEL_PREVIA = null; document.body.classList.remove('con-previa');
   caja.innerHTML = '<div class="excel-caja">Leyendo ' + esc(file.name) + '...</div>';
   // Se valida acá y no con `accept`: iOS deja en gris los .xlsx si el input filtra por MIME.
   if (!/\.(xlsx|xlsm|xls|csv)$/i.test(file.name || '')) {
@@ -4262,7 +4395,7 @@ function excelLeer(file){
   }
   var lector = new FileReader();
   lector.onerror = function(){ caja.innerHTML = '<div class="excel-caja mal">No pude leer el archivo.</div>'; };
-  lector.onload = function(e){
+  lector.onload = async function(e){
     try {
       if (typeof XLSX === 'undefined') throw new Error('no cargó la librería para leer Excel');
       // Un .xlsx viene con su propia codificación adentro y se lee como bytes.
@@ -4298,7 +4431,7 @@ function excelLeer(file){
       var cPat = excelCol(hdr, ['patente','cantidad por bulto','bulto','presentacion','presentación']);
       if (cNom < 0 || cP1 < 0) throw new Error('no encontré las columnas de Nombre y de precio (Bt.LISTA 1)');
 
-      var datos = filas.slice(iHdr + 1).map(function(f){
+      var leidas = filas.slice(iHdr + 1).map(function(f){
         return {
           nombre: excelTexto(f[cNom]),
           p1: excelPrecio(f[cP1]),
@@ -4307,7 +4440,8 @@ function excelLeer(file){
           id: cId >= 0 ? limpiaId(f[cId]) : '',
           patente: cPat >= 0 ? excelTexto(f[cPat]) : ''
         };
-      }).filter(function(x){ return x.nombre && x.p1; });
+      });
+      var datos = leidas.filter(function(x){ return x.nombre && x.p1; });
 
       if (!datos.length) throw new Error('no encontré filas con nombre y precio');
       EXCEL_FILAS = datos;
@@ -4316,6 +4450,16 @@ function excelLeer(file){
       if (cId>=0) cols.push('Artículo'); cols.push('Nombre'); cols.push('Bt.LISTA 1');
       if (cP2>=0) cols.push('Bt.LISTA 2'); if (cRub>=0) cols.push('Rubro');
       if (cPat>=0) cols.push('Patente');
+      // La distribuidora muestra acá lo mismo que después queda en «Qué cambió».
+      if (TIENDA === 'may') {
+        await excelPreviaMay(datos, {
+          turno: turno, hoja: nom, columnas: cols, sinArticulo: cId < 0, sinBulto: cPat < 0,
+          // Renglones que traen algo pero no se pueden cargar: antes se caían en silencio.
+          descartadas: leidas.filter(function(x){ return !(x.nombre && x.p1) && (x.nombre || x.id || x.p1); })
+            .map(function(x){ return { id: x.id, nombre: x.nombre, falta: x.nombre ? 'precio' : 'nombre' }; })
+        });
+        return;
+      }
       // Que quede clarísimo a qué tienda van a parar estos precios.
       var destino = nombreTienda(), archivo = archivoPrecios();
       // La tienda mayorista todavía saca sus precios del Google Sheet, no de este
@@ -4358,6 +4502,7 @@ function excelLeer(file){
         (rev.alarmas.length ? 'Publicar igual en ' : 'Publicar en ') + esc(nombreCorto()) + '</button> ' +
         '<button class="btn gris" onclick="excelCancelar()">Cancelar</button></div>';
     } catch (err) {
+      if (turno !== EXCEL_TURNO) return;
       EXCEL_FILAS = null;
       caja.innerHTML = '<div class="excel-caja mal">No pude usar el archivo: ' + esc(err.message) + '</div>';
     }
@@ -4551,7 +4696,8 @@ function excelRevisar(datos){
   return r;
 }
 
-function excelCancelar(){ EXCEL_FILAS = null; $('excelCaja').innerHTML = ''; var i=$('fileExcel'); if(i) i.value=''; }
+function excelCancelar(){ EXCEL_FILAS = null; EXCEL_PREVIA = null; EXCEL_TURNO++;
+  document.body.classList.remove('con-previa'); $('excelCaja').innerHTML = ''; var i=$('fileExcel'); if(i) i.value=''; }
 
 /* ── DESHACER ─────────────────────────────────────────────────────────────────
    Antes de una operación grande se guarda cómo estaba todo: la lista de precios
@@ -4564,13 +4710,22 @@ let DESHACER = null;
 function cargarDeshacer(){
   try { DESHACER = JSON.parse(localStorage.getItem(LS_DESHACER) || 'null'); }
   catch(e) { DESHACER = null; }
+  // Los puntos de vuelta de la distribuidora guardados antes de este arreglo tienen
+  // adentro la lista de septiembre: deshacer con uno de esos la publicaba.
+  if (DESHACER && DESHACER.tienda === 'may' && !DESHACER.listaBuena) {
+    DESHACER = null;
+    try { localStorage.removeItem(LS_DESHACER); } catch(e) {}
+  }
   pintarDeshacer();
 }
 
 async function guardarPuntoDeVuelta(queSeHizo){
   try {
     var csv = '';
-    try { csv = await bajar(archivoPrecios()); } catch(e) {}
+    try {
+      csv = TIENDA === 'may' ? await leerDelRepo(archivoPrecios(), repoActivo())
+                             : await bajar(archivoPrecios());
+    } catch(e) {}
     DESHACER = {
       que: queSeHizo,
       cuando: new Date().toISOString(),
@@ -4578,6 +4733,8 @@ async function guardarPuntoDeVuelta(queSeHizo){
       repo: repoActivo(),
       archivo: archivoPrecios(),
       csv: csv,
+      listaBuena: true,
+      ultimoExcel: JSON.stringify(ULTIMO_EXCEL),
       fichas: JSON.stringify(FICHAS_FB),
       aprobados: JSON.stringify(PRECIOS_APROBADOS),
       vistos: JSON.stringify(PRECIOS_VISTOS)
@@ -4632,7 +4789,8 @@ async function deshacerUltimo(){
     FICHAS_FB = JSON.parse(d.fichas);
     PRECIOS_APROBADOS = JSON.parse(d.aprobados);
     PRECIOS_VISTOS = JSON.parse(d.vistos);
-    await guardarFichasEnRepo('Deshacer: vuelven las fichas de antes de ' + d.que);
+    if (d.ultimoExcel !== undefined) ULTIMO_EXCEL = JSON.parse(d.ultimoExcel);
+    await guardarFichasEnRepo('Deshacer: vuelven las fichas de antes de ' + d.que, true);
     olvidarDeshacer();
     avisar('ok', 'Listo, volvió todo atrás', 'Se recarga el panel para mostrarte cómo quedó.');
     setTimeout(function(){ location.reload(); }, 1400);
@@ -4643,36 +4801,51 @@ async function deshacerUltimo(){
 }
 window.deshacerUltimo = deshacerUltimo;
 
+/* El CSV que lee la tienda, el mismo que genera el pase automático, con sus dos
+   columnas vacías al inicio. Cada tienda tiene su propio orden de columnas. */
+function excelArmarCsv(filas, esMay){
+  var lineas = [esMay ? ',,Rubro,Artículo,Nombre,Bt.LISTA 1,Patente'
+                      : ',,Nombre,Bt.LISTA 1,Bt.LISTA 2,Rubro,Artículo'];
+  filas.forEach(function(p){
+    lineas.push(',,' + (esMay ? [p.rubro, p.id, p.nombre, p.p1, p.patente || '']
+                              : [p.nombre, p.p1, p.p2, p.rubro, p.id]).map(excelCelda).join(','));
+  });
+  return lineas.join('\n') + '\n';
+}
+
 async function excelPublicar(){
   if (!EXCEL_FILAS || !EXCEL_FILAS.length) return;
   var caja = $('excelCaja');
   caja.innerHTML = '<div class="excel-caja">Publicando...</div>';
+  var esMay = TIENDA === 'may', previa = EXCEL_PREVIA;
+  if (esMay) {
+    // Entre que se leyó el archivo y se tocó Publicar pudo haber cambiado algo desde
+    // otro aparato: se vuelve a mirar, y si cambió se muestra la comparación de nuevo.
+    try {
+      await refrescarMay();
+      if (!previa || CSV_MAY_PRECIOS !== previa.csvAntes) {
+        await excelPreviaMay(EXCEL_FILAS, previa ? previa.info : {});
+        avisar('ojo', 'La lista publicada cambió recién', 'Mirá de nuevo qué cambia y tocá Publicar.');
+        return;
+      }
+    } catch(e) {
+      caja.innerHTML = '<div class="excel-caja mal">No publiqué nada: ' + esc(e.message || e) + '</div>';
+      document.body.classList.remove('con-previa');
+      return;
+    }
+  }
   // Foto de cómo estaba todo, por si el Excel vino mal.
   await guardarPuntoDeVuelta('subir el Excel de ' + EXCEL_FILAS.length + ' precios');
   // La comparacion contra la lista de ahora, ANTES de pisar nada. Es lo mismo que
   // se muestra en la pantalla de confirmacion, pero esta vez queda guardado.
   var revPub = null;
-  try { revPub = excelRevisar(EXCEL_FILAS); } catch(e) { console.warn('[excel] no pude comparar', e); }
-  var esMay = TIENDA === 'may';
+  if (!esMay) { try { revPub = excelRevisar(EXCEL_FILAS); } catch(e) { console.warn('[excel] no pude comparar', e); } }
   try {
-    // Se arma el mismo CSV que genera el pase automático, con sus dos columnas
-    // vacías al inicio. Cada tienda tiene su propio orden de columnas.
-    var lineas, csv;
-    if (esMay) {
-      lineas = [',,Rubro,Artículo,Nombre,Bt.LISTA 1,Patente'];
-      EXCEL_FILAS.forEach(function(p){
-        lineas.push(',,' + [p.rubro, p.id, p.nombre, p.p1, p.patente || ''].map(excelCelda).join(','));
-      });
-    } else {
-      lineas = [',,Nombre,Bt.LISTA 1,Bt.LISTA 2,Rubro,Artículo'];
-      EXCEL_FILAS.forEach(function(p){
-        lineas.push(',,' + [p.nombre, p.p1, p.p2, p.rubro, p.id].map(excelCelda).join(','));
-      });
-    }
-    csv = lineas.join('\n') + '\n';
+    if (esMay && !(DESHACER && DESHACER.csv)) throw new Error('no pude guardar la lista de ahora para poder volver atrás. Probá de nuevo');
+    var csv = excelArmarCsv(EXCEL_FILAS, esMay);
     // Cada tienda lee su lista desde su propio repo: la mayorista en el de la
     // distribuidora, la minorista en el suyo.
-    await guardarEnRepo(archivoPrecios(), aB64(csv),
+    var guardado = await guardarEnRepo(archivoPrecios(), aB64(csv),
       'Precios de ' + nombreTienda() + ' actualizados desde el Excel (' + EXCEL_FILAS.length + ' productos)',
       0, repoActivo());
     // Los precios entran solos —ya los decidiste al subir la lista— pero los que
@@ -4680,7 +4853,7 @@ async function excelPublicar(){
     // vistos acá mismo y después el panel no mostraba nada: parecía que subir el
     // Excel no había hecho nada.
     var aprobados = 0, cambiaron = 0, bultos = 0, paraRevisar = 0, marcasDudosas = 0,
-        detalleBultos = [], pisados = [],
+        detalleBultos = [], pisados = [], marcasDistintas = [],
         ahoraMismo = new Date().toISOString();
     EXCEL_FILAS.forEach(function(f){
       var id = limpiaId(f.id);
@@ -4737,6 +4910,7 @@ async function excelPublicar(){
               fe.revisarMarca = { enFicha: marcaFicha, enExcel: marcaExcel, cuando: ahoraMismo };
               tocada = true;
               marcasDudosas++;
+              marcasDistintas.push({ id: id, nombre: nomEpyme, enFicha: marcaFicha, enExcel: marcaExcel });
             }
           } else if (fe.revisarMarca) {
             delete fe.revisarMarca;         // volvió a coincidir: ya no hay nada que mirar
@@ -4802,15 +4976,8 @@ async function excelPublicar(){
       }
       aprobados++;
     });
-    if (aprobados) {
-      try {
-        await guardarFichasEnRepo('Precios de la lista, aprobados (' + aprobados + ')');
-      } catch(e) {
-        // Antes esto se tragaba en silencio y abajo salía "Listo" igual.
-        avisar('mal', 'Los precios se publicaron, pero no pude guardar el panel',
-               'Volvé a entrar y fijate si los cambios figuran como revisados. ' + (e.message || e));
-      }
-    }
+    // Va ANTES de guardar: armado después, lo que quedaba escrito era el registro
+    // del Excel anterior y «Nuevos» seguía mostrando los de aquella vez.
     // Queda guardado que trajo este Excel, para poder volver a mirarlo cuando sea.
     if (revPub) {
       ULTIMO_EXCEL = {
@@ -4829,11 +4996,54 @@ async function excelPublicar(){
         pisados: pisados.slice(0, 200)
       };
     }
+    if (esMay) {
+      if (previa.cmp.hay) {
+        // El número del guardado identifica esta subida en el historial de la lista.
+        var shaLista = (guardado && guardado.commit && guardado.commit.sha) || '';
+        ULTIMO_EXCEL = registroDeCambios(previa.cmp, shaLista, ahoraMismo);
+        ULTIMO_EXCEL.pisados = pisados.slice(0, 200);
+        ULTIMO_EXCEL.marcas = marcasDistintas.slice(0, 200);
+        ULTIMO_EXCEL.descartadas = (previa.info.descartadas || []).slice(0, 60);
+        if (shaLista) anotarSubidaPropia(shaLista, ahoraMismo, previa.csvAntes, csv);
+      } else if (ULTIMO_EXCEL) {
+        // La misma lista otra vez: se conserva lo que trajo la primera, que es lo que
+        // hay que mirar. Antes esto la dejaba en cero y parecía que no había nada.
+        ULTIMO_EXCEL.repetida = ahoraMismo;
+      }
+    }
+    if (aprobados) {
+      try {
+        await guardarFichasEnRepo('Precios de la lista, aprobados (' + aprobados + ')');
+      } catch(e) {
+        // Antes esto se tragaba en silencio y abajo salía "Listo" igual.
+        avisar('mal', 'Los precios se publicaron, pero no pude guardar el panel',
+               'Volvé a entrar y fijate si los cambios figuran como revisados. ' + (e.message || e));
+      }
+    }
+    if (esMay) {
+      // Los productos nuevos no estaban en la memoria del panel: sin rearmar la lista,
+      // el buscador no los encontraba hasta la próxima vez que se abría.
+      CSV_MAY_PRECIOS = csv;
+      PRODUCTOS = marcarCambiosDePrecio(armarProductosMay());
+      try { refrescarMarcas(); } catch(e) {}
+      ORDEN = 'cambios';
+      var soM = document.getElementById('selOrden'); if (soM) soM.value = 'cambios';
+      limpiarBusqueda(); FILTRO = 'todos';
+      EXCEL_FILAS = null; EXCEL_PREVIA = null;
+      document.body.classList.remove('con-previa');
+      var iM = $('fileExcel'); if (iM) iM.value = '';
+      caja.innerHTML = '<div class="excel-caja ok"><b>Listo, ya está publicada.</b> ' +
+        (previa.cmp.hay ? 'Abajo te queda todo lo que cambió. ' : 'Era igual a la que ya estaba: no cambió nada. ') +
+        'La web de la distribuidora la toma en un par de minutos.</div>';
+      pintarKpis(); pintar();
+      avisar('ok', 'Lista publicada', previa.cmp.hay ? resumenDeCambios(previa.cmp) : 'No cambió nada: era la misma.');
+      CAMBIOS_SEL = '';
+      verVistaMay('cambios');
+      return;
+    }
     if (pisados.length) avisar('ojo', pisados.length + (pisados.length === 1
         ? ' valor tuyo lo pisó el Excel' : ' valores tuyos los pisó el Excel'),
         'Están en el filtro «Lo pisó el Excel», con lo que vos habías puesto.');
-    if (bultos) avisar('ojo', bultos + (bultos === 1 ? ' bulto cambió' : ' bultos cambiaron'),
-                       'Están en el filtro «Cambió el bulto». El precio del cliente es precio × bulto.');
     if (cambiaron) {
       // Y se deja el panel mostrando justamente eso.
       ORDEN = 'cambios';
@@ -4872,6 +5082,7 @@ async function excelPublicar(){
     EXCEL_FILAS = null;
     var i=$('fileExcel'); if(i) i.value='';
   } catch (err) {
+    document.body.classList.remove('con-previa');
     caja.innerHTML = '<div class="excel-caja mal">No pude publicar: ' + esc(err.message) + '</div>';
     avisar('mal', 'No pude publicar la lista', err.message);
   }
@@ -4879,7 +5090,9 @@ async function excelPublicar(){
 
 document.addEventListener('change', function(ev){
   if (ev.target && ev.target.id === 'fileExcel' && ev.target.files && ev.target.files[0]) {
-    excelLeer(ev.target.files[0]);
+    var elegido = ev.target.files[0];
+    ev.target.value = '';      // si no, elegir de nuevo el mismo archivo no hace nada
+    excelLeer(elegido);
   }
 });
 
@@ -5152,44 +5365,73 @@ function armarProductosMay(){
   }).sort(function(a,b){ return String(a.nombre).localeCompare(String(b.nombre), 'es'); });
 }
 
-async function cargarFichasMay(){
-  try {
-    var base = SITIO_MAY;
-    // Los precios de la distribuidora viven en su propio repo, que es de donde
-    // los lee su tienda. Así el panel muestra exactamente lo mismo que el cliente.
-    try {
-      var rp = await fetch(base + 'precios-may.csv?t=' + Date.now(), {cache:'no-store'});
-      if (rp.ok) CSV_MAY_PRECIOS = await rp.text();
-    } catch(e) {}
-    var r = await fetch(base + 'catalogo-panel.json?t=' + Date.now(), {cache:'no-store'});
-    var j = r.ok ? await r.json() : {};
-    var fotos = j.fotos || {};
-    // Las fotos compartidas viven como archivos sueltos; el índice dice cuáles hay.
-    try {
-      var ri = await fetch(base + 'fotos-propias.json?t=' + Date.now(), {cache:'no-store'});
-      if (ri.ok) {
-        var idx = await ri.json();
-        Object.keys(idx || {}).forEach(function(id){
-          if (!fotos[id]) fotos[id] = { ext: idx[id], v: 1 };
-        });
-      }
-    } catch(e) {}
-    // Cada tienda lleva su propia cuenta de precios revisados: los artículos se
-    // numeran igual en las dos y, si se mezclan, se compara el precio mayorista
-    // contra el minorista y sale todo marcado como cambio.
-    return { fichas: j.fichas || {}, fotos: fotos,
-             vistos: j.preciosVistos || {}, aprobados: j.preciosAprobados || {},
-             fechas: j.cambiosPrecio || {}, marcas: j.marcas || [],
-             rubrosOcultos: j.rubrosOcultos || [], ultimoExcel: j.ultimoExcel || null };
-  } catch (e) {
-    console.warn('[panel] la distribuidora todavía no tiene fichas guardadas:', e && e.message);
-    return { fichas: {}, fotos: {}, vistos: {}, aprobados: {}, fechas: {}, marcas: [], rubrosOcultos: [], ultimoExcel: null };
+/* Lee un archivo de la distribuidora: del repo, que está siempre al día. Si GitHub no
+   contesta se usa la página publicada, que puede venir uno o dos minutos atrasada. */
+async function leerDistribuidora(archivo){
+  try { return await leerDelRepo(archivo, REPO_MAY); }
+  catch(e) {
+    var r = await fetch(SITIO_MAY + archivo + '?t=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) throw new Error(archivo + ': HTTP ' + r.status);
+    return r.text();
   }
+}
+
+async function cargarFichasMay(){
+  var nada = function(){ return null; };
+  // Los precios de la distribuidora viven en su propio repo, que es de donde
+  // los lee su tienda. Así el panel muestra exactamente lo mismo que el cliente.
+  var t = await Promise.all([
+    leerDistribuidora('precios-may.csv').catch(nada),
+    leerDistribuidora('catalogo-panel.json').catch(nada),
+    leerDistribuidora('fotos-propias.json').catch(nada)
+  ]);
+  if (t[0]) CSV_MAY_PRECIOS = t[0];
+  var j = null, idx = {};
+  try { j = JSON.parse(t[1]); } catch(e) {}
+  try { idx = JSON.parse(t[2]) || {}; } catch(e) {}
+  var fallo = !t[0] || !j;
+  if (!j) { console.warn('[panel] no pude leer las fichas de la distribuidora'); j = {}; }
+  var fotos = j.fotos || {};
+  // Las fotos compartidas viven como archivos sueltos; el índice dice cuáles hay.
+  Object.keys(idx).forEach(function(id){ if (!fotos[id]) fotos[id] = { ext: idx[id], v: 1 }; });
+  // Cada tienda lleva su propia cuenta de precios revisados: los artículos se
+  // numeran igual en las dos y, si se mezclan, se compara el precio mayorista
+  // contra el minorista y sale todo marcado como cambio.
+  return { fichas: j.fichas || {}, fotos: fotos,
+           vistos: j.preciosVistos || {}, aprobados: j.preciosAprobados || {},
+           fechas: j.cambiosPrecio || {}, marcas: j.marcas || [],
+           rubrosOcultos: j.rubrosOcultos || [], ultimoExcel: j.ultimoExcel || null,
+           actualizado: j.actualizado || '', fallo: fallo };
+}
+
+/* Pone en pantalla lo que se acaba de leer de la distribuidora. */
+function aplicarDatosMay(d){
+  FICHAS_FB = d.fichas; FOTOS_FB = d.fotos;
+  PRECIOS_VISTOS = d.vistos; PRECIOS_APROBADOS = d.aprobados; CAMBIOS_FECHA = d.fechas;
+  ULTIMO_EXCEL = d.ultimoExcel || null;
+  MARCAS_FB = d.marcas || [];
+  RUBROS_OCULTOS = d.rubrosOcultos || [];
+  if (d.actualizado) VERSIONES_MAY[d.actualizado] = true;
+  _REMOTO = null;
+  PRODUCTOS = marcarCambiosDePrecio(armarProductosMay());
+  GUARDADO_MAY = { fichas: FICHAS_FB, fotos: FOTOS_FB, productos: PRODUCTOS, ultimoExcel: ULTIMO_EXCEL,
+                   vistos: PRECIOS_VISTOS, aprobados: PRECIOS_APROBADOS, fechas: CAMBIOS_FECHA,
+                   marcas: MARCAS_FB, rubrosOcultos: RUBROS_OCULTOS };
+}
+
+/* Antes de comparar o publicar una lista se vuelve a leer lo que hay ahora: el panel
+   puede llevar horas abierto en el celular. */
+async function refrescarMay(){
+  var d = await cargarFichasMay();
+  if (TIENDA !== 'may') throw new Error('cambiaste de tienda mientras se leía el archivo. Elegilo de nuevo');
+  if (d.fallo) throw new Error('no pude leer la lista que está publicada ahora. Fijate si tenés internet y probá de nuevo');
+  aplicarDatosMay(d);
 }
 
 async function cambiarTienda(cual){
   if (cual === TIENDA) return;
-  var caja = $('excelCaja'); if (caja) caja.innerHTML = '';
+  excelCancelar();
+  verVistaMay('productos');
   // guardar lo de la tienda que se deja
   var estado = { fichas: FICHAS_FB, fotos: FOTOS_FB, productos: PRODUCTOS, ultimoExcel: ULTIMO_EXCEL,
                  vistos: PRECIOS_VISTOS, aprobados: PRECIOS_APROBADOS, fechas: CAMBIOS_FECHA,
@@ -5202,16 +5444,7 @@ async function cambiarTienda(cual){
 
   if (cual === 'may') {
     if (!GUARDADO_MAY) {
-      var d = await cargarFichasMay();
-      FICHAS_FB = d.fichas; FOTOS_FB = d.fotos;
-      PRECIOS_VISTOS = d.vistos; PRECIOS_APROBADOS = d.aprobados; CAMBIOS_FECHA = d.fechas;
-      ULTIMO_EXCEL = d.ultimoExcel || null;
-      MARCAS_FB = d.marcas || [];
-      RUBROS_OCULTOS = d.rubrosOcultos || [];
-      PRODUCTOS = marcarCambiosDePrecio(armarProductosMay());
-      GUARDADO_MAY = { fichas: FICHAS_FB, fotos: FOTOS_FB, productos: PRODUCTOS, ultimoExcel: ULTIMO_EXCEL,
-                       vistos: PRECIOS_VISTOS, aprobados: PRECIOS_APROBADOS, fechas: CAMBIOS_FECHA,
-                       marcas: MARCAS_FB, rubrosOcultos: RUBROS_OCULTOS };
+      aplicarDatosMay(await cargarFichasMay());
     } else {
       restaurarTienda(GUARDADO_MAY);
     }
@@ -5242,6 +5475,7 @@ async function cambiarTienda(cual){
   try { cargarDeshacer(); } catch(e) {}
   try { pintarKpis(); } catch(e) {}
   pintar();
+  if (TIENDA === 'may') avisarUltimaLista();
 }
 window.cambiarTienda = cambiarTienda;
 
@@ -5292,6 +5526,8 @@ function ajustarPorTienda(){
   var esMay = TIENDA === 'may';
   var be=document.getElementById('bloqueExcel');
   if(be)be.hidden=!esMay;                       // subir el Excel: la acción diaria de la distribuidora
+  var mt=document.getElementById('mayTabs');
+  if(mt)mt.hidden=!esMay;
   var br=document.getElementById('btnRubros');
   if(br)br.hidden=!esMay;                       // apagar rubros es cosa de la distribuidora
   var bu=document.getElementById('btnUltimoExcel');
@@ -6419,71 +6655,492 @@ window.selAplicar = selAplicar;
    cada tanto y se publicaban solos. Esto apaga el rubro, no los productos. */
 let RUB_SEL = [];
 
-/* ── LO QUE TRAJO EL ULTIMO EXCEL ─────────────────────────────────────────────
-   El recuadro que sale antes de publicar se va con la pantalla y despues no
-   quedaba manera de volver a mirarlo. Esto lo guarda con la lista y se puede
-   abrir cuando sea, hasta que se suba el Excel siguiente. */
-function abrirUltimoExcel(){
-  var c = $('ultimoCuerpo');
-  $('capaUltimo').classList.add('abierto');
-  document.body.style.overflow = 'hidden';
-  var ue = ULTIMO_EXCEL;
-  if (!ue) {
-    c.innerHTML = '<p class="cmp-intro">Todavía no subiste ningún Excel desde este panel. ' +
-      'Cuando subas uno, acá te queda el detalle de lo que trajo.</p>';
+/* ── QUÉ CAMBIÓ: LA PESTAÑA DE LA DISTRIBUIDORA ───────────────────────────────
+   A Juani le pasan el archivo armado y puede venir mal. Acá queda, en un solo lugar,
+   todo lo que cambió cada vez que se sube una lista, con lo raro arriba de todo.
+
+   Sale de comparar dos versiones guardadas de precios-may.csv, no de un registro
+   aparte: así sirve para cualquier lista vieja, no se pierde si el guardado del panel
+   falla, y subir dos veces la misma lista no borra lo que trajo la primera. */
+var VISTA_MAY = 'productos';
+var CAMBIOS_SEL = '';        // la lista elegida; '' = la última
+var CAMBIOS_TURNO = 0;
+var CAMBIOS_ABIERTOS = {};   // secciones largas que se abrieron enteras
+var HIS_CSV = {};            // versión → contenido de la lista
+var HIS_PROPIAS = [];        // las que se subieron desde esta pantalla
+const LS_CAMBIOS = 'paladear_cambios_vistos';
+const CB_TOPE = 30;
+
+function verVistaMay(cual){
+  VISTA_MAY = cual;
+  var esC = cual === 'cambios';
+  document.body.classList.toggle('viendo-cambios', esC);
+  $('vistaCambios').hidden = !esC;
+  $('tabProductos').setAttribute('aria-selected', esC ? 'false' : 'true');
+  $('tabCambios').setAttribute('aria-selected', esC ? 'true' : 'false');
+  if (!esC) return;
+  if (BUSCA) { limpiarBusqueda(); pintar(); }
+  var y = $('mayTabs').getBoundingClientRect().top + window.pageYOffset -
+          document.querySelector('header').offsetHeight - 10;
+  if (window.pageYOffset > y) window.scrollTo(0, Math.max(0, y));
+  pintarCambios();
+}
+window.verVistaMay = verVistaMay;
+
+/* ── COMPARAR DOS LISTAS ── */
+function cbLeer(csv){
+  var f = leerCsv(csv || ''), o = { mapa: {}, orden: [], filas: 0, repetidos: [], sinArt: [], conCentavos: 0 };
+  if (f.length < 2) return o;
+  var c = f[0], iA = colDe(c, ['articulo']), iN = colDe(c, ['nombre']), iR = colDe(c, ['rubro']),
+      iP = colDe(c, ['bt.lista 1', 'lista 1', 'precio']), iB = colDe(c, ['patente']);
+  if (iA < 0) return o;
+  var de = function(r, i){ return i >= 0 ? String(r[i] == null ? '' : r[i]).trim() : ''; };
+  f.slice(1).forEach(function(r){
+    var id = limpiaId(r[iA]), nombre = de(r, iN);
+    if (!id && !nombre) return;
+    o.filas++;
+    if (!id) { o.sinArt.push({ id: '', nombre: nombre }); return; }
+    var x = { id: id, nombre: nombre, rubro: de(r, iR), bulto: de(r, iB),
+              p1: aNum(de(r, iP)), exacto: excelAPesos(de(r, iP)) };
+    if (Math.abs(x.exacto - Math.round(x.exacto)) > 0.001) o.conCentavos++;
+    if (o.mapa[id]) o.repetidos.push({ id: id, nombre: nombre, antes: o.mapa[id], ahora: x });
+    else o.orden.push(id);
+    o.mapa[id] = x;                      // si se repite vale el último, igual que en la tienda
+  });
+  return o;
+}
+
+/* El número por el que la tienda multiplica el precio: el del principio del bulto. */
+function cbBulto(t){ return parseFloat(String(t || '').trim().replace(',', '.')) || 1; }
+function cbEsKg(t){ return /kg|kilo/i.test(t || ''); }
+function cbNombre(t){ return _norm(String(t || '').replace(/["']/g, ' ')); }
+
+function compararListas(a, b){
+  var r = { total: b.filas, totalAntes: a.filas, nuevos: [], suben: [], bajan: [], salieron: [],
+            aCero: [], volvieron: [], bultos: [], renombres: [], otroProducto: [], rubros: [],
+            repetidos: b.repetidos, sinArt: b.sinArt, marcas: {}, avisos: [] };
+  b.orden.forEach(function(id){
+    var x = a.mapa[id], y = b.mapa[id];
+    if (!x) { r.nuevos.push(y); return; }
+    if (x.p1 > 0 && !y.p1) r.aCero.push({ id: id, nombre: y.nombre, antes: x.p1, ahora: 0 });
+    else if (!x.p1 && y.p1 > 0) r.volvieron.push({ id: id, nombre: y.nombre, antes: 0, ahora: y.p1, exacto: y.exacto });
+    else if (Math.abs(y.p1 - x.p1) >= 1)
+      (y.p1 > x.p1 ? r.suben : r.bajan).push({ id: id, nombre: y.nombre, antes: x.p1, ahora: y.p1,
+        exacto: y.exacto, pct: (y.p1 - x.p1) / x.p1 * 100 });
+    // «10 kilos.» y «10 kilos» son lo mismo: cuenta el número y si es por kilo.
+    var sinB = !y.bulto && x.bulto;
+    if (sinB || (y.bulto && (cbBulto(x.bulto) !== cbBulto(y.bulto) || cbEsKg(x.bulto) !== cbEsKg(y.bulto))))
+      r.bultos.push({ id: id, nombre: y.nombre, antes: x.bulto, ahora: y.bulto, p1: y.p1 });
+    if (x.nombre && y.nombre && cbNombre(x.nombre) !== cbNombre(y.nombre))
+      (_mismoProducto(x.nombre, y.nombre) ? r.renombres : r.otroProducto)
+        .push({ id: id, nombre: y.nombre, antes: x.nombre, ahora: y.nombre });
+    if (_norm(x.rubro) !== _norm(y.rubro))
+      r.rubros.push({ id: id, nombre: y.nombre, antes: x.rubro, ahora: y.rubro });
+  });
+  a.orden.forEach(function(id){ if (!b.mapa[id]) r.salieron.push(a.mapa[id]); });
+  var porPct = function(p, q){ return Math.abs(q.pct) - Math.abs(p.pct); };
+  r.suben.sort(porPct); r.bajan.sort(porPct);
+  r.cuantos = r.nuevos.length + r.suben.length + r.bajan.length + r.salieron.length + r.aCero.length +
+    r.volvieron.length + r.bultos.length + r.renombres.length + r.otroProducto.length + r.rubros.length;
+  r.hay = r.cuantos > 0;
+  cbRarezas(r, a, b);
+  // Dentro de cada grupo, lo raro primero.
+  ['nuevos', 'suben', 'bajan', 'salieron', 'volvieron'].forEach(function(k){
+    r[k] = r[k].filter(function(x){ return r.marcas[x.id]; })
+      .concat(r[k].filter(function(x){ return !r.marcas[x.id]; }));
+  });
+  return r;
+}
+
+/* ── LO QUE PARECE UN ERROR DEL ARCHIVO ──
+   No bloquea nada: marca lo que conviene preguntar antes de darlo por bueno. */
+function cbRarezas(r, a, b){
+  function avisar1(tono, titulo, detalle, lista, marca){
+    r.avisos.push({ tono: tono, titulo: titulo, detalle: detalle, lista: lista || [] });
+    if (marca) (lista || []).forEach(function(x){
+      (r.marcas[x.id] = r.marcas[x.id] || []).push(marca);
+    });
+  }
+  function n(k, uno, varios){ return k + ' ' + (k === 1 ? uno : varios); }
+  var flecha = function(x){ return { id: x.id, nombre: x.nombre, dato: pesos(x.antes) + ' → ' + pesos(x.ahora) }; };
+  var cambian = r.suben.concat(r.bajan);
+
+  if (r.salieron.length >= 10 || (r.totalAntes >= 20 && r.salieron.length > r.totalAntes * 0.05))
+    avisar1('mal', 'Faltan ' + r.salieron.length + ' productos que estaban',
+      'Son muchos de una vez: el archivo puede estar incompleto. Mientras falten no se venden.', []);
+  if (r.nuevos.length >= 15)
+    avisar1('mal', 'Entraron ' + r.nuevos.length + ' productos juntos',
+      'Son muchos de una vez: fijate que no sea la lista de otra tienda.', []);
+
+  var salto = function(x){ var v = x.ahora / x.antes; return v >= 3 || v <= 0.34; };
+  var saltos = cambian.filter(salto);
+  if (saltos.length)
+    avisar1('mal', n(saltos.length, 'precio cambió', 'precios cambiaron') + ' muchísimo',
+      'Más de tres veces su valor. Suele ser un punto o una coma mal puesta.', saltos.map(flecha), 'Precio dudoso');
+  var grandes = cambian.filter(function(x){ return !salto(x) && (x.pct >= 50 || x.pct <= -25); });
+  if (grandes.length)
+    avisar1('ojo', n(grandes.length, 'precio se movió', 'precios se movieron') + ' más de lo normal',
+      'Subió más de la mitad o bajó más de un cuarto.', grandes.map(flecha), 'Cambio grande');
+
+  if (r.otroProducto.length)
+    avisar1('mal', n(r.otroProducto.length, 'número de artículo ahora es', 'números de artículo ahora son') + ' otro producto',
+      'El número es el mismo y el nombre no tiene nada que ver. La foto que tenga es la del anterior.',
+      r.otroProducto.map(function(x){ return { id: x.id, nombre: x.antes, dato: '→ ' + x.ahora }; }));
+
+  var enCero = r.aCero.concat(r.nuevos.filter(function(x){ return !x.p1; }));
+  if (enCero.length)
+    avisar1('ojo', n(enCero.length, 'producto vino', 'productos vinieron') + ' con precio 0',
+      'En la web salen como sin stock.', enCero.map(function(x){ return { id: x.id, nombre: x.nombre }; }), 'Precio 0');
+
+  // La lista viene siempre en pesos redondos: uno con centavos suele salir de otra cuenta.
+  if (b.conCentavos <= Math.max(3, b.orden.length * 0.1)) {
+    var cent = r.nuevos.concat(cambian, r.volvieron).filter(function(x){
+      return Math.abs(x.exacto - Math.round(x.exacto)) > 0.001; });
+    if (cent.length)
+      avisar1('ojo', n(cent.length, 'precio trae', 'precios traen') + ' centavos',
+        'El resto de la lista viene en pesos redondos. Confirmá que sea el precio final.',
+        cent.map(function(x){ return { id: x.id, nombre: x.nombre, dato: '$' +
+          x.exacto.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }; }), 'Con centavos');
+  }
+
+  if (r.bultos.length)
+    avisar1('ojo', n(r.bultos.length, 'producto cambió', 'productos cambiaron') + ' de bulto',
+      'El cliente paga precio por bulto, así que el total le cambia.',
+      r.bultos.map(function(x){ return { id: x.id, nombre: x.nombre,
+        dato: (x.antes || 'sin bulto') + ' → ' + (x.ahora || 'vino vacío') }; }), 'Cambió el bulto');
+  var sinBulto = r.nuevos.filter(function(x){ return x.p1 > 0 && !/^\s*\d/.test(x.bulto) && (!x.bulto || /\d/.test(x.bulto)); });
+  if (sinBulto.length)
+    avisar1('ojo', n(sinBulto.length, 'producto nuevo no trae', 'productos nuevos no traen') + ' bien el bulto',
+      'La tienda lo toma como si el bulto fuera de 1.',
+      sinBulto.map(function(x){ return { id: x.id, nombre: x.nombre, dato: x.bulto || 'vacío' }; }), 'Revisar el bulto');
+
+  var conRubroNuevo = r.nuevos.concat(r.rubros.map(function(x){ return b.mapa[x.id]; }));
+  var noSeVen = conRubroNuevo.filter(function(x){
+    return x.p1 > 0 && (rubroApagado(x.rubro) || RUBROS_TIENDA.indexOf(String(x.rubro).trim().toUpperCase()) < 0); });
+  if (noSeVen.length)
+    avisar1('ojo', n(noSeVen.length, 'producto no se va', 'productos no se van') + ' a ver en la web',
+      'El rubro que traen está apagado o la tienda no lo conoce.',
+      noSeVen.map(function(x){ return { id: x.id, nombre: x.nombre, dato: x.rubro ? _capitalizar(x.rubro) : 'sin rubro' }; }), 'No se ve');
+
+  var porNombre = {};
+  r.salieron.forEach(function(x){ porNombre[cbNombre(x.nombre)] = x; });
+  var mudados = r.nuevos.filter(function(x){ return porNombre[cbNombre(x.nombre)]; });
+  if (mudados.length)
+    avisar1('ojo', n(mudados.length, 'producto cambió', 'productos cambiaron') + ' de número de artículo',
+      'Entró con un número nuevo y salió con el anterior: la foto y la descripción quedaron en el viejo.',
+      mudados.map(function(x){ return { id: x.id, nombre: x.nombre,
+        dato: 'antes era el ' + porNombre[cbNombre(x.nombre)].id }; }), 'Cambió de número');
+
+  if (r.repetidos.length)
+    avisar1('ojo', n(r.repetidos.length, 'número de artículo está', 'números de artículo están') + ' dos veces en el archivo',
+      'La tienda se queda con el último.', r.repetidos.map(function(x){ return { id: x.id, nombre: x.nombre,
+        dato: pesos(x.antes.p1) + ' y ' + pesos(x.ahora.p1) }; }));
+  if (r.sinArt.length)
+    avisar1('ojo', n(r.sinArt.length, 'renglón vino', 'renglones vinieron') + ' sin número de artículo',
+      'Así no se pueden vender en la web.', r.sinArt);
+  // Lo grave arriba.
+  r.avisos = r.avisos.filter(function(x){ return x.tono === 'mal'; })
+    .concat(r.avisos.filter(function(x){ return x.tono !== 'mal'; }));
+}
+
+/* «2 nuevos, 9 suben»: en una línea. */
+function resumenDeCambios(r){
+  return [[r.nuevos, 'nuevo', 'nuevos'], [r.suben, 'sube', 'suben'], [r.bajan, 'baja', 'bajan'],
+          [r.salieron, 'salió', 'salieron'], [r.bultos, 'cambió de bulto', 'cambiaron de bulto'],
+          [r.aCero, 'quedó sin precio', 'quedaron sin precio'], [r.volvieron, 'volvió a tener precio', 'volvieron a tener precio'],
+          [r.renombres.concat(r.otroProducto), 'cambió de nombre', 'cambiaron de nombre'],
+          [r.rubros, 'cambió de rubro', 'cambiaron de rubro']]
+    .filter(function(x){ return x[0].length; })
+    .map(function(x){ return x[0].length + ' ' + (x[0].length === 1 ? x[1] : x[2]); }).join(', ');
+}
+
+/* Lo que queda anotado con las fichas: de acá salen los filtros «Nuevos», «Salieron de
+   la lista» y «Lo pisó el Excel». */
+function registroDeCambios(r, sha, cuando){
+  var c = r.suben.concat(r.bajan);
+  return { cuando: cuando, sha: sha, tienda: 'may', nombreTienda: 'Distribuidora', total: r.total,
+    suben: r.suben.length, bajan: r.bajan.length, cambios: c.slice(0, 300),
+    nuevos: r.nuevos.slice(0, 400).map(function(x){ return { id: x.id, nombre: x.nombre, p1: x.p1 }; }),
+    renombres: r.renombres.slice(0, 200), otroProducto: r.otroProducto.slice(0, 200),
+    salieron: r.salieron.slice(0, 400).map(function(x){ return { id: x.id, nombre: x.nombre }; }),
+    bultos: r.bultos.slice(0, 200), pisados: [] };
+}
+
+/* ── LAS LISTAS SUBIDAS ── */
+function anotarSubidaPropia(sha, cuando, antes, ahora){
+  HIS_CSV[sha] = ahora; HIS_CSV['antes-' + sha] = antes;
+  HIS_PROPIAS.push({ sha: sha, fecha: cuando, tipo: 'lista', antes: 'antes-' + sha });
+}
+
+async function listarSubidas(){
+  var cs = await gh('/commits?path=precios-may.csv&per_page=40', null, REPO_MAY);
+  var l = cs.map(function(c, i){
+    var m = String(c.commit.message || '').split('\n')[0];
+    return { sha: c.sha, fecha: c.commit.committer.date, antes: cs[i + 1] ? cs[i + 1].sha : '',
+             tipo: /^Deshacer/i.test(m) ? 'vuelta' : /^Precio a mano/i.test(m) ? 'mano'
+                 : /desde el Excel/i.test(m) ? 'lista' : 'otro' };
+  });
+  // GitHub puede tardar un instante en sumar al historial lo que se acaba de guardar.
+  HIS_PROPIAS.forEach(function(p){
+    if (!l.some(function(x){ return x.sha === p.sha; })) l.unshift(p);
+  });
+  return l.filter(function(x){ return x.antes && x.tipo !== 'mano'; });
+}
+
+async function csvDeVersion(v){
+  if (HIS_CSV[v] === undefined) HIS_CSV[v] = await leerDelRepo('precios-may.csv', REPO_MAY, v);
+  return HIS_CSV[v];
+}
+
+/* La lista elegida (o la última subida) y todo lo que cambió con ella. */
+async function traerCambios(cual){
+  var l = await listarSubidas();
+  var e = l.find(function(x){ return x.sha === cual; }) ||
+          l.find(function(x){ return x.tipo !== 'otro'; }) || l[0];
+  if (!e) return { lista: [], e: null };
+  var t = await Promise.all([csvDeVersion(e.antes), csvDeVersion(e.sha)]);
+  var ultima = l.find(function(x){ return x.tipo !== 'otro'; }) || l[0];
+  return { lista: l, e: e, esUltima: ultima.sha === e.sha, cmp: compararListas(cbLeer(t[0]), cbLeer(t[1])) };
+}
+
+/* Si lo anotado con las fichas es de otra subida (se guardó mal, o la hizo otro
+   aparato), se corrige con lo que dice el historial. Se toca producto por producto,
+   sin reemplazarlos: puede haber una ficha abierta o un guardado en camino. */
+function ponerAlDiaElRegistro(d){
+  if (!d.e || !d.esUltima || d.e.tipo !== 'lista') return;
+  if (ULTIMO_EXCEL && ULTIMO_EXCEL.sha === d.e.sha) return;
+  ULTIMO_EXCEL = registroDeCambios(d.cmp, d.e.sha, d.e.fecha);
+  var frescos = {};
+  armarProductosMay().forEach(function(x){ frescos[x.id] = x; });
+  PRODUCTOS = PRODUCTOS.filter(function(p){ return frescos[p.id]; });
+  PRODUCTOS.forEach(function(p){
+    var x = frescos[p.id];
+    p.nuevoMay = x.nuevoMay; p.renombreMay = x.renombreMay; p.salioDeLista = x.salioDeLista; p.pisado = x.pisado;
+    delete frescos[p.id];
+  });
+  Object.keys(frescos).forEach(function(id){ PRODUCTOS.push(frescos[id]); });
+  if (GUARDADO_MAY) { GUARDADO_MAY.productos = PRODUCTOS; GUARDADO_MAY.ultimoExcel = ULTIMO_EXCEL; }
+  pintarKpis(); pintar();
+}
+
+/* El numerito de la pestaña: cuántas cosas trajo la última lista, hasta que la abrís. */
+function pintarNumerito(d){
+  var b = $('tabCambiosN'), visto = '';
+  try { visto = localStorage.getItem(LS_CAMBIOS) || ''; } catch(e) {}
+  if (!d || !d.e || !d.esUltima) return;
+  if (VISTA_MAY === 'cambios') {
+    visto = d.e.sha;
+    try { localStorage.setItem(LS_CAMBIOS, visto); } catch(e) {}
+  }
+  b.hidden = visto === d.e.sha || !d.cmp.hay;
+  b.textContent = d.cmp.cuantos;
+}
+
+/* Al entrar a la distribuidora, sin frenar nada: si no hay internet no pasa nada. */
+async function avisarUltimaLista(){
+  try {
+    var d = await traerCambios('');
+    if (TIENDA !== 'may') return;
+    ponerAlDiaElRegistro(d); pintarNumerito(d);
+  } catch(e) { console.warn('[cambios] no pude mirar la última lista', e && e.message); }
+}
+
+/* ── DIBUJAR ── */
+function cbCuando(iso){
+  var d = new Date(iso), h = new Date(), ayer = new Date(h.getTime() - 86400000),
+      hora = ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
+  if (d.toDateString() === h.toDateString()) return 'hoy a las ' + hora;
+  if (d.toDateString() === ayer.toDateString()) return 'ayer a las ' + hora;
+  return 'el ' + ('0'+d.getDate()).slice(-2) + '/' + ('0'+(d.getMonth()+1)).slice(-2) + ' a las ' + hora;
+}
+
+function cbFila(x, cuerpo, derecha, r, abre){
+  var p = abre ? PRODUCTOS.find(function(q){ return q.id === x.id; }) : null;
+  var chips = (r.marcas[x.id] || []).map(function(t){ return '<em class="cb-ojo">' + esc(t) + '</em>'; }).join('') +
+    (p && x._nuevo && !p.foto ? '<em class="cb-falta">Sin foto</em>' : '');
+  var adentro = '<span class="cb-izq"><b>' + esc(x.nombre || '(sin nombre)') + '</b>' +
+      '<small>' + (x.id ? 'Art. ' + esc(x.id) : 'Sin número de artículo') + (cuerpo ? ' · ' + cuerpo : '') + '</small>' +
+      (chips ? '<span class="cb-chips">' + chips + '</span>' : '') + '</span>' +
+    (derecha ? '<span class="cb-der">' + derecha + '</span>' : '');
+  return p ? '<button type="button" class="cb-fila" data-cbficha="' + esc(x.id) + '">' + adentro + '</button>'
+           : '<div class="cb-fila">' + adentro + '</div>';
+}
+
+function cbSeccion(clave, tono, titulo, nota, lista, fila){
+  if (!lista.length) return '';
+  var entera = CAMBIOS_ABIERTOS[clave] || lista.length <= CB_TOPE + 5;
+  return '<section class="cb-sec ' + tono + '" id="cb-' + clave + '"><h3>' + titulo + ' <span>' + lista.length + '</span></h3>' +
+    (nota ? '<p class="cb-nota">' + nota + '</p>' : '') +
+    (entera ? lista : lista.slice(0, CB_TOPE)).map(fila).join('') +
+    (entera ? '' : '<button type="button" class="btn gris cb-mas" data-cbmas="' + clave + '">Ver los ' + lista.length + '</button>') +
+    '</section>';
+}
+
+function cbPct(x){
+  var v = Math.round(x.pct);
+  return '<em class="' + (x.pct > 0 ? 'cb-sube' : 'cb-baja') + '">' + (x.pct > 0 ? '+' : '') +
+         (v || x.pct.toFixed(1).replace('.', ',')) + '%</em>';
+}
+
+/* Lo mismo sirve antes de publicar y después: `antes` dice en cuál de los dos está. */
+function cambiosHtml(r, o){
+  o = o || {};
+  var abre = !!o.abre, extra = o.extra || {}, h = '';
+  var descartadas = extra.descartadas || [];
+  var avisos = r.avisos.slice();
+  if (descartadas.length) avisos.push({ tono: 'ojo',
+    titulo: descartadas.length + (descartadas.length === 1 ? ' renglón del archivo no se pudo cargar' : ' renglones del archivo no se pudieron cargar'),
+    detalle: 'Les falta el nombre o el precio.', lista: descartadas.map(function(x){
+      return { id: x.id, nombre: x.nombre || '(sin nombre)', dato: 'sin ' + x.falta }; }) });
+
+  if (avisos.length) {
+    var grave = avisos.some(function(x){ return x.tono === 'mal'; });
+    h += '<div class="cb-raro' + (grave ? ' grave' : '') + '"><h3>' +
+      (o.antes ? 'Confirmá esto antes de publicar' : 'Para confirmar con quien te pasó la lista') + '</h3><ul>' +
+      avisos.map(function(a){
+        var ej = a.lista.slice(0, 4);
+        return '<li class="' + a.tono + '"><b>' + esc(a.titulo) + '</b><span>' + esc(a.detalle) + '</span>' +
+          (ej.length ? '<span class="cb-ej">' + ej.map(function(x){
+            return '<i>' + (x.id ? '<u>' + esc(x.id) + '</u> ' : '') + esc(x.nombre) +
+                   (x.dato ? ' <b>' + esc(x.dato) + '</b>' : '') + '</i>'; }).join('') +
+            (a.lista.length > ej.length ? '<i class="cb-resto">y ' + (a.lista.length - ej.length) + ' más</i>' : '') + '</span>' : '') +
+          '</li>';
+      }).join('') + '</ul></div>';
+  } else if (r.hay) {
+    h += '<div class="cb-bien"><b>No vi nada raro.</b> Igual dale una mirada a lo que cambió.</div>';
+  }
+
+  var partes = [['nuevos', 'nuevo', 'nuevos', r.nuevos, 'n'], ['suben', 'sube', 'suben', r.suben, 's'], ['bajan', 'baja', 'bajan', r.bajan, 'b'],
+    ['salieron', 'salió', 'salieron', r.salieron, 'x'], ['acero', 'sin precio', 'sin precio', r.aCero, 'x'],
+    ['volvieron', 'con precio de nuevo', 'con precio de nuevo', r.volvieron, 'n'], ['bultos', 'otro bulto', 'otro bulto', r.bultos, 'o'],
+    ['otro', 'es otro producto', 'son otro producto', r.otroProducto, 'x'], ['renombres', 'otro nombre', 'otro nombre', r.renombres, 'o'],
+    ['rubros', 'otro rubro', 'otro rubro', r.rubros, 'o']];
+  if (r.hay) h += '<div class="cb-cuentas">' + partes.filter(function(x){ return x[3].length; }).map(function(x){
+    return '<button type="button" class="' + x[4] + '" data-cbir="' + x[0] + '"><b>' + x[3].length + '</b> ' + (x[3].length === 1 ? x[1] : x[2]) + '</button>'; }).join('') + '</div>';
+  // Que lo que NO cambió también quede dicho: es la mitad de la tranquilidad.
+  var quieto = [];
+  if (!r.suben.length && !r.bajan.length) quieto.push('no cambió ningún precio');
+  if (!r.salieron.length) quieto.push('no salió ningún producto');
+  if (!r.bultos.length) quieto.push('no cambió ningún bulto');
+  if (r.hay && quieto.length) h += '<p class="cb-quieto">' + _mayus1(quieto.join(', ').replace(/, ([^,]*)$/, ' y $1')) + '.</p>';
+  h += o.botones || '';
+
+  var rub = function(x){ return x.rubro ? esc(_capitalizar(x.rubro)) : 'sin rubro'; };
+  h += cbSeccion('nuevos', 'n', 'Nuevos', '', r.nuevos, function(x){
+    var k = cbBulto(x.bulto);
+    x._nuevo = true;
+    return cbFila(x, rub(x) + (x.bulto ? '<br>Bulto ' + esc(x.bulto) + (x.p1 && k !== 1 ? ': ' + pesos(Math.round(x.p1 * k)) : '') : ''),
+      '<b>' + (x.p1 ? pesos(x.p1) : 'Sin precio') + '</b>', r, abre); });
+  var precio = function(x){ return cbFila(x, '', '<s>' + pesos(x.antes) + '</s><b>' + pesos(x.ahora) + '</b>' + cbPct(x), r, abre); };
+  h += cbSeccion('suben', 's', 'Suben', '', r.suben, precio);
+  h += cbSeccion('bajan', 'b', 'Bajan', '', r.bajan, precio);
+  h += cbSeccion('salieron', 'x', 'Salieron de la lista', 'No se venden hasta que vuelvan a venir. La ficha queda guardada.', r.salieron,
+    function(x){ return cbFila(x, rub(x), x.p1 ? '<small>valía</small><b>' + pesos(x.p1) + '</b>' : '', r, false); });
+  h += cbSeccion('acero', 'x', 'Se quedaron sin precio', 'En la web salen como sin stock.', r.aCero,
+    function(x){ return cbFila(x, '', '<small>valía</small><b>' + pesos(x.antes) + '</b>', r, abre); });
+  h += cbSeccion('volvieron', 'n', 'Volvieron a tener precio', '', r.volvieron,
+    function(x){ return cbFila(x, '', '<b>' + pesos(x.ahora) + '</b>', r, abre); });
+  h += cbSeccion('bultos', 'o', 'Cambió el bulto', 'El cliente paga precio por bulto.', r.bultos, function(x){
+    return cbFila(x, x.ahora ? '' : 'Vino vacío: la tienda sigue usando el anterior',
+      '<s>' + esc(x.antes || 'sin bulto') + '</s><b>' + esc(x.ahora || 'vacío') + '</b>' +
+      (x.p1 && x.ahora ? '<small>' + pesos(Math.round(x.p1 * cbBulto(x.ahora))) + ' el bulto</small>' : ''), r, abre); });
+  var nombre = function(x){ return cbFila(x, 'antes: ' + esc(x.antes), '', r, abre); };
+  h += cbSeccion('otro', 'x', 'El número ahora es otro producto', 'Si tenía foto, es la del producto anterior.', r.otroProducto, nombre);
+  h += cbSeccion('renombres', 'o', 'Cambió el nombre', '', r.renombres, nombre);
+  h += cbSeccion('rubros', 'o', 'Cambió el rubro', '', r.rubros, function(x){
+    return cbFila(x, 'antes: ' + esc(_capitalizar(x.antes || 'sin rubro')) + '<br>ahora: ' + esc(_capitalizar(x.ahora || 'sin rubro')), '', r, abre); });
+  h += cbSeccion('pisados', 'o', 'Pisó algo que habías puesto a mano', 'Manda el archivo: fijate cuál es el correcto.', extra.pisados || [], function(x){
+    return cbFila(x, esc(x.campo) + ': vos pusiste ' + esc(x.tuyo), '<b>' + esc(x.excel) + '</b>', r, abre); });
+  h += cbSeccion('marcas', 'o', 'El archivo dice otra marca', 'No cambié nada: se decide desde el filtro «Revisar marca».', extra.marcas || [], function(x){
+    return cbFila(x, 'en tu ficha: ' + esc(x.enFicha), '<b>' + esc(x.enExcel) + '</b>', r, abre); });
+  return h;
+}
+function _mayus1(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
+
+async function pintarCambios(){
+  var v = $('vistaCambios'), turno = ++CAMBIOS_TURNO;
+  if (!v.innerHTML || v.dataset.sel !== CAMBIOS_SEL) v.innerHTML = '<p class="cargando">Buscando qué cambió...</p>';
+  var d;
+  try { d = await traerCambios(CAMBIOS_SEL); }
+  catch(e) {
+    if (turno !== CAMBIOS_TURNO) return;
+    v.dataset.sel = '!';
+    v.innerHTML = '<div class="cb-raro"><h3>No pude leer las listas guardadas</h3><p class="cb-nota">Fijate si tenés internet y probá de nuevo.</p>' +
+      '<button type="button" class="btn" onclick="pintarCambios()">Probar de nuevo</button></div>';
     return;
   }
-  var d = new Date(ue.cuando);
-  var cuando = ('0'+d.getDate()).slice(-2) + '/' + ('0'+(d.getMonth()+1)).slice(-2) + '/' + d.getFullYear() +
-               ' a las ' + ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
-  // Se arma con la misma forma que usa el recuadro de antes de publicar, asi se
-  // ve exactamente igual y no hay dos maneras de mostrar lo mismo.
-  var rev = {
-    listaCambios: ue.cambios || [],
-    listaNuevos: ue.nuevos || [],
-    nuevos: (ue.nuevos || []).length,
-    renombres: ue.renombres || [],
-    otroProducto: ue.otroProducto || [],
-    listaFaltan: ue.salieron || [],
-    faltan: (ue.salieron || []).length
-  };
-  var bultos = ue.bultos || [];
-  var detBultos = bultos.length
-    ? '<details class="excel-det"><summary><b>' + bultos.length + '</b> cambia' +
-      (bultos.length === 1 ? '' : 'n') + ' de bulto</summary><div class="excel-det-lista">' +
-      bultos.map(function(x){
-        return '<span><b>' + esc(String(x.nombre).slice(0,38)) + '</b><br>' +
-          esc(String(x.antes)) + ' <i>&rarr;</i> <b>' + esc(String(x.ahora)) + '</b></span>';
-      }).join('') + '</div></details>'
-    : '';
-  var pisados = ue.pisados || [];
-  var detPisados = pisados.length
-    ? '<details class="excel-det excel-det-grave" open><summary><b>' + pisados.length +
-      '</b> edición' + (pisados.length === 1 ? '' : 'es') + ' tuya' + (pisados.length === 1 ? '' : 's') +
-      ' que pisó el Excel</summary><div class="excel-det-lista">' +
-      pisados.map(function(x){
-        return '<span><b>' + esc(String(x.nombre).slice(0,38)) + '</b> · ' + esc(x.campo) + '<br>' +
-          'vos pusiste <b>' + esc(String(x.tuyo)) + '</b> <i>&rarr;</i> el Excel trajo <b>' +
-          esc(String(x.excel)) + '</b></span>';
-      }).join('') + '</div></details>'
-    : '';
-  c.innerHTML =
-    '<p class="cmp-intro">Excel de <b>' + esc(ue.nombreTienda || '') + '</b>, subido el <b>' +
-      cuando + '</b>, con ' + ue.total + ' producto' + (ue.total === 1 ? '' : 's') + '.</p>' +
-    '<div class="excel-cuentas">' +
-      '<span class="sube"><b>' + (ue.suben || 0) + '</b> suben</span>' +
-      '<span class="baja"><b>' + (ue.bajan || 0) + '</b> bajan</span>' +
-      '<span class="' + (rev.nuevos ? 'nuevo' : '') + '"><b>' + rev.nuevos + '</b> nuevos</span>' +
-      '<span class="' + (rev.renombres.length ? 'renom' : '') + '"><b>' + rev.renombres.length + '</b> cambian de nombre</span>' +
-      '<span class="' + (bultos.length ? 'ojo' : '') + '"><b>' + bultos.length + '</b> cambian de bulto</span>' +
-      '<span class="' + (rev.faltan ? 'ojo' : '') + '"><b>' + rev.faltan + '</b> ya no vienen</span>' +
-    '</div>' + detPisados + excelDetalle(rev) + detBultos;
+  if (turno !== CAMBIOS_TURNO || TIENDA !== 'may') return;
+  if (!d.e) { v.innerHTML = '<div class="cb-bien">Todavía no hay ninguna lista para comparar.</div>'; return; }
+  ponerAlDiaElRegistro(d); pintarNumerito(d);
+  var r = d.cmp, reg = d.esUltima && ULTIMO_EXCEL && ULTIMO_EXCEL.sha === d.e.sha ? ULTIMO_EXCEL : {};
+  var dif = r.total - r.totalAntes;
+  v.dataset.sel = CAMBIOS_SEL;
+  v.innerHTML = '<div class="cb-cab"><h2>' + (d.e.tipo === 'vuelta' ? 'Volviste atrás ' : d.e.tipo === 'lista' ? 'Lista subida ' : 'Lista cambiada ') + esc(cbCuando(d.e.fecha)) + '</h2>' +
+      '<p>' + r.total + ' productos' + (dif ? '. Antes había ' + r.totalAntes : ', los mismos que antes') + '.' +
+      (reg.repetida ? ' La volviste a subir ' + esc(cbCuando(reg.repetida)) + ' y era igual.' : '') + '</p>' +
+      '<label class="cb-elegir">Ver otra lista<select id="cbSel">' + d.lista.map(function(x){
+        return '<option value="' + x.sha + '"' + (x.sha === d.e.sha ? ' selected' : '') + '>' +
+          esc(_mayus1(cbCuando(x.fecha)) + (x.tipo === 'vuelta' ? ' (volviste atrás)' : '')) + '</option>'; }).join('') +
+      '</select></label></div>' +
+    (r.hay || r.avisos.length ? '' : '<div class="cb-bien"><b>No cambió nada</b> respecto de la lista anterior.</div>') +
+    cambiosHtml(r, { abre: d.esUltima, extra: reg });
 }
-function cerrarUltimo(){
-  $('capaUltimo').classList.remove('abierto');
-  document.body.style.overflow = '';
+window.pintarCambios = pintarCambios;
+
+/* ── ANTES DE PUBLICAR ── */
+async function excelPreviaMay(datos, info){
+  var caja = $('excelCaja');
+  verVistaMay('cambios');
+  document.body.classList.add('con-previa');
+  caja.innerHTML = '<div class="excel-caja">Comparando con la lista de ahora...</div>';
+  try { await refrescarMay(); }
+  catch(e) { document.body.classList.remove('con-previa'); throw e; }
+  if (info.turno && info.turno !== EXCEL_TURNO) return;      // eligió otro archivo mientras tanto
+  EXCEL_FILAS = datos;
+  var r = compararListas(cbLeer(CSV_MAY_PRECIOS), cbLeer(excelArmarCsv(datos, true)));
+  if (info.sinArticulo) r.avisos.unshift({ tono: 'mal', lista: [], titulo: 'El archivo no trae el número de artículo',
+    detalle: 'Sin esa columna la web se queda sin productos. No la publiques.' });
+  if (info.sinBulto) r.avisos.unshift({ tono: 'mal', lista: [], titulo: 'El archivo no trae la columna del bulto',
+    detalle: 'La columna se llama Patente. Los productos quedan con el bulto que tenían.' });
+  EXCEL_PREVIA = { cmp: r, csvAntes: CSV_MAY_PRECIOS, info: info };
+  CAMBIOS_ABIERTOS = {};
+  pintarKpis(); pintar();
+  pintarPrevia();
 }
-window.abrirUltimoExcel = abrirUltimoExcel; window.cerrarUltimo = cerrarUltimo;
+
+function pintarPrevia(){
+  if (!EXCEL_PREVIA) return;
+  var r = EXCEL_PREVIA.cmp, info = EXCEL_PREVIA.info;
+  var graves = r.avisos.some(function(x){ return x.tono === 'mal'; });
+  var nuncaPublicar = info.sinArticulo;
+  var botones = '<div class="cb-botones">' + (nuncaPublicar ? '' :
+      '<button type="button" class="btn' + (graves ? ' peligro' : '') + '" id="cbPublicar" onclick="excelPublicar()">' +
+      (graves ? 'Publicar igual' : 'Publicar en Distribuidora') + '</button>') +
+    '<button type="button" class="btn gris" onclick="excelCancelar();pintarCambios()">Cancelar</button></div>';
+  $('excelCaja').innerHTML = '<div class="cb-previa"><div class="cb-cab"><span class="cb-todavia">Todavía no se publicó</span><h2>' +
+      (r.hay ? 'Esto va a cambiar' : 'Esta lista es igual a la publicada') + '</h2><p>' + r.total + ' productos en el archivo' +
+      (r.total !== r.totalAntes ? '. Ahora hay ' + r.totalAntes : ', los mismos que ahora') + '.</p></div>' +
+    cambiosHtml(r, { antes: true, botones: botones, extra: { descartadas: info.descartadas || [] } }) +
+    (r.cuantos > 12 && !nuncaPublicar ? botones.replace(' id="cbPublicar"', '') : '') + '</div>';
+}
+
+document.addEventListener('change', function(ev){
+  if (ev.target && ev.target.id === 'cbSel') { CAMBIOS_SEL = ev.target.value; CAMBIOS_ABIERTOS = {}; pintarCambios(); }
+});
+document.addEventListener('click', function(ev){
+  var c = ev.target.closest && ev.target.closest('[data-cbficha],[data-cbir],[data-cbmas]');
+  if (!c) return;
+  if (c.dataset.cbficha) return abrirEditor(c.dataset.cbficha);
+  if (c.dataset.cbir) {
+    var caja = c.closest('.cb-previa, .vista-cambios'), s = caja && caja.querySelector('#cb-' + c.dataset.cbir);
+    if (s) window.scrollTo({ top: s.getBoundingClientRect().top + window.pageYOffset -
+      document.querySelector('header').offsetHeight - 12 });
+    return;
+  }
+  // Se abre en el lugar, sin volver a pedir nada.
+  CAMBIOS_ABIERTOS[c.dataset.cbmas] = true;
+  if (c.closest('.cb-previa')) pintarPrevia(); else pintarCambios();
+});
 
 /* ── HISTORIAL DE PRECIOS ─────────────────────────────────────────────────────
    Cada lista de precios publicada queda guardada como una version del archivo en
@@ -6826,18 +7483,6 @@ document.addEventListener('click', function(ev){
     <div class="ed-pie">
       <button type="button" class="btn primario" id="selEnviar" onclick="selAplicar()" disabled>Guardar los sellos</button>
       <span id="selEstado"></span>
-    </div>
-  </div>
-</div>
-
-<div id="capaUltimo">
-  <div class="ed-caja">
-    <div class="ed-top">
-      <b>Último Excel subido</b>
-      <button type="button" class="btn gris" onclick="cerrarUltimo()">Cerrar</button>
-    </div>
-    <div class="ed-cuerpo">
-      <div id="ultimoCuerpo"></div>
     </div>
   </div>
 </div>
