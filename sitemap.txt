@@ -497,7 +497,7 @@ https://paladear.com.ar/p/probioticos-2180/
 https://paladear.com.ar/p/propoleo-liquido-2221/
 https://paladear.com.ar/p/propoleo-plus-curcuma-jengibre-y-tomillo-2503/
 https://paladear.com.ar/p/propoleo-spray-2401/
-https://paladear.com.ar/p/prostasana-x30-comprimidos-1900/
+https://paladear.com.ar/p/prostasana-1900/
 https://paladear.com.ar/p/proteina-de-suero-lacteo-5060/
 https://paladear.com.ar/p/proteina-de-suero-whey-concentrada-80-1866/
 https://paladear.com.ar/p/provenzal-1545/
@@ -559,9 +559,9 @@ https://paladear.com.ar/p/sesamo-blanco-1589/
 https://paladear.com.ar/p/sesamo-negro-1591/
 https://paladear.com.ar/p/shampoo-de-romero-y-aloe-vera-5005/
 https://paladear.com.ar/p/shampoo-solido-5025/
+https://paladear.com.ar/p/spirulina-2081/
 https://paladear.com.ar/p/spirulina-concentrada-2349/
 https://paladear.com.ar/p/spirulina-en-polvo-2256/
-https://paladear.com.ar/p/spirulina-x-10-comprimidos-2081/
 https://paladear.com.ar/p/stevia-hojas-2178/
 https://paladear.com.ar/p/stevia-liquida-sin-tacc-2099/
 https://paladear.com.ar/p/stevia-sin-tacc-2098/
@@ -625,4 +625,4 @@ https://paladear.com.ar/p/yogurt-natural-azucarado-1809/
 https://paladear.com.ar/p/yogurt-natural-sin-azucar-1810/
 https://paladear.com.ar/p/yogurt-proteico-1795/
 https://paladear.com.ar/p/zapallo-en-almibar-1656/
-https://paladear.com.ar/p/zinc-x-30-comprimidos-2079/
+https://paladear.com.ar/p/zinc-2079/
