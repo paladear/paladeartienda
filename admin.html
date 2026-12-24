@@ -944,7 +944,8 @@ body.es-mayorista{--tienda:#a96713;--tienda-osc:#8a4a10;--tienda-suave:#fdf3e3}
   display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
 .tabs button[aria-selected=true]{color:var(--tienda-osc);border-bottom-color:var(--tienda)}
 .tabs button:focus-visible{outline:3px solid var(--tienda);outline-offset:-4px;border-radius:9px}
-@media(max-width:380px){ .tabs button{font-size:14px;gap:5px;padding:0 2px} }
+/* Con la letra del iPhone las tres pestañas no entraban y la página se movía para el costado. */
+@media(max-width:430px){ .tabs{gap:2px} .tabs button{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.2;white-space:normal;gap:5px;padding:0 2px} .tabs .mt-n{padding:4px 6px;font-size:12px} }
 
 .vista-hacer{max-width:760px;margin:0 auto}
 .ha-cab{margin:20px 0 18px}
@@ -1353,7 +1354,7 @@ body:has(#editor.abierto) .sin-guardar{bottom:calc(92px + env(safe-area-inset-bo
             <label class="btn gris" for="fileExcel" id="lblExcelHerr" title="Por si falla el pase automático: subí la lista de precios">Subir Excel de precios</label>
           </div>
         </details>
-        <span class="hoja-info" id="selloVer" title="Si esta fecha es vieja, recargá el panel">v. 24/12</span>
+        <span class="hoja-info" id="selloVer" title="Si esta fecha es vieja, recargá el panel">v. 24/12 08:58</span>
       </div>
     </div>
   </div>
@@ -2274,11 +2275,14 @@ function abrirEditor(id){
   PROPUESTA = pr;
   $('edMarca').value = p.marca || (pr ? pr.marca : '');
   $('edEnvase').value = p.envase || (pr ? pr.envase : '');
+  SACADO = null; DEJADO = {};
   var sn = $('edSaborNuevo'); if (sn) sn.value = '';
-  pintarVenta(pr && p.envasado === undefined ? {cantidades: pr.granel ? '' : '1 UNIDAD', envasado: !pr.granel} : p);
+  pintarVenta(TIENDA === 'min' && pr && p.envasado === undefined ? {cantidades: pr.granel ? '' : '1 UNIDAD', envasado: !pr.granel} : p);
   pintarSellos(p);
   pintarSabores(p);
   pintarPropuesta(p, pr);
+  // Lo que ya va puesto en su campo, leído del nombre, sale del nombre.
+  if (pr) { if (pr.marca) sacarDelNombre('marca', [pr.marca]); if (!p.envase && pr.envase) sacarDelNombre('envase', [pr.envase]); }
   empezarFalta(p);
   $('edDesc').value = p.desc || '';
   $('edOferta').value = p.oferta || 0;
@@ -2687,11 +2691,14 @@ function refrescarMarcas(){
 let PROPUESTA = null;
 
 function propuestaDe(p){
-  return partirNombre(nombreParaMarcas(p), MARCAS_SABIDAS);
+  var pr = partirNombre(nombreParaMarcas(p), MARCAS_SABIDAS);
+  // Lo que en la distribuidora va suelto tiene el precio del kilo: no lleva cantidad.
+  if (TIENDA === 'may' && esPorKilo(p)) pr.envase = '';
+  return pr;
 }
 
 /* Cartel con lo que se leyó del nombre de E-Pyme, para aceptarlo de un toque.
-   Nada de esto se guarda solo: el nombre lo cambia únicamente él. */
+   Nada de esto se guarda solo: queda a la vista hasta que toque Guardar. */
 function pintarPropuesta(p, pr){
   var c = $('edPropuesta');
   if (!c) return;
@@ -2713,10 +2720,11 @@ function pintarPropuesta(p, pr){
     '<button type="button" class="btn pro-ok" id="edProOk">Usar esto</button>' +
     '<button type="button" class="btn gris pro-no" id="edProNo">Dejar como está</button>';
   $('edProOk').addEventListener('click', function(){
+    SACADO = null;
     if (pr.nombre) $('edNombre').value = pr.nombre;
     if (pr.marca)  $('edMarca').value  = pr.marca;
     if (pr.envase) $('edEnvase').value = pr.envase;
-    elegirVenta(pr.granel ? 'granel' : 'envasado');
+    elegirVenta(pr.granel ? 'granel' : 'envasado'); pintarFalta();
     // La marca confirmada se suma al diccionario: aparece sola en los demás productos.
     if (pr.marca && MARCAS_FB.indexOf(pr.marca.toUpperCase()) < 0) {
       MARCAS_FB.push(pr.marca.toUpperCase()); refrescarMarcas();
@@ -2727,7 +2735,8 @@ function pintarPropuesta(p, pr){
   $('edProNo').addEventListener('click', function(){
     $('edMarca').value = p.marca || '';
     $('edEnvase').value = p.envase || '';
-    c.hidden = true;
+    if (SACADO) { SACADO = null; $('edNombre').value = p.nombre || ''; }
+    c.hidden = true; pintarFalta();
   });
 }
 
@@ -2736,12 +2745,12 @@ function pintarPropuesta(p, pr){
    pesos que se venden. Lo que se vende por kilo no lleva marca ni contenido: contarlo
    daba más de doscientos y no servía para nada. Lo que él marca como "no lleva" queda
    guardado en la ficha y no se vuelve a pedir. */
-let NO_LLEVA = {}, RECORDADO = '', FALTA_NOMBRE = null;
+let NO_LLEVA = {}, RECORDADO = '';
 const FALTAS = { foto: 'la foto', pesos: 'los pesos', marca: 'la marca', envase: 'el contenido' };
 
 function esPorKilo(p){
   var f = FICHAS_FB[p.id] || {};
-  return f.bultoUnidad === 'kg' || /(?:^|\s)X\s*(?:KG|KILO|K)\.?\s*$/i.test(p.nombreCsv || f.nombreEpyme || '');
+  return f.bultoUnidad === 'kg' || /\bA GRANEL\b|(?:^|[\s"])X\s*(?:KG|KILO|K)[\s."]*$/i.test(p.nombreCsv || f.nombreEpyme || '');
 }
 
 /* ¿Va suelto, por peso? Lo que dice la ficha manda. Si todavía no lo dice nadie, se lee
@@ -2853,7 +2862,7 @@ function marcasPosibles(p){
 
 function empezarFalta(p){
   NO_LLEVA = Object.assign({}, (FICHAS_FB[p.id] || {}).noLleva || {});
-  RECORDADO = ''; FALTA_NOMBRE = null;
+  RECORDADO = '';
   $('edCancelar').textContent = 'Cancelar';
   pintarFalta();
 }
@@ -2862,7 +2871,10 @@ function empezarFalta(p){
 function pintarFalta(){
   var cm = $('edFaltaMarca'), ce = $('edFaltaEnvase'), p = EDITANDO;
   cm.hidden = ce.hidden = true;
-  if (!p || (TIENDA === 'min' && !ES_ENVASADO) || (TIENDA === 'may' && esPorKilo(p)) || /PALADEAR HOME/i.test(p.rubro || '')) return;
+  if (!p) return;
+  acomodarNombre();
+  notaNombre('marca', cm); notaNombre('envase', ce);
+  if ((TIENDA === 'min' && !ES_ENVASADO) || (TIENDA === 'may' && esPorKilo(p)) || /PALADEAR HOME/i.test(p.rubro || '')) return;
   var boton = function(que, valor, porque, frase){
     return '<button type="button" data-pone="' + que + '" data-valor="' + esc(valor) + '" data-frase="' + esc(frase || '') + '">' +
       esc(valor) + (porque ? '<small>' + esc(porque) + '</small>' : '') + '</button>'; };
@@ -2871,11 +2883,7 @@ function pintarFalta(){
     caja.hidden = false; caja.className = 'falta quieta';
     caja.innerHTML = txt + '<div class="falta-op"><button type="button" class="no" data-silleva="' + que + '">Sí lleva</button></div>'; };
 
-  if (FALTA_NOMBRE && $('edMarca').value.trim()) {
-    cm.hidden = false; cm.className = 'falta quieta';
-    cm.innerHTML = 'También la saqué del nombre, para que el cliente no la lea dos veces.' +
-      '<div class="falta-op"><button type="button" class="no" data-nombreantes="1">Dejarla en el nombre</button></div>';
-  } else if (!$('edMarca').value.trim()) {
+  if (!$('edMarca').value.trim()) {
     if (NO_LLEVA.marca) quieto(cm, 'marca', 'Anotado: no lleva marca.');
     else {
       var l = marcasPosibles(p);
@@ -2898,39 +2906,144 @@ function pintarFalta(){
   }
 }
 
-/* Saca la marca del nombre sin tocar nada más. Si no queda nombre, no la saca. */
+/* ── LO QUE PASA A SU CAMPO SALE DEL NOMBRE ───────────────────────────────────
+   Cuando acepta la marca o la cantidad que el panel leyó del nombre, el cliente ya la ve
+   aparte: en el nombre sobra. Se arma siempre desde el nombre de antes, así cada una se
+   puede volver a poner sin tocar la otra. Si él escribe el nombre a mano, manda lo suyo. */
+let SACADO = null;   // {base, puso, marca: [...], envase: [...], quedo: {marca, envase}}
+let DEJADO = {};     // lo que pidió dejar en el nombre
+
+function sacarDelNombre(que, valores){
+  var ahora = $('edNombre').value;
+  if (!SACADO || SACADO.puso !== ahora) SACADO = { base: ahora, puso: ahora, quedo: {} };
+  SACADO[que] = valores.filter(Boolean); DEJADO[que] = false;
+}
+
+function acomodarNombre(){
+  if (!SACADO) return;
+  if ($('edNombre').value !== SACADO.puso) { SACADO = null; return; }
+  var t = SACADO.base, quedo = {};
+  ['marca', 'envase'].forEach(function(que){
+    var campo = $(que === 'marca' ? 'edMarca' : 'edEnvase');
+    if (!SACADO[que] || !campo.value.trim() || (que === 'envase' && $('edCampoEnvase').hidden)) return;
+    var n = SACADO[que].reduce(function(x, v){ return que === 'marca' ? sinFrase(x, v) : sinCantidad(x, v); }, t);
+    quedo[que] = n !== t; t = n;
+  });
+  SACADO.quedo = quedo;
+  $('edNombre').value = SACADO.puso = t;
+}
+
+/* Debajo del campo: cómo queda el nombre, o que ahí todavía se repite. */
+function notaNombre(que, caja){
+  var valor = $(que === 'marca' ? 'edMarca' : 'edEnvase').value.trim(), nombre = $('edNombre').value;
+  if (!valor) return;
+  var la = SACADO && SACADO.quedo[que];
+  if (!la && (DEJADO[que] || (que === 'marca' ? sinFrase(nombre, valor) : sinCantidad(nombre, valor)) === nombre)) return;
+  caja.hidden = false; caja.className = 'falta quieta';
+  caja.innerHTML = la
+    ? 'La saqué del nombre, para que el cliente no la lea dos veces. Queda: <b>' + esc(nombre) + '</b>' +
+      '<div class="falta-op"><button type="button" class="no" data-enombre="' + que + '">Dejarla en el nombre</button>' +
+      (GUIA && !GUIA.nuevo ? '<button type="button" class="no" data-escribir="1">Corregir el nombre</button>' : '') + '</div>'
+    : 'También está en el nombre: <b>' + esc(nombre) + '</b>' +
+      '<div class="falta-op"><button type="button" class="no" data-sacala="' + que + '">Sacarla del nombre</button></div>';
+}
+
+function _letras(t){
+  var igual = { A: 'aáàäâ', E: 'eéèëê', I: 'iíìïî', O: 'oóòöô', U: 'uúùüû', N: 'nñ', C: 'cç' };
+  return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').split('').map(function(c){
+    return igual[c.toUpperCase()] ? '[' + igual[c.toUpperCase()] + ']' : c.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }).join('');
+}
+
+/* Lo que deja un pedazo al irse: comillas y paréntesis vacíos, guiones y espacios sueltos.
+   Si no queda un nombre de verdad, no se saca. */
+function _emprolijar(t, antes){
+  t = t.replace(/["“”'‘’]\s*["“”'‘’]|\(\s*\)|\[\s*\]/g, ' ').replace(/\s+/g, ' ')
+       .replace(/\s[-–](?:\s[-–])+(?=\s|$)/g, ' -').replace(/\(\s+/g, '(').replace(/\s+([),])/g, '$1');
+  for (var i = 0; i < 3; i++)
+    t = t.replace(/^[\s\-–,·]+|[\s\-–,·]+$|\s+\.$/g, '').replace(/\s+(?:de|del|por|marca|x)$/i, '');
+  return /[\p{L}]{2}/u.test(_soloMarca(t)) ? t : antes;
+}
+
+/* Saca una marca o frase entera, en mayúscula o no y con acentos o sin ellos. Si está más
+   de una vez, la última: la primera puede ser parte del producto. */
 function sinFrase(nombre, frase){
-  if (!frase) return nombre;
-  var re = new RegExp('(^|[^\\p{L}])' + frase.split(/\s+/).map(function(w){ return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('\\s+') + '(?![\\p{L}])', 'iu');
-  var t = nombre.replace(re, '$1 ').replace(/["“”]+\s*["“”]*/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–.,]+|[\s\-–.,]+$/g, '');
-  return t.length > 2 ? t : nombre;
+  frase = String(frase || '').trim();
+  if (frase.length < 2) return nombre;
+  var re = new RegExp('(^|[^\\p{L}\\p{N}])(' + frase.split(/\s+/).map(_letras).join('\\s+') + ')(?![\\p{L}\\p{N}])', 'giu'), m, ult = null;
+  while ((m = re.exec(nombre))) { ult = m; re.lastIndex = m.index + m[0].length; }
+  if (!ult) return nombre;
+  return _emprolijar(nombre.slice(0, ult.index) + ult[1] + ' ' + nombre.slice(ult.index + ult[0].length), nombre);
+}
+
+/* "500gr", "1/2 kg" y "0,5 kilos" son lo mismo. */
+var UNIDADES = [['g', 1, 'g|gr|grs|gramos?'], ['g', 1000, 'kgs?|kgr|kilos?'], ['ml', 1, 'ml|cc|cm3'], ['ml', 1000, 'l|lt|lts|litros?'],
+  ['u', 1, 'u|un|uni|unid|unids|unidad|unidades'], ['cap', 1, 'cap|caps|c[aá]psulas?'], ['comp', 1, 'comp|comps|comprimidos?'],
+  ['sobre', 1, 'sobres?|sobrecitos?'], ['saq', 1, 'saq|saquitos?'], ['tab', 1, 'tab|tabs|tabletas?'], ['cm', 1, 'cms?'], ['m', 1, 'mts?'], ['pet', 1, 'pet|vid']];
+var NUMERO = '\\d+\\s+\\d+\\/\\d+|\\d+\\s*\\/\\s*\\d+|\\d*½|\\d[\\d.,]*';
+
+function _cuanto(num, uni){
+  var n = 0;
+  String(num).replace('½', ' 1/2').trim().split(/\s+(?=\d+\/)/).forEach(function(x){
+    x = x.replace(/\s/g, '');
+    if (x.indexOf('/') > -1) { var q = x.split('/'); n += q[0] / q[1]; return; }
+    x = x.replace(/[.,]+$/, '');
+    n += parseFloat(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(x) ? x.replace(/\./g, '').replace(',', '.') : x.replace(',', '.')); });
+  var u = uni ? UNIDADES.filter(function(m){ return new RegExp('^(?:' + m[2] + ')$', 'i').test(uni); })[0] : ['', 1];
+  if (!u) return '';
+  if (u[0] === 'pet') u = n >= 100 ? ['ml', 1] : ['ml', 1000];
+  return Math.round(n * u[1] * 1000) / 1000 + u[0];
+}
+
+/* Saca del nombre sólo la cantidad que dice "valor". Los otros números (70%, Nº 00, B12)
+   quedan, y "12 x 25 g" también: ahí el 12 no está en ningún otro lado. */
+function sinCantidad(nombre, valor){
+  var v = String(valor || '').trim().match(new RegExp('^(?:x\\s*)?(' + NUMERO + ')\\s*([a-záéíóú]+\\d?)?\\.?$', 'i'));
+  if (!v) return nombre;
+  var busco = _cuanto(v[1], v[2]), toco = false;
+  if (!busco) return nombre;
+  var uni = UNIDADES.map(function(m){ return m[2]; }).join('|');
+  var re = v[2]
+    ? new RegExp('(^|[\\s\\-–(,"])((?:de|por)\\s+)?(x\\s*)?(' + NUMERO + ')\\s*(' + uni + ')(?![\\p{L}\\p{N}])\\.?', 'giu')
+    : new RegExp('(^|\\s)()(x\\s*)(' + NUMERO + ')()\\s*$', 'i');
+  var t = nombre.replace(re, function(todo, ini, de, x, num, u, pos){
+    var antes = nombre.slice(0, pos), sigue = nombre.slice(pos + todo.length);
+    if (_cuanto(num, u) !== busco) return todo;
+    if ((x || ini === '-') && /(?:^|\s)\d[\d.,]*\s*$/.test(antes) && !/n[º°o.]*\s*\d+\s*$/i.test(antes)) return todo;
+    if (/[+\/]\s*$/.test(antes) || /^\s*[+\/]/.test(sigue)) return todo;
+    toco = true; return ini + ' ';
+  });
+  return toco ? _emprolijar(t, nombre) : nombre;
 }
 
 document.addEventListener('click', function(ev){
-  var b = ev.target.closest && ev.target.closest('.falta [data-pone],.falta [data-nolleva],.falta [data-silleva],.falta [data-nombreantes]');
+  var b = ev.target.closest && ev.target.closest('.falta button');
   if (!b || !EDITANDO) return;
-  var d = b.dataset;
+  var d = b.dataset, p = EDITANDO;
+  if (d.escribir) {
+    var cn = $('edNombre').closest('.campo'); cn.classList.add('g-si');
+    cn.scrollIntoView({ block: 'center' }); $('edNombre').focus(); return;
+  }
   if (d.pone === 'marca') {
-    var antes = $('edNombre').value, ahora = sinFrase(antes, d.frase);
     $('edMarca').value = d.valor; NO_LLEVA.marca = false;
-    FALTA_NOMBRE = ahora !== antes ? antes : null;
-    $('edNombre').value = ahora;
-  } else if (d.pone === 'envase') { $('edEnvase').value = d.valor; NO_LLEVA.envase = false; }
+    sacarDelNombre('marca', [d.valor, d.frase]);
+  } else if (d.pone === 'envase') {
+    $('edEnvase').value = d.valor; NO_LLEVA.envase = false;
+    // Si eligió la de la minorista, la que dice el nombre tampoco va.
+    sacarDelNombre('envase', [d.valor, _envaseDe($('edNombre').value)]);
+  } else if (d.sacala) sacarDelNombre(d.sacala, [$(d.sacala === 'marca' ? 'edMarca' : 'edEnvase').value]);
+  else if (d.enombre) { SACADO[d.enombre] = null; DEJADO[d.enombre] = true; }
   else if (d.nolleva) NO_LLEVA[d.nolleva] = true;
   else if (d.silleva) NO_LLEVA[d.silleva] = false;
-  else { $('edNombre').value = FALTA_NOMBRE; FALTA_NOMBRE = null; }
   if ($('edEstado').classList.contains('falta-est')) { $('edEstado').textContent = 'Tocá Guardar para que quede.'; }
   pintarFalta();
-  // De a uno: si con ese toque ya no falta nada, sigue solo con el próximo.
-  if (GUIA && !GUIA.nuevo && !d.silleva && !FALTA_NOMBRE && !faltaEnPantalla().length) {
-    var quien = EDITANDO;
-    setTimeout(function(){ if (EDITANDO === quien && GUIA) guardarFicha(); }, 280);
-  }
+  // De a uno: si con ese toque ya no falta nada, sigue solo con el próximo. Si cambió el
+  // nombre espera, para que vea cómo queda antes de guardarlo.
+  var cambio = SACADO && (SACADO.quedo.marca || SACADO.quedo.envase);
+  if (GUIA && !GUIA.nuevo && !d.silleva && !cambio && !faltaEnPantalla().length)
+    setTimeout(function(){ if (EDITANDO === p && GUIA) guardarFicha(); }, 280);
 });
 // Mientras escribe, el recordatorio se va y vuelve solo.
-['edMarca', 'edEnvase'].forEach(function(i){ $(i).addEventListener('input', function(){
-  if (i === 'edMarca') FALTA_NOMBRE = null;
-  pintarFalta(); }); });
+['edNombre', 'edMarca', 'edEnvase'].forEach(function(i){ $(i).addEventListener('input', pintarFalta); });
 
 /* El rubro viene de E-Pyme. Si se cambiara acá se desarmaría la categoría en
    la tienda, así que se muestra nada más. */
@@ -6424,7 +6537,7 @@ async function mcaAsignar(){
       // del nombre. Antes esto pedía que la ficha no estuviera editada, y como
       // todas vienen del Sheet, el nombre no se limpiaba nunca.
       if (pr.nombre) p.nombre = pr.nombre;
-      if (!p.envase && pr.envase) p.envase = pr.envase;
+      if (!p.envase && pr.envase && !(TIENDA === 'may' && esPorKilo(p))) p.envase = pr.envase;
       var f = Object.assign({}, FICHAS_FB[p.id] || {});
       f.marca = marca;
       f.nombre = p.nombre;
