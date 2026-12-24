@@ -427,7 +427,10 @@ body.es-vivo #franjaPruebas{display:none}
 .excel-cuentas span.renom{background:#f1f0f8;border-color:#cfcede;color:#544f72}
 .bulto-caja{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--linea);
   border-radius:10px;background:var(--papel-2)}
-.bulto-caja b{font:800 17px/1 'Montserrat',sans-serif}
+.bulto-caja b{font:800 17px/1 'Montserrat',sans-serif;white-space:nowrap}
+#edBulto{margin-top:8px}
+.bulto-caja.no{border-color:#e8a9a2;background:#fdf1ef}
+.bulto-caja i b{font:inherit;font-weight:700;white-space:normal}
 .bulto-caja i{font-style:normal;font-size:12.5px;color:var(--suave);line-height:1.4}
 .bulto-caja .bulto-nuevo{margin-left:auto;flex:0 0 auto;padding:4px 10px;border-radius:999px;
   background:#fdf2e3;border:1px solid #e8c48d;color:#8a5a10;font:700 12px/1.6 'Montserrat',sans-serif}
@@ -1132,9 +1135,9 @@ body:has(#editor.abierto) .sin-guardar{bottom:calc(92px + env(safe-area-inset-bo
       </div>
       <!-- La distribuidora vende sólo bulto cerrado: acá no se elige nada, se
            muestra lo que vino en la columna Patente del último Excel. -->
-      <div class="campo" id="edCampoBulto" hidden>
+      <div class="campo" id="edCampoBulto" data-g="bulto" hidden>
         <label for="edBultoVal">Bulto cerrado <span class="ayuda">— sale del Excel; podés corregirlo acá</span></label>
-        <input id="edBultoVal" maxlength="40" placeholder="12 unidades">
+        <input id="edBultoVal" maxlength="40" placeholder="12 unidades" oninput="if (EDITANDO) pintarBulto(EDITANDO)">
         <div class="bulto-caja" id="edBulto"></div>
       </div>
       <div class="campo" id="edCampoVenta" data-g="venta">
@@ -1354,7 +1357,7 @@ body:has(#editor.abierto) .sin-guardar{bottom:calc(92px + env(safe-area-inset-bo
             <label class="btn gris" for="fileExcel" id="lblExcelHerr" title="Por si falla el pase automático: subí la lista de precios">Subir Excel de precios</label>
           </div>
         </details>
-        <span class="hoja-info" id="selloVer" title="Si esta fecha es vieja, recargá el panel">v. 24/12 08:58</span>
+        <span class="hoja-info" id="selloVer" title="Si esta fecha es vieja, recargá el panel">v. 24/12 13:35</span>
       </div>
     </div>
   </div>
@@ -2746,7 +2749,7 @@ function pintarPropuesta(p, pr){
    daba más de doscientos y no servía para nada. Lo que él marca como "no lleva" queda
    guardado en la ficha y no se vuelve a pedir. */
 let NO_LLEVA = {}, RECORDADO = '';
-const FALTAS = { foto: 'la foto', pesos: 'los pesos', marca: 'la marca', envase: 'el contenido' };
+const FALTAS = { foto: 'la foto', pesos: 'los pesos', bulto: 'cuánto trae el bulto', marca: 'la marca', envase: 'el contenido' };
 
 function esPorKilo(p){
   var f = FICHAS_FB[p.id] || {};
@@ -2787,11 +2790,20 @@ function faltaDe(p, ficha){
   var no = (ficha || FICHAS_FB[p.id] || {}).noLleva || {}, out = [];
   if (!p.foto) out.push('foto');
   if (TIENDA === 'min' && vaSuelto(p) && !p.cantidades) out.push('pesos');
+  if (TIENDA === 'may' && (p.bultoAMano !== undefined ? !leerBulto(p.bultoAMano).ok : bultoSinLeer(p))) out.push('bulto');
   if (noPideDatos(p)) return out;
   if (!p.marca && !no.marca) out.push('marca');
   if (!p.envase && !no.envase) out.push('envase');
   return out;
 }
+
+/* ¿No se sabe cuánto trae el bulto? O la ficha dice algo que no se entiende, o la última
+   lista trajo un texto que no se entiende y sigue el de antes. */
+function bultoSinLeer(p){
+  var f = FICHAS_FB[p.id] || {};
+  return !!f.bultoDudoso || !leerBulto(bultoDe(p)).ok;
+}
+function bultoDe(p){ return String((FICHAS_FB[p.id] || {}).bulto || p.cantidades || '').trim(); }
 
 function enumerar(l){ return l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0] || ''; }
 function textoFalta(l){
@@ -3160,16 +3172,16 @@ function pintarPrecioMay(p){
   if (!esMay) return;
   var f = FICHAS_FB[p.id] || {};
   $('edPrecioVal').value = p.p1 ? Math.round(p.p1) : '';
-  var bulto = parseFloat(String(f.bulto || '1').replace(',', '.')) || 1;
+  var bulto = leerBulto(bultoDe(p));
   var notas = [];
-  if (p.p1) notas.push('El bulto entero queda en <b>' + pesos(Math.round(p.p1 * bulto)) + '</b>.');
+  if (p.p1 && bulto.ok) notas.push('El bulto entero queda en <b>' + pesos(Math.round(p.p1 * bulto.n)) + '</b>.');
   if (f.precioManual) notas.push('Lo pusiste a mano el ' + fechaCorta(f.precioManual.cuando) + '.');
   if (p.pisado) notas.push('El último Excel pisó tu valor: pusiste <b>' + esc(String(p.pisado.tuyo)) +
                            '</b> y trajo <b>' + esc(String(p.pisado.excel)) + '</b>.');
   notas.push('Al subir el próximo Excel, manda el Excel.');
   $('edPrecioNota').innerHTML = notas.join('<br>');
   var ib = $('edBultoVal');
-  if (ib) ib.value = String(f.bulto || '');
+  if (ib) ib.value = bultoDe(p);
 }
 
 function fechaCorta(iso){
@@ -3185,15 +3197,21 @@ function pintarBulto(p){
   var c = $('edBulto');
   if (!c) return;
   var f = FICHAS_FB[p.id] || {};
-  var b = String(f.bulto || '').trim();
+  // Se lee lo que está escrito en el campo, mientras lo escribe: así ve qué se entendió.
+  var b = $('edBultoVal').value.trim(), leido = leerBulto(b);
+  c.classList.toggle('no', !!b && !leido.ok);
   if (!b) {
-    c.innerHTML = '<i>Todavía no tiene bulto cargado. Se completa solo cuando subas ' +
-      'un Excel con la columna Patente.</i>';
+    c.innerHTML = '<i>Escribí cuántos trae, por ejemplo «12 unidades» o «5 kg».' + (p.p1 ? ' Mientras tanto, en la web sale sin precio.' : '') + '</i>';
     return;
   }
-  var cambio = f.bultoCambio;
-  c.innerHTML = '<b>' + esc(b) + '</b>' +
-    '<i>El precio del cliente es el del bulto entero.' +
+  if (!leido.ok) {
+    c.innerHTML = '<i><b>No entiendo cuántos trae.</b> Escribilo como «12 unidades» o «5 kg».</i>';
+    return;
+  }
+  var cambio = f.bultoCambio, dudoso = b === bultoDe(p) && f.bultoDudoso;
+  c.innerHTML = '<b>' + decirBulto(leido) + '</b>' +
+    '<i>' + (p.p1 ? 'El cliente paga ' + pesos(Math.round(p.p1 * leido.n)) + ' el bulto.' : 'El precio del cliente es el del bulto entero.') +
+    (dudoso ? '<br>La última lista dice «' + esc(dudoso.texto) + '» y no lo entiendo. Fijate si sigue siendo este y guardá.' : '') +
     (cambio && cambio.antes ? '<br>Antes era <b>' + esc(String(cambio.antes).replace(/\.$/, '')) + '</b>.' : '') + '</i>' +
     (cambio ? '<span class="bulto-nuevo">cambió</span>' : '');
 }
@@ -3503,7 +3521,7 @@ function pintarGuia(p){
     pintarFalta();
   } else if (TIENDA === 'min' && !p.cantidades && !ES_ENVASADO) pintarMedidas(delRubro(p.rubro).pesos);
   var ver = GUIA.campos[p.id] = GUIA.campos[p.id] ||
-    (GUIA.nuevo ? ['foto', 'nombre', 'marca', 'venta', 'pesos', 'envase', 'grupo', 'desc', 'sellos'] : faltaDe(p));
+    (GUIA.nuevo ? ['foto', 'nombre', 'marca', 'venta', 'pesos', 'envase', 'grupo', 'desc', 'sellos'].concat(TIENDA === 'may' && bultoSinLeer(p) ? 'bulto' : []) : faltaDe(p));
   caja.querySelectorAll('.campo').forEach(function(c){ c.classList.toggle('g-si', ver.indexOf(c.dataset.g) > -1); });
   var n = GUIA.ids.length, ultimo = GUIA.i === n - 1;
   $('edGuia').innerHTML =
@@ -3539,12 +3557,13 @@ function faltaEnPantalla(){
     oculto: false, foto: !!FOTO_NUEVA || (p.foto && !FOTO_BORRAR),
     marca: $('edMarca').value.trim(), envase: $('edEnvase').value.trim(),
     envasado: may ? p.envasado : ES_ENVASADO,
+    bultoAMano: may ? $('edBultoVal').value : undefined,
     cantidades: may ? p.cantidades : (ES_ENVASADO ? '1 UNIDAD' : textoMedidas())
   }), { noLleva: NO_LLEVA });
 }
 
 function campoDe(que){
-  return $({ foto: 'edFotoPrev', pesos: 'edMedidas', marca: 'edMarca', envase: 'edEnvase' }[que]).closest('.campo');
+  return $({ foto: 'edFotoPrev', pesos: 'edMedidas', bulto: 'edBultoVal', marca: 'edMarca', envase: 'edEnvase' }[que]).closest('.campo');
 }
 
 async function guardarFicha(publicar){
@@ -3598,13 +3617,23 @@ async function guardarFicha(publicar){
     var pv = parseInt($('edPrecioVal').value, 10);
     if (!isNaN(pv) && pv >= 0 && Math.abs(pv - (p.p1 || 0)) >= 1) precioNuevo = pv;
     var bv = String(($('edBultoVal') || {}).value || '').trim();
-    var bviejo = String((FICHAS_FB[p.id] || {}).bulto || '').trim();
+    var bviejo = bultoDe(p);
     if (bv && bv !== bviejo) bultoNuevo = bv;
+    if (bultoNuevo && !leerBulto(bultoNuevo).ok) {
+      est.textContent = 'No entiendo cuántos trae el bulto. Escribilo como «12 unidades» o «5 kg».';
+      est.className = 'ed-estado mal';
+      campoDe('bulto').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    // El texto de la lista que no se entendía queda anotado, para no volver a pedirlo.
+    var fb = FICHAS_FB[p.id] || {};
+    var sinLeer = fb.bultoDudoso ? fb.bultoDudoso.texto : fb.bulto && !leerBulto(fb.bulto).ok ? fb.bulto : '';
     if (bultoNuevo) {
       datos.bulto = bultoNuevo;
-      datos.bultoUnidad = /kg|kilo/i.test(bultoNuevo) ? 'kg' : 'unidad';
+      datos.bultoUnidad = leerBulto(bultoNuevo).unidad;
       datos.bultoManual = { valor: bultoNuevo, cuando: datos.actualizado };
     }
+    if (sinLeer && leerBulto(datos.bulto || fb.bulto).ok) { datos.bultoTexto = sinLeer; datos.bultoDudoso = null; }
     if (precioNuevo !== null) datos.precioManual = { valor: precioNuevo, cuando: datos.actualizado };
   }
   // Antes de publicar uno nuevo, o de pasar al que sigue, avisa una vez si falta algo.
@@ -4096,7 +4125,9 @@ function hacerOtros(l){
 function hacerIncompletos(l){
   if (!l.length) return '';
   return haGrupo('faltan', l.length === 1 ? 'Le falta algo' : 'Les falta algo', l,
-    'Se venden igual, pero el cliente ve la ficha incompleta. Si no lleva marca o contenido, lo marcás y no te lo pido más.',
+    (l.some(function(p){ return faltaDe(p).indexOf('bulto') > -1 && !leerBulto(bultoDe(p)).ok; })
+      ? 'Los que no dicen cuánto trae el bulto salen sin precio en la web. Los demás se venden igual, con la ficha incompleta.'
+      : 'Se venden igual, pero el cliente ve la ficha incompleta. Si no lleva marca o contenido, lo marcás y no te lo pido más.'),
     haTope('faltan', l, 4, function(p){
       return haFila(p, 'data-guia="faltan" data-id="' + esc(p.id) + '"', haNombre(p), (p.nuevoMay ? '<em class="ha-nuevo">Nuevo</em> ' : '') + textoFalta(faltaDe(p))); }),
     '<button type="button" class="btn ha-cta" data-guia="faltan">' + (l.length === 1 ? 'Completarlo' : 'Completar de a uno') + '</button>');
@@ -5269,9 +5300,10 @@ async function excelPublicar(){
           }
           delete copiaMan.precioManual; huboPisada = true;
         }
-        if (copiaMan.bultoManual && esMay && f.patente) {
+        // Si el archivo trae un bulto que no se entiende, vale el que está puesto a mano.
+        if (copiaMan.bultoManual && esMay && f.patente && leerBulto(f.patente).ok) {
           var bulExcel = String(f.patente).trim();
-          if (_norm(copiaMan.bultoManual.valor) !== _norm(bulExcel)) {
+          if (!mismoBulto(copiaMan.bultoManual.valor, bulExcel)) {
             pisados.push({ id: id, nombre: (p && p.nombre) || String(f.nombre || id), campo: 'bulto',
                            tuyo: copiaMan.bultoManual.valor, excel: bulExcel });
           }
@@ -5333,20 +5365,29 @@ async function excelPublicar(){
         var bultoTxt = String(f.patente).trim();
         var ficha = Object.assign({}, FICHAS_FB[id] || {});
         var bultoAntes = String(ficha.bulto || '').trim();
-        if (bultoAntes !== bultoTxt) {
+        var leido = leerBulto(bultoTxt);
+        if (!leido.ok && ficha.bultoTexto === bultoTxt && leerBulto(bultoAntes).ok) {
+          // Ya lo corregiste a mano para este mismo texto: queda como lo dejaste.
+        } else if (!leido.ok && leerBulto(bultoAntes).ok) {
+          // No se entiende: sigue el que tenía y queda pedido en «Les falta algo».
+          ficha.bultoDudoso = { texto: bultoTxt, cuando: ahoraMismo };
+          FICHAS_FB[id] = ficha;
+        } else if (bultoAntes !== bultoTxt || ficha.bultoDudoso || ficha.bultoTexto) {
+          delete ficha.bultoDudoso; delete ficha.bultoTexto;
           // Queda anotado: el precio que ve el cliente es precio × bulto, así que un
           // bulto que cambia de 6 a 12 le duplica el total sin que nadie lo note.
           // Sólo si ya había uno antes: la primera carga no es un cambio.
-          if (bultoAntes) {
+          var cambioDeVerdad = bultoAntes && !mismoBulto(bultoAntes, bultoTxt);
+          if (cambioDeVerdad) {
             ficha.bultoCambio = { antes: bultoAntes, ahora: bultoTxt, cuando: ahoraMismo };
             detalleBultos.push({ id: id, nombre: (p ? p.nombre : nomEpyme) || id,
                                  antes: bultoAntes, ahora: bultoTxt });
           }
           ficha.bulto = bultoTxt;
-          ficha.bultoUnidad = /kg|kilo/i.test(bultoTxt) ? 'kg' : 'unidad';
+          ficha.bultoUnidad = leido.unidad;
           FICHAS_FB[id] = ficha;
           if (p) { p.cantidades = bultoTxt; p.bultoCambio = ficha.bultoCambio || null; }
-          if (bultoAntes) bultos++;
+          if (cambioDeVerdad) bultos++;
         }
       }
       if (p) {
@@ -5689,13 +5730,15 @@ function armarProductosMay(){
     if (fp.length > 1) {
       var cp = fp[0];
       var pA = colDe(cp, ['articulo']), pN = colDe(cp, ['nombre']),
-          pP = colDe(cp, ['bt.lista 1','lista 1','precio']), pR = colDe(cp, ['rubro']);
+          pP = colDe(cp, ['bt.lista 1','lista 1','precio']), pR = colDe(cp, ['rubro']), pB = colDe(cp, ['patente']);
       fp.slice(1).forEach(function(c){
         if (pA < 0) return;
         var id = limpiaId(c[pA]); if (!id) return;
         var base = porId[id] || { id: id, nombreCsv: '', cantidades: '', sabores: '', rubro: '' };
         if (pN >= 0 && c[pN]) base.nombreCsv = String(c[pN]).trim();
         if (pR >= 0 && c[pR]) base.rubro = String(c[pR]).trim();
+        // Igual que la tienda: si la ficha no tiene bulto, vale el de la lista.
+        if (pB >= 0 && !base.cantidades) base.cantidades = String(c[pB] || '').trim();
         base.p1 = pP >= 0 ? aNum(c[pP]) : 0;
         base.enPrecios = true;
         porId[id] = base;
@@ -6844,9 +6887,51 @@ function cbLeer(csv){
   return o;
 }
 
-/* El número por el que la tienda multiplica el precio: el del principio del bulto. */
-function cbBulto(t){ return parseFloat(String(t || '').trim().replace(',', '.')) || 1; }
-function cbEsKg(t){ return /kg|kilo/i.test(t || ''); }
+/* LEER-BULTO: cuánto trae un bulto, como venga escrito ("12 unid.", "PACK X 12 UND",
+   "caja x 6", "2,5 kilos", "docena"). El precio del cliente es precio x este número, así
+   que si no se entiende NO se supone 1: vuelve ok:false.
+   La misma función está en admin.html (paladeartienda) y en index.html, catalogo.html y
+   scripts/generate-product-pages.mjs (paladeardistribuidora): si se toca una, van las cuatro. */
+function leerBulto(texto){
+  var t = String(texto == null ? '' : texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/(\d),(\d)/g, '$1.$2').replace(/["'()\[\]]/g, ' ').replace(/([a-z])\.|\.(?=\s|$)/g, '$1 ')
+    .replace(/\bc\s*\/\s*u\b|\bcada un[ao]\b/g, ' ').replace(/[:=*×]/g, ' x ').replace(/\s+/g, ' ').trim();
+  var no = { n: 1, unidad: 'unidad', ok: false, vacio: !t };
+  var si = function(n, unidad){ return n > 0 && n < 10000 ? { n: n, unidad: unidad, ok: true, vacio: false } : no; };
+  var N = '(\\d+(?:\\.\\d+)?)', KG = '(?:kg|kgs|kgr|kgrs|kilo|kilos|k)',
+      U = '(?:u|un|uni|unds?|unids?|uds?|unidad|unidades)',
+      ENV = '(?:cajas?|packs?|bolsas?|bolson|bolsones|bultos?|displays?|exhibidor|latas?|frascos?|bidon|bidones|baldes?|botellas?|paquetes?|paq|cajon|cajones|fardos?|potes?|sobres?|tarros?|sachets?|estuches?|horma|hormas)',
+      POR = '(?:x|de|con|por|trae|cerrado|cerrada)', MED = '(?:g|gr|grs|gramos?|mg|ml|cc|cm3|l|lt|lts|litros?)', m;
+  var es = function(r){ return (m = t.match(new RegExp('^' + r + '$'))); };
+  // El peso o el volumen de cada unidad no es la cantidad: se saca si queda otro número.
+  var sin = t.replace(new RegExp('(?:\\b(?:x|de)\\s*)?\\d+(?:\\.\\d+)?\\s*' + MED + '\\b', 'g'), ' ').replace(/\s+/g, ' ').trim();
+  if (sin !== t) { if (!/\d/.test(sin)) return no; t = sin; }
+  if (es('(?:(?:x|por|el|a|al|precio|granel|suelto|' + ENV + ')\\s*)*' + KG) && !new RegExp(ENV).test(t)) return si(1, 'kg');
+  if (es('(?:a )?granel|suelto')) return si(1, 'kg');
+  if (es('(?:x\\s*)?' + N + '\\s*' + KG)) return si(+m[1], 'kg');
+  if (es('(?:1\\s*)?(?:x\\s*)?unidad|(?:por|x) ' + U)) return si(1, 'unidad');
+  if (es('(?:' + ENV + '\\s*)?(?:' + POR + '\\s*)*(?:(media)|' + N + ')?\\s*docenas?'))
+    return si(m[1] ? 6 : 12 * (m[2] ? +m[2] : 1), 'unidad');
+  // "12 x 1 kg": son 12 unidades de un kilo.
+  t = t.replace(new RegExp('^(.*\\d.*?)\\s*(?:x|de)\\s*\\d+(?:\\.\\d+)?\\s*' + KG + '$'), '$1');
+  if (es('(?:1\\s*(?=' + ENV + '|x))?(?:' + ENV + '\\s*)*(?:' + POR + '\\s*)*' + N + '\\s*(?:' + U + '|' + ENV + ')?\\s*(?:x|de)?')) {
+    if (/\.\d{3}$/.test(m[1])) return no;          // "1.000": ¿mil o uno?
+    // 11,34 sin decir nada nunca son unidades sueltas: es peso.
+    if (+m[1] % 1) return new RegExp('^x?\\s*' + N + '$').test(t) ? si(+m[1], 'kg') : no;
+    return si(+m[1], 'unidad');
+  }
+  return no;
+}
+/* FIN LEER-BULTO */
+/* «12 unidades», «1 unidad», «2,5 kg»: el bulto dicho siempre igual. */
+function decirBulto(b){
+  return numeroCorto(b.n) + (b.unidad === 'kg' ? ' kg' : b.n === 1 ? ' unidad' : ' unidades');
+}
+function numeroCorto(n){ return String(n).replace('.', ','); }
+function mismoBulto(a, b){
+  a = leerBulto(a); b = leerBulto(b);
+  return a.ok && b.ok && a.n === b.n && a.unidad === b.unidad;
+}
 function cbNombre(t){ return _norm(String(t || '').replace(/["']/g, ' ')); }
 
 function compararListas(a, b){
@@ -6863,7 +6948,7 @@ function compararListas(a, b){
         exacto: y.exacto, pct: (y.p1 - x.p1) / x.p1 * 100 });
     // «10 kilos.» y «10 kilos» son lo mismo: cuenta el número y si es por kilo.
     var sinB = !y.bulto && x.bulto;
-    if (sinB || (y.bulto && (cbBulto(x.bulto) !== cbBulto(y.bulto) || cbEsKg(x.bulto) !== cbEsKg(y.bulto))))
+    if (sinB || (leerBulto(y.bulto).ok && !mismoBulto(x.bulto, y.bulto)))
       r.bultos.push({ id: id, nombre: y.nombre, antes: x.bulto, ahora: y.bulto, p1: y.p1 });
     if (x.nombre && y.nombre && cbNombre(x.nombre) !== cbNombre(y.nombre))
       (_mismoProducto(x.nombre, y.nombre) ? r.renombres : r.otroProducto)
@@ -6942,11 +7027,17 @@ function cbRarezas(r, a, b){
       'El cliente paga precio por bulto, así que el total le cambia.',
       r.bultos.map(function(x){ return { id: x.id, nombre: x.nombre,
         dato: (x.antes || 'sin bulto') + ' → ' + (x.ahora || 'vino vacío') }; }), 'Cambió el bulto');
-  var sinBulto = r.nuevos.filter(function(x){ return x.p1 > 0 && !/^\s*\d/.test(x.bulto) && (!x.bulto || /\d/.test(x.bulto)); });
-  if (sinBulto.length)
-    avisar1('ojo', n(sinBulto.length, 'producto nuevo no trae', 'productos nuevos no traen') + ' bien el bulto',
-      'La tienda lo toma como si el bulto fuera de 1.',
-      sinBulto.map(function(x){ return { id: x.id, nombre: x.nombre, dato: x.bulto || 'vacío' }; }), 'Revisar el bulto');
+  // Cualquiera de la lista, no sólo los nuevos: con un bulto mal leído el precio sale mal.
+  // El que ya se corrigió a mano para ese mismo texto no se vuelve a pedir.
+  var noEntiendo = b.orden.map(function(id){ return b.mapa[id]; }).filter(function(x){
+    var f = FICHAS_FB[x.id] || {};
+    if (!(x.p1 > 0) || leerBulto(x.bulto).ok) return false;
+    return x.bulto ? !(f.bultoTexto === x.bulto && leerBulto(f.bulto).ok) : !a.mapa[x.id] && !leerBulto(f.bulto).ok;
+  });
+  if (noEntiendo.length)
+    avisar1('mal', 'No entiendo el bulto de ' + noEntiendo.length + (noEntiendo.length === 1 ? ' producto' : ' productos'),
+      'Si ya tenía uno, sigue con ese. Si no, en la web sale sin precio hasta que escribas cuántos trae en su ficha.',
+      noEntiendo.map(function(x){ return { id: x.id, nombre: x.nombre, dato: x.bulto ? 'dice «' + x.bulto + '»' : 'vino vacío' }; }), 'Revisar el bulto');
 
   var conRubroNuevo = r.nuevos.concat(r.rubros.map(function(x){ return b.mapa[x.id]; }));
   var noSeVen = conRubroNuevo.filter(function(x){
@@ -7164,9 +7255,10 @@ function cambiosHtml(r, o){
 
   var rub = function(x){ return x.rubro ? esc(_capitalizar(x.rubro)) : 'sin rubro'; };
   h += cbSeccion('nuevos', 'n', 'Nuevos', '', r.nuevos, function(x){
-    var k = cbBulto(x.bulto);
+    var k = leerBulto(x.bulto);
     x._nuevo = true;
-    return cbFila(x, rub(x) + (x.bulto ? '<br>Bulto ' + esc(x.bulto) + (x.p1 && k !== 1 ? ': ' + pesos(Math.round(x.p1 * k)) : '') : ''),
+    return cbFila(x, rub(x) + (k.ok ? '<br>Bulto de ' + decirBulto(k) + (x.p1 && k.n !== 1 ? ': ' + pesos(Math.round(x.p1 * k.n)) : '')
+      : x.bulto ? '<br>Bulto: «' + esc(x.bulto) + '»' : ''),
       '<b>' + (x.p1 ? pesos(x.p1) : 'Sin precio') + '</b>', r, abre); });
   var precio = function(x){ return cbFila(x, '', '<s>' + pesos(x.antes) + '</s><b>' + pesos(x.ahora) + '</b>' + cbPct(x), r, abre); };
   h += cbSeccion('suben', 's', 'Suben', '', r.suben, precio);
@@ -7180,7 +7272,7 @@ function cambiosHtml(r, o){
   h += cbSeccion('bultos', 'o', 'Cambió el bulto', 'El cliente paga precio por bulto.', r.bultos, function(x){
     return cbFila(x, x.ahora ? '' : 'Vino vacío: la tienda sigue usando el anterior',
       '<s>' + esc(x.antes || 'sin bulto') + '</s><b>' + esc(x.ahora || 'vacío') + '</b>' +
-      (x.p1 && x.ahora ? '<small>' + pesos(Math.round(x.p1 * cbBulto(x.ahora))) + ' el bulto</small>' : ''), r, abre); });
+      (x.p1 && leerBulto(x.ahora).ok ? '<small>' + pesos(Math.round(x.p1 * leerBulto(x.ahora).n)) + ' el bulto</small>' : ''), r, abre); });
   var nombre = function(x){ return cbFila(x, 'antes: ' + esc(x.antes), '', r, abre); };
   h += cbSeccion('otro', 'x', 'El número ahora es otro producto', 'Si tenía foto, es la del producto anterior.', r.otroProducto, nombre);
   h += cbSeccion('renombres', 'o', 'Cambió el nombre', '', r.renombres, nombre);
