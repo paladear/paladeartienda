@@ -1,10 +1,10 @@
-:root{color-scheme:light;--azul:#547692;--azul-dark:#3d5a72;--azul-light:#cfdce8;--azul-mid:#6d90aa;--bg:#dce8f2;--fg:#1a3050;--card:#fff;--border:#d6e2eb;--muted:#e3e8ed;--muted-fg:#444;--destructive:#e8633a;--whatsapp:#25d366}
+:root{color-scheme:light;--azul:var(--pal-action);--azul-dark:var(--pal-heading);--azul-light:#c9d5de;--azul-mid:#547f9f;--bg:var(--pal-cream);--fg:var(--pal-heading);--card:#fff;--border:#d6e2eb;--muted:#e3e8ed;--muted-fg:#444;--destructive:#e8633a;--whatsapp:#25d366}
 
 .precio-tachado{text-decoration:line-through;color:var(--muted-fg);font-weight:600;font-size:13px;margin-right:5px}
 
 .precio-tachado-sm{text-decoration:line-through;color:var(--muted-fg);font-weight:600;font-size:13px;display:block;line-height:1}
 
-.precio-oferta{color:#b04020;font-weight:800}
+.precio-oferta{color:#e03c14;font-weight:800}
 
 .price-min .precio-oferta{font-size:18px;display:block;line-height:1.1;margin-top:2px}
 
@@ -167,6 +167,12 @@
   .price-may{font-size:17px;padding:4px 7px}
   .price-label{font-size:11px}
 }
+@media(min-width:768px) and (max-width:1279px){
+  .pcard .prices{grid-template-columns:auto auto;justify-content:space-between;gap:4px}
+  .pcard .price-min,.pcard .price-min .precio-oferta{font-size:17px}
+  .pcard .price-may{font-size:14px;padding:3px 6px}
+  .pcard .price-label{font-size:10px;letter-spacing:.2px}
+}
 
 
 /* ── Al pasar los $80.000 el precio que manda es el de la derecha ──
@@ -183,7 +189,10 @@ body.mayorista-activo .prices>div:first-child .price-min{color:var(--muted-fg);o
   text-decoration:line-through;text-decoration-thickness:1px;
   text-decoration-color:rgba(84,103,125,.65)}
 
-button,.opt-btn,.qty-btn,.add-btn,.cats-dd-btn,.card-edit-btn,.card-del-btn,.catalog-filter-btn,.bnav button,#cart-fab{touch-action:manipulation}
+button,.opt-btn,.qty-btn,.add-btn,.cats-dd-btn,.card-edit-btn,.card-del-btn,.catalog-filter-btn,.bnav button,#cart-fab,
+.pcard,.qty-row,.mini-qty-btn,.mix-add-btn,.granola-add-btn,.blend-add-btn,.product-detail-buy,.cart-item-controls{
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent
+}
 @media(max-width:767px){
   /* Dos cards por fila en mobile */
   .prod-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -227,12 +236,16 @@ button,.opt-btn,.qty-btn,.add-btn,.cats-dd-btn,.card-edit-btn,.card-del-btn,.cat
 /* top con --pegado-top: en la tienda de pruebas el cartel rojo esta clavado
    arriba y se comia la barra del boton volver. En la tienda real la variable
    no existe y vale 0. */
-.product-detail{position:fixed;top:var(--pegado-top,0px);left:0;right:0;bottom:0;z-index:9300;background:#f8f5ef;overflow-y:auto;animation:fadeIn .18s ease}
+.product-detail{position:fixed;top:var(--pegado-top,0px);left:0;right:0;bottom:0;z-index:9300;background:var(--pal-cream);overflow-y:auto;animation:fadeIn .18s ease}
 
-.product-detail-bar{position:sticky;top:0;z-index:3;min-height:68px;padding:10px 18px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;background:rgba(207,229,242,.97);color:var(--min-blue-deep);
+.product-detail-bar{position:sticky;top:0;z-index:3;min-height:68px;padding:10px 18px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;background:#cfe5f2;color:var(--min-blue-deep);
   box-shadow:0 5px 16px rgba(20,58,87,.08)}
 
 .product-detail-bar strong{text-align:center;font-size:15px;font-weight:800;letter-spacing:.02em}
+
+.product-detail-tit{display:flex;align-items:center;gap:7px;min-width:0}
+
+.product-detail-tit>strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .product-detail-back,.product-detail-close{width:42px;height:42px;border:1px solid rgba(20,58,87,.16);border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--min-blue-deep);cursor:pointer;font-family:inherit;box-shadow:0 2px 7px rgba(20,58,87,.1)}
 
@@ -274,6 +287,10 @@ button,.opt-btn,.qty-btn,.add-btn,.cats-dd-btn,.card-edit-btn,.card-del-btn,.cat
 
 .product-detail-buy .add-btn{min-height:50px;margin:0;font-size:15px}
 
+.product-detail-cart-state .pdl-q{width:26px;height:26px;font-size:15px}
+
+.product-detail-cart-state .pdl-del{height:30px;width:30px}
+
 .product-detail-cart-state{min-height:20px;margin-top:10px;text-align:center;color:#426c88;font-size:12px;font-weight:700}
 
 .product-detail-cart-state .card-cart-actions{margin-top:9px}
@@ -305,6 +322,19 @@ button,.opt-btn,.qty-btn,.add-btn,.cats-dd-btn,.card-edit-btn,.card-del-btn,.cat
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .product-image-placeholder{display:block;width:100%;height:100%;background:linear-gradient(145deg,#f8fafb,#edf3f6)}
+
+/* En la ficha abierta hay ancho de sobra: ahi el sabor se lee entero. */
+.product-detail-buy .sabor-face{-webkit-line-clamp:unset;display:block;font-size:13px;
+  line-height:1.35;padding:8px 28px 8px 12px}
+
+
+/* 4. "Relacionados": al lado del precio, de que presentacion es. */
+.pdrel-precio i{display:block;margin-top:1px;font-style:normal;font-weight:700;
+  font-size:10.5px;letter-spacing:.02em;color:var(--muted-fg);text-transform:lowercase}
+
+/* Todo lo rojo del sitio usa el mismo tono #e03c14, un rojo vibrante tirando a
+   naranja. Antes convivian el ladrillo #b04020, el #d4543c y el #8a3520. */
+#ofertasView .precio-oferta{color:#e03c14!important}
 @media(min-width:768px){
   .pcard-name .nom-p{font-size:16px}
   .pcard-name .nom-c{font-size:15.5px}
@@ -324,6 +354,58 @@ button,.opt-btn,.qty-btn,.add-btn,.cats-dd-btn,.card-edit-btn,.card-del-btn,.cat
   .pdrel-nom{font-size:13.5px}
   .pdrel-tit{font-size:17px}
   .aviso-sello span{font-size:15px}
+}
+
+.min-redesign .nom-meta{margin-bottom:8px}
+
+.min-redesign .opt-btns{padding:3px;border-radius:999px;background:#eaf2f6;gap:2px}
+
+.min-redesign .opt-btn{border:0;border-radius:999px;background:transparent}
+
+.min-redesign .opt-btn.active{background:#fff;color:var(--pal-heading);box-shadow:0 2px 7px rgba(23,63,97,.13)}
+
+.min-redesign .prices{padding-top:10px;border-top:1px solid #e7eef2}
+
+.min-redesign .price-may{background:#d9e9ef;color:#285b79}
+
+.min-redesign .add-btn{min-height:40px;border-radius:999px;background:#376b8f;box-shadow:0 5px 12px rgba(23,63,97,.14)}
+
+.min-redesign .add-btn:hover{background:#285a7c}
+@media(max-width:767px){
+  /* Solo el miniheader con buscador y menu acompaña el scroll. */
+  body.min-redesign:not(.hv-home) .filtro-activo,
+  body.min-redesign:not(.hv-home) .allcat-head,
+  body.min-redesign:not(.hv-home) .catalog-compact-tools{
+    position:relative!important;top:auto!important;z-index:2!important
+  }
+  /* Ordenar y Filtros se despliegan dentro del flujo: no tapan el rubro
+     ni las primeras cards del catálogo. */
+  .catalog-compact-tools{flex-wrap:wrap!important}
+  .catalog-tool-pop{
+    position:relative!important;top:auto!important;right:auto!important;order:10;
+    flex:0 0 100%;width:100%!important;margin-top:2px;z-index:1!important;
+    box-shadow:0 9px 22px rgba(25,58,84,.12)!important
+  }
+  .allcat-sec{margin-bottom:32px}
+  .allcat-head{gap:8px;padding:0 1px 11px}
+  .allcat-head::after{min-width:12px}
+  .allcat-img{width:46px;height:46px;border-width:3px;padding:2px}
+  .allcat-name{font-size:18px;line-height:1.12}
+  .allcat-count{font-size:10px;padding:3px 7px}
+  .min-redesign .prod-grid{gap:9px}
+  .min-redesign .pcard{border-radius:17px}
+  .min-redesign .pcard-img{width:calc(100% - 10px);height:126px;margin:5px 5px 0;border-radius:13px}
+  .min-redesign .pcard-img img{padding:5px}
+  .min-redesign .pcard-body{padding:10px 9px 11px}
+  .min-redesign .pcard-head{min-height:39px}
+  .min-redesign .pcard-name{font-size:12.5px;line-height:1.22}
+  .min-redesign .opt-btns{margin:1px 0 7px;padding:2px}
+  .min-redesign .opt-btn{min-height:29px;font-size:10.5px;padding:5px 1px}
+  .min-redesign .opt-btns-4 .opt-btn{font-size:9.5px}
+  .min-redesign .prices{margin-bottom:7px;padding-top:8px}
+  .min-redesign .qty-row{margin-bottom:7px}
+  .min-redesign .qty-btn{width:30px;height:30px}
+  .min-redesign .add-btn{min-height:36px;padding:7px 3px;font-size:10.5px}
 }
 /* Reset base de la tienda. Sin esto el padding se suma al 100% del ancho y la
    foto del producto queda más grande que su caja y se recorta. */

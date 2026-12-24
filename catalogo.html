@@ -453,7 +453,17 @@ body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
   .badge-of{display:block;width:max-content;margin:3px 0 0}
 }
 @media print{.catalog-intro,.catalog-nav,.catalog-mini,.cat-chips,.prod-thumb{display:none!important}.prod-cell{display:block}}
+/* Aviso cuando se corrige una cantidad imposible */
+.aviso-cant{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px;font-size:12.5px;font-weight:600;line-height:1.35;color:#7a4b10}
+.aviso-cant:empty{display:none}
+.aviso-cant button{min-height:36px;padding:0 12px;border:1.5px solid #d9bd85;border-radius:9px;background:#fff8e6;color:#6b4e10;font:inherit;font-weight:800;cursor:pointer}
+.co-nav-chip{display:inline-block;margin-left:7px;padding:2px 8px;border-radius:99px;background:#fff3dc;color:#8a5414;font-size:11.5px;font-weight:800}
+@media print{.aviso-cant{display:none!important}}
 </style>
+<!-- El mismo juego de cartas de la tienda: el que pide desde la lista tambien juega.
+     Se apaga solo con la fecha de seasonal/christmas/juego-cartas.json. -->
+<link rel="stylesheet" href="seasonal/christmas/juego-cartas.css?v=4">
+<script src="seasonal/christmas/juego-cartas.js?v=10" defer></script>
 </head>
 <body>
 
@@ -543,7 +553,8 @@ body{background:#f7f3ec;color:#173f61;padding-bottom:86px}
 </div>
 
 
-<script src="buscador.js?v=1"></script>
+<script src="buscador.js?v=2"></script>
+<script src="zonas-envio.js?v=1"></script>
 <script>
 const WA='5492616512823';
 const MIN_MAYORISTA=80000;   // desde este total del pedido rige la lista mayorista
@@ -563,6 +574,11 @@ function _precio(s){const c=(s||'').replace(/[^0-9,.]/g,'').replace(/\./g,'').re
 function _norm(s){return(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,' ').replace(/\s+/g,' ').trim()}
 function _tc(s){return(s||'').toLowerCase().replace(/[^\s\-\/(]+/g,w=>w.charAt(0).toUpperCase()+w.slice(1))}
 function fmt(n){return Math.round(n||0).toLocaleString('es-AR')}
+function _aGramos(o){
+  const m=String(o).replace(/\s+/g,'').match(/^(\d[\d.,]*)(kgs?|kilos?|k|grs?|g)$/i);
+  if(!m)return 0;
+  return /^k/i.test(m[2])?parseFloat(m[1].replace(',','.'))*1000:parseInt(m[1],10);
+}
 function _parseCSV(t){
   const f=[];let c='',row=[],q=false;
   for(let i=0;i<t.length;i++){const ch=t[i];
@@ -612,12 +628,16 @@ async function cargar(){
       const cants=(inf.cantidades||'').split('/').map(s=>s.trim()).filter(Boolean);
       const esKgInfo=cants.some(o=>/g$|kg$|k$/i.test(o.replace(/\s+/g,'')));
       const esKg=cants.length?esKgInfo:/x kg|xkg|x 1 kg| kg/i.test(nombre);
+      // Lo minimo que se vende suelto: la opcion mas chica de la ficha, igual que en la tienda
+      const gramos=cants.map(_aGramos).filter(g=>g>0);
+      const minG=gramos.length?Math.min(...gramos):50;
       const foto=pid&&FOTOS[pid]
         ? `fotos/${pid}.${FOTOS[pid].ext||'webp'}?v=${FOTOS[pid].v||1}`
         : (inf.imagen?`https://res.cloudinary.com/hswu4zpv/image/upload/f_auto,q_auto,w_160/${pid}`:'');
-      tmp.push({id:pid||_norm(nombre),cat:cat.id,nombre:_tc(inf.nombre||nombre),esKg,p1,p2,oferta:inf.oferta||0,foto,marca:inf.marca,envase:inf.envase,sellos:inf.sellos});
+      tmp.push({id:pid||_norm(nombre),cat:cat.id,nombre:_tc(inf.nombre||nombre),esKg,minG,p1,p2,oferta:inf.oferta||0,foto,marca:inf.marca,envase:inf.envase,sellos:inf.sellos});
     });
     PRODS=tmp;
+    sanearPedido();
     CATS=Object.keys(RUBRO_MAP).map(k=>RUBRO_MAP[k]).filter(c=>catMap[c.id])
       .sort((a,b)=>a.n.localeCompare(b.n,'es'));   // alfabético: sábana y menú hamburguesa
     render();
@@ -688,10 +708,10 @@ function render(){
         <div class="pr menor${p.oferta>0?' of':''}">${p.oferta>0?`<span class="tach">$${fmt(p.p1)}</span>`:''}$${fmt(pm)}</div>
         <div class="pr mayor">$${fmt(py)}</div>
         <div class="cant">
-          <input type="number" inputmode="decimal" min="0" step="any" placeholder="0"
+          <input type="number" inputmode="${p.esKg?'decimal':'numeric'}" min="0" step="${p.esKg?'any':'1'}" placeholder="0"
                  value="${it&&it.cant?it.cant:''}" class="${tiene?'lleno':''}"
                  aria-label="Cantidad de ${p.nombre}"
-                 oninput="setCant('${p.id}',this.value)">
+                 oninput="setCant('${p.id}',this.value)" onchange="fijarCant('${p.id}',this.value)">
           ${p.esKg
             ? `<select aria-label="Unidad" onchange="setUni('${p.id}',this.value)">
                  <option value="g"${uniDe(p.id)!=='kg'?' selected':''}>g</option>
@@ -700,6 +720,7 @@ function render(){
             : `<span class="und">un.</span>`}
         </div>
         <div class="sub" id="s_${p.id}">${tiene?cantTexto(p,it)+' · $'+fmt(subtotalDe(p,it,esMayorista())):''}</div>
+        <div class="aviso-cant" id="a_${p.id}" role="status" style="grid-column:1/-1">${avisoHTML(p.id)}</div>
       </div>`;
     });
     html+='</div></section>';
@@ -744,22 +765,96 @@ function cerrarCats(){document.getElementById('catOv').classList.remove('on');do
 
 /* ── Pedido: una sola entrada por producto (nunca se repite) ── */
 function esMayorista(){ return totales().esMay; }
+/* ── Cantidades posibles ──
+   Suelto: desde el minimo que se vende en la tienda (50 o 100 g). Envasado: enteros.
+   Mientras se escribe NO se corrige (para poner 100 se pasa por 1 y por 10): lo que
+   todavia no llega al minimo no se suma. Al salir del casillero se acomoda y se avisa. */
+const avisos={};      // pid -> {txt, kg}: lo que se corrigio y, si parecia en kilos, cuantos
+function _num(v){ const n=parseFloat(String(v).replace(',','.')); return n>0?n:0; }
+function _gDe(n,uni){ return Math.round(uni==='kg'?n*1000:n); }
+function cantValida(p,v){                      // 0 si todavia no se puede sumar
+  const n=_num(v); if(!n)return 0;
+  if(!p.esKg)return Math.floor(n);
+  const uni=uniDe(p.id), g=_gDe(n,uni);
+  if(g<p.minG)return 0;
+  return uni==='kg'?g/1000:g;
+}
+function avisoHTML(pid){
+  const a=avisos[pid]; if(!a)return '';
+  return '<span>'+a.txt+'</span>'+(a.kg?`<button type="button" onclick="pasarAKilos('${pid}')">Quería ${String(a.kg).replace('.',',')} kg</button>`:'');
+}
+function ponerCant(pid,c){
+  if(c)pedido[pid]={cant:c,uni:uniDe(pid)}; else delete pedido[pid];
+  guardar();
+}
+/* El casillero de la lista y el del pedido muestran siempre lo mismo. */
+function pintarCasilleros(pid){
+  const v=pedido[pid]?pedido[pid].cant:'', u=uniDe(pid);
+  ['f_','i_'].forEach(pre=>{
+    const el=document.getElementById(pre+pid); if(!el)return;
+    const i=el.querySelector('input'), sel=el.querySelector('select');
+    if(i)i.value=v; if(sel)sel.value=u;
+  });
+  pintarAviso(pid);
+}
+function pintarAviso(pid){
+  ['a_','ai_'].forEach(pre=>{const el=document.getElementById(pre+pid); if(el)el.innerHTML=avisoHTML(pid);});
+}
 function setCant(pid,v){
   const p=PRODS.find(x=>x.id===pid); if(!p)return;
-  const n=parseFloat(String(v).replace(',','.'));
-  if(!n||n<=0){ delete pedido[pid]; }
-  else{ pedido[pid]={cant:n,uni:uniDe(pid)}; }
-  guardar(); refrescarFila(pid); actualizarBarra();
+  if(avisos[pid]){ delete avisos[pid]; pintarAviso(pid); }
+  ponerCant(pid,cantValida(p,v));
+  refrescarFila(pid); actualizarBarra();
+}
+/* Al terminar de escribir: si no se puede vender esa cantidad, va la minima y se dice. */
+function fijarCant(pid,v){
+  const p=PRODS.find(x=>x.id===pid); if(!p)return;
+  const n=_num(v); let c=cantValida(p,v);
+  delete avisos[pid];
+  if(n&&!c){
+    if(p.esKg){
+      const enKg=uniDe(pid)==='kg';
+      c=enKg?p.minG/1000:p.minG;
+      avisos[pid]={txt:'Se vende desde '+p.minG+' g: lo pusimos en '+p.minG+' g.',kg:(!enKg&&n<=10)?n:0};
+    } else c=1;
+  }
+  if(n&&!p.esKg&&c!==n) avisos[pid]={txt:'Se vende por unidad entera: quedó en '+c+'.',kg:0};
+  ponerCant(pid,c); pintarCasilleros(pid);
+  refrescarFila(pid); actualizarBarra();
+}
+function pasarAKilos(pid){
+  const a=avisos[pid]; if(!a||!a.kg)return;
+  delete avisos[pid]; unidades[pid]='kg';
+  ponerCant(pid,a.kg); pintarCasilleros(pid);
+  refrescarFila(pid); actualizarBarra();
 }
 /* La unidad se recuerda SIEMPRE, aunque todavía no se haya escrito la cantidad:
-   si no, elegir "kg" antes de tipear el número se perdía y se cobraba en gramos. */
+   si no, elegir "kg" antes de tipear el número se perdía y se cobraba en gramos.
+   Si ya habia una cantidad: "2" en gramos que se pasa a kg son 2 kg, pero 500 g
+   son 0,5 kg (nunca 500 kg), y 1 kg pasado a gramos son 1000 g. */
 function setUni(pid,u){
+  const p=PRODS.find(x=>x.id===pid), a=avisos[pid], it=pedido[pid];
   unidades[pid]=u;
-  if(pedido[pid]) pedido[pid].uni=u;
-  guardar(); refrescarFila(pid); actualizarBarra();
+  if(p&&it){
+    let c=it.cant;
+    if(u==='kg'&&it.uni!=='kg') c=(a&&a.kg)?a.kg:c/1000;
+    if(u!=='kg'&&it.uni==='kg'&&c<p.minG) c=Math.round(c*1000);
+    ponerCant(pid,c);
+  }
+  delete avisos[pid]; guardar(); pintarCasilleros(pid);
+  refrescarFila(pid); actualizarBarra();
+}
+/* Un pedido guardado de antes puede traer 1 g o 1,5 botellas: se acomoda al abrir. */
+function sanearPedido(){
+  Object.keys(pedido).forEach(id=>{
+    const p=PRODS.find(x=>x.id===id), it=pedido[id]; if(!p||!it||!it.cant)return;
+    if(!p.esKg){ it.cant=Math.max(1,Math.floor(it.cant)); return; }
+    if(_gDe(it.cant,it.uni)<p.minG){ it.cant=it.uni==='kg'?p.minG/1000:p.minG; }
+  });
+  guardar();
 }
 function borrar(pid){
-  delete pedido[pid]; guardar();
+  delete pedido[pid]; delete avisos[pid]; guardar(); pintarAviso(pid);
   const fila=document.getElementById('f_'+pid);
   if(fila){ const i=fila.querySelector('input'); if(i){i.value='';i.classList.remove('lleno');} }
   refrescarFila(pid); actualizarBarra();
@@ -834,16 +929,17 @@ function pintarPanel(){
             <button class="it-x" onclick="borrarDesdePanel('${id}')" aria-label="Quitar ${p.nombre}" title="Quitar">&times;</button>
           </div>
           <div class="it-edit">
-            <input type="number" inputmode="decimal" min="0" step="any" value="${it.cant}"
-                   aria-label="Cantidad de ${p.nombre}" oninput="setCantPanel('${id}',this.value)">
+            <input type="number" inputmode="${p.esKg?'decimal':'numeric'}" min="0" step="${p.esKg?'any':'1'}" value="${it.cant}"
+                   aria-label="Cantidad de ${p.nombre}" oninput="setCantPanel('${id}',this.value)" onchange="fijarCant('${id}',this.value)">
             ${p.esKg
-              ? `<select aria-label="Unidad" onchange="setUniPanel('${id}',this.value)">
+              ? `<select aria-label="Unidad" onchange="setUni('${id}',this.value)">
                    <option value="g"${uniDe(id)!=='kg'?' selected':''}>g</option>
                    <option value="kg"${uniDe(id)==='kg'?' selected':''}>kg</option>
                  </select>`
               : `<span class="it-und">un.</span>`}
             <span class="it-s" id="is_${id}">$${fmt(subtotalDe(p,it,t.esMay))}</span>
           </div>
+          <div class="aviso-cant" id="ai_${id}">${avisoHTML(id)}</div>
         </div>`;
       }).join('')
     : '<div class="vacio">Todavía no cargaste nada.</div>';
@@ -870,22 +966,10 @@ function borrarDesdePanel(pid){ borrar(pid); pintarPanel(); }
 /* Editar la cantidad desde el pedido. NO se reconstruye el panel: si no, se perdería
    el foco mientras se escribe (mismo motivo que en las filas de la lista). */
 function setCantPanel(pid,v){
-  const n=parseFloat(String(v).replace(',','.'));
-  if(!n||n<=0) delete pedido[pid];
-  else pedido[pid]={cant:n,uni:uniDe(pid)};
-  guardar();
+  setCant(pid,v);
   // el casillero de la lista tiene que quedar con el mismo número que se acaba de escribir acá
-  const fila=document.getElementById('f_'+pid);
-  if(fila){ const i=fila.querySelector('.cant input'); if(i) i.value=(n&&n>0)?n:''; }
-  refrescarFila(pid); actualizarBarra();
-}
-function setUniPanel(pid,u){
-  unidades[pid]=u;
-  if(pedido[pid]) pedido[pid].uni=u;
-  guardar(); refrescarFila(pid); actualizarBarra();
-  // el select de la lista tiene que quedar igual que el del pedido
-  const fila=document.getElementById('f_'+pid);
-  if(fila){ const sel=fila.querySelector('.cant select'); if(sel) sel.value=u; }
+  const fila=document.getElementById('f_'+pid), i=fila&&fila.querySelector('.cant input');
+  if(i) i.value=pedido[pid]?pedido[pid].cant:'';
 }
 /* Refresca subtotales y total sin tocar los casilleros que se están editando */
 function refrescarPanel(){
@@ -1084,60 +1168,12 @@ function _coSet(id, val) {
    lo retira. Se preguntan una sola vez: quedan guardados en el mismo perfil que
    ya recuerda el nombre y la dirección, así que el pedido siguiente no agrega
    ningún paso. */
-/* Zonas de envio. Las dos juntas son el Gran Mendoza (lo que define si el
-   paquete lo lleva el reparto propio o Via Cargo); por separado definen cuanto
-   sale el envio -- ver _ENVIO_* mas abajo. */
-
-// Zona 1 - Capital, Godoy Cruz y Guaymallen: $5.000, sin cargo arriba de $40.000.
-var _ZONA1 = [
-  'capital','ciudad','ciudad de mendoza','mendoza','nueva ciudad',
-  '5ta seccion','quinta seccion','4ta seccion','cuarta seccion',
-  'godoy cruz','villa hipodromo','gobernador benegas','san francisco del monte',
-  'la estanzuela','presidente sarmiento',
-  'guaymallen','dorrego','villa nueva','san jose','el bermejo','el sauce',
-  'rodeo de la cruz','pedro molina','buena nueva','capilla del rosario',
-  'jesus nazareno','las canas','los corralitos','colonia segovia','puente de hierro'
-];
-
-// Zona 2 - Lujan de Cuyo, Maipu y Las Heras: $7.000 siempre, pase o no los $40.000.
-var _ZONA2 = [
-  'lujan de cuyo','lujan','chacras de coria','chacras','carrodilla','vistalba',
-  'perdriel','mayor drummond','drummond','la puntilla',
-  'maipu','coquimbito','general gutierrez','gutierrez','luzuriaga','russell',
-  'rodeo del medio','fray luis beltran','beltran','cruz de piedra','lunlunta',
-  'las heras','el challao','challao','panquehua','el plumerillo','plumerillo',
-  'el borbollon','borbollon','el resguardo','la cieneguita'
-];
-
-var _GRAN_MENDOZA = _ZONA1.concat(_ZONA2);
-
-function _sinTildes(s){
-  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-/* ¿La dirección queda fuera del Gran Mendoza? Si la provincia no es Mendoza, sí.
-   Si es Mendoza, se mira la localidad: lo que no reconocemos se toma como
-   interior, que es el lado seguro (mejor pedir los datos de más que quedarse
-   sin ellos cuando el pedido ya salió). */
-function _enZona(l, lista){
-  return lista.some(function(x){
-    return l === x || l.indexOf(x) >= 0 || (x.length > 4 && x.indexOf(l) >= 0);
-  });
-}
-
 /* Zona de la direccion: 'z1', 'z2', 'lejos' (interior u otra provincia), o ''
-   cuando todavia no escribio la localidad y no hay nada que calcular.
-   Lo que no reconocemos cae en 'lejos', que es el lado seguro: se coordina el
-   envio por WhatsApp en vez de cobrar de menos. */
+   cuando todavia no se sabe. Las localidades estan en zonas-envio.js, el mismo
+   archivo para la tienda y la lista. Si no llego a bajar, queda sin definir y el
+   envio se coordina por WhatsApp. */
 function _zonaDe(loc, prov){
-  var p = _sinTildes(prov);
-  if (p && p.indexOf('mendoza') < 0) return 'lejos';
-  var l = _sinTildes(loc);
-  if (!l) return '';
-  if (_enZona(l, _ZONA2)) return 'z2';
-  if (_enZona(l, _ZONA1)) return 'z1';
-  return 'lejos';
+  return typeof window.zonaEnvio === 'function' ? window.zonaEnvio(loc, prov) : '';
 }
 
 function _esInterior(loc, prov){
@@ -1203,6 +1239,16 @@ function _coTotalPedido(){
   return totales().final;
 }
 
+/* Juego navideno de cartas (seasonal/christmas/juego-cartas.js), el mismo de la
+   tienda y con la misma jugada guardada: un pedido, un premio. El nivel sale del
+   total a lista 1 y el descuento, de lo que se paga de verdad. */
+function _coNavidad(){
+  if (!window.palJuego) return null;
+  var t = totales();
+  return palJuego.premio(t.base, t.final);
+}
+window._coRefrescarNavidad = function(){ _coRenderSummary(); _coRenderEnvio(); };
+
 /* costo: 0 sin cargo | >0 lo que se cobra | null no se puede calcular todavia
    (falta la localidad) o es fuera del Gran Mendoza y se arregla por chat. */
 function _coEnvioCalc(loc, prov, total){
@@ -1228,6 +1274,13 @@ function _coRenderEnvio(){
   var tot = _coTotalPedido();
   var e = _coEnvioActual();
   var filas = '<div class="co-env-row"><span>Productos</span><b>$' + fmt(tot) + '</b></div>';
+  var _nav = _coNavidad();
+  if (_nav && _nav.desc) {
+    filas += '<div class="co-env-row co-env-nav"><span>🎄 Descuento navideño ' + _nav.pct + '%</span><b>−$' + fmt(_nav.desc) + '</b></div>';
+    tot -= _nav.desc;
+  } else if (_nav) {
+    filas += '<div class="co-env-row co-env-nav"><span>🎁 Premio navideño</span><b>' + _nav.corto + '</b></div>';
+  }
   var nota = '';
 
   if (e.zona === '') {
@@ -1403,6 +1456,8 @@ function abrirCheckout() {
   _coAutocompletar();
   _coBuildDirOpts();
   _coNombreCompacto();
+  var _tj = totales();
+  if (window.palJuego) palJuego.alAbrirCheckout('minorista', _tj.base, _tj.final);
 }
 window.abrirCheckout = abrirCheckout;
 
@@ -1425,14 +1480,16 @@ function _coBack() {
 window._coBack = _coBack;
 
 function _coRenderSummary() {
-  var t = totales();
+  var t = totales(), _nav = _coNavidad();
+  var total = t.final - (_nav ? _nav.desc : 0);
   // Si el envio ya se puede calcular, el encabezado muestra el total con envio.
   var e = (_coEntrega === 'domicilio') ? _coEnvioActual() : null;
   var der = (e && e.costo > 0)
-    ? 'Con env\u00edo: <b>$' + fmt(t.final + e.costo) + '</b>'
-    : 'Total: <b>$' + fmt(t.final) + '</b>';
+    ? 'Con env\u00edo: <b>$' + fmt(total + e.costo) + '</b>'
+    : 'Total: <b>$' + fmt(total) + '</b>';
   document.getElementById('coSummary').innerHTML =
-    '<span>' + t.n + ' producto' + (t.n !== 1 ? 's' : '') + '</span>' +
+    '<span>' + t.n + ' producto' + (t.n !== 1 ? 's' : '') +
+      (_nav ? '<span class="co-nav-chip">🎁 ' + _nav.corto + '</span>' : '') + '</span>' +
     '<span>' + der + '</span>';
 }
 
@@ -1628,22 +1685,29 @@ function coEnviar() {
        var it = pedido[p.id];
        msg += '*' + cantTexto(p,it) + '* - ' + p.nombre + datoTexto(p) + '\n   $' + fmt(subtotalDe(p,it,may)) + '\n';
      });
+  // Juego navideno: el descuento ganado va desglosado; el regalo, en un renglon aparte.
+  var tot = t.final, _nav = _coNavidad(), _lblProd = 'Productos';
+  if (_nav && _nav.desc) {
+    msg += '\nSubtotal: $' + fmt(tot) + '\n🎄 Descuento navideño ' + _nav.pct + '%: −$' + fmt(_nav.desc);
+    tot -= _nav.desc; _lblProd = 'Productos con descuento';
+  }
   // Con envio a cobrar el mensaje va desglosado, asi el total que se lee es el
   // que se cobra. Sin cargo o a coordinar, se aclara en un renglon.
   if (_envio && _envio.costo > 0) {
-    msg += '\nProductos: $' + fmt(t.final) +
+    msg += '\n' + _lblProd + ': $' + fmt(tot) +
            '\n\ud83d\ude9a Env\u00edo: $' + fmt(_envio.costo) +
-           '\n*TOTAL A PAGAR: $' + fmt(t.final + _envio.costo) + '*';
+           '\n*TOTAL A PAGAR: $' + fmt(tot + _envio.costo) + '*';
   } else if (_envio && _envio.costo === null) {
-    msg += '\n*Productos: $' + fmt(t.final) + '*\n\ud83d\ude9a Env\u00edo: a coordinar por WhatsApp';
+    msg += '\n*' + _lblProd + ': $' + fmt(tot) + '*\n\ud83d\ude9a Env\u00edo: a coordinar por WhatsApp';
   } else if (_envio) {
-    msg += '\n*TOTAL: $' + fmt(t.final) + '*\n\ud83d\ude9a Env\u00edo: sin cargo';
+    msg += '\n*TOTAL: $' + fmt(tot) + '*\n\ud83d\ude9a Env\u00edo: sin cargo';
   } else {
-    msg += '\n*TOTAL: $' + fmt(t.final) + '*';
+    msg += '\n*TOTAL: $' + fmt(tot) + '*';
   }
   if (may) msg += '\n_(Descuento por volumen aplicado)_';
   else if (ids.some(function(id){var p=PRODS.find(function(x){return x.id===id;});return p&&p.oferta>0;}))
     msg += '\n_(Ofertas del mes aplicadas)_';
+  if (_nav && !_nav.desc) msg += '\n\n🎁 *Premio navideño: ' + _nav.msg + '*';
   msg += deliveryMsg + '\n\n_Pedido armado desde la lista de precios_';
   var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg);
 
@@ -1670,6 +1734,8 @@ function coEnviar() {
 
   // El pedido se vacía recién cuando ya se envió
   pedido = {}; unidades = {}; guardar();
+  // La jugada navidena era de este pedido: el proximo vuelve a jugar.
+  if (window.palJuego) palJuego.limpiar();
   cerrarCheckout(); cerrarPanel(); render();
   window.open(url, '_blank');
 }
