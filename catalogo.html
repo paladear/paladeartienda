@@ -98,6 +98,10 @@ body{font-family:'Montserrat',system-ui,sans-serif;background:var(--bg);color:va
 .fila:focus-within{background:#e9f1f9;box-shadow:inset 3px 0 0 var(--azul)}
 .fila.tiene:focus-within{background:#e4f0ea}
 .nom{font-weight:700;line-height:1.28;min-width:0;overflow-wrap:break-word}
+.nom .dato{display:block;font-weight:600;font-size:11px;color:var(--azul-dark);margin-top:2px}
+.nom .dato em,.it-n .dato em{font-style:normal;font-weight:700;letter-spacing:.03em;text-transform:uppercase;font-size:.92em}
+@media(max-width:640px){.nom .dato{font-size:10px}}
+@media print{.nom .dato{font-size:7.4pt;color:#444}}
 .badge-of{display:inline-block;background:var(--oferta);color:#fff;font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:4px;margin-left:4px;vertical-align:middle;white-space:nowrap}
 /* Columnas de precio, cada una con su color */
 .pr{text-align:center;font-weight:800;font-size:14px;border-radius:8px;padding:5px 3px;line-height:1.2}
@@ -680,7 +684,7 @@ function render(){
       const pm=precioMenor(p), py=precioMayor(p);
       const unidadTxt=p.esKg?'kg':'un.';
       html+=`<div class="fila${tiene?' tiene':''}" id="f_${p.id}">
-        <div class="prod-cell">${p.foto?`<img class="prod-thumb" src="${p.foto}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`:''}<div class="nom">${p.nombre}${p.oferta>0?`<span class="badge-of">−${p.oferta}%</span>`:''}</div></div>
+        <div class="prod-cell">${p.foto?`<img class="prod-thumb" src="${p.foto}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">`:''}<div class="nom">${p.nombre}${p.oferta>0?`<span class="badge-of">−${p.oferta}%</span>`:''}${datoHTML(p)}</div></div>
         <div class="pr menor${p.oferta>0?' of':''}">${p.oferta>0?`<span class="tach">$${fmt(p.p1)}</span>`:''}$${fmt(pm)}</div>
         <div class="pr mayor">$${fmt(py)}</div>
         <div class="cant">
@@ -808,6 +812,17 @@ function idsDelPedido(){
       return pa.nombre.localeCompare(pb.nombre,'es');
     });
 }
+/* Contenido y marca, como en la web: sin esto varios productos se leían iguales. */
+function datoHTML(p){
+  const env=p.envase;
+  const d=(env?(env.length<9?env.replace(/ /g,'\u00a0'):env):'')+(env&&p.marca?' · ':'')+(p.marca?`<em>${p.marca}</em>`:'');
+  return d?`<small class="dato">${d}</small>`:'';
+}
+/* El mismo dato para el mensaje de WhatsApp, en el renglón de abajo del nombre. */
+function datoTexto(p){
+  const d=[p.envase,(p.marca||'').toUpperCase()].filter(Boolean).join(' · ');
+  return d?'\n   '+d:'';
+}
 function pintarPanel(){
   const t=totales(), ids=idsDelPedido();
   document.getElementById('panelB').innerHTML = ids.length
@@ -815,7 +830,7 @@ function pintarPanel(){
         const p=PRODS.find(x=>x.id===id), it=pedido[id];
         return `<div class="it" id="i_${id}">
           <div class="it-top">
-            <div class="it-n">${p.nombre}</div>
+            <div class="it-n">${p.nombre}${datoHTML(p)}</div>
             <button class="it-x" onclick="borrarDesdePanel('${id}')" aria-label="Quitar ${p.nombre}" title="Quitar">&times;</button>
           </div>
           <div class="it-edit">
@@ -1611,7 +1626,7 @@ function coEnviar() {
      .sort(function(a,b){ return a.nombre.localeCompare(b.nombre,'es'); })
      .forEach(function(p){
        var it = pedido[p.id];
-       msg += '*' + cantTexto(p,it) + '* - ' + p.nombre + '\n   $' + fmt(subtotalDe(p,it,may)) + '\n';
+       msg += '*' + cantTexto(p,it) + '* - ' + p.nombre + datoTexto(p) + '\n   $' + fmt(subtotalDe(p,it,may)) + '\n';
      });
   // Con envio a cobrar el mensaje va desglosado, asi el total que se lee es el
   // que se cobra. Sin cargo o a coordinar, se aclara en un renglon.
