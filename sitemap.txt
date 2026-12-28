@@ -2,8 +2,8 @@ https://paladear.com.ar/
 https://paladear.com.ar/catalogo.html
 https://paladear.com.ar/c/suplementos/
 https://paladear.com.ar/c/aceites-y-vinagres/
-https://paladear.com.ar/c/paladear-home/
 https://paladear.com.ar/c/aceitunas/
+https://paladear.com.ar/c/paladear-home/
 https://paladear.com.ar/c/especias/
 https://paladear.com.ar/c/encurtidos/
 https://paladear.com.ar/c/deshidratados/
@@ -50,7 +50,6 @@ https://paladear.com.ar/p/aceite-puro-de-argan-2277/
 https://paladear.com.ar/p/aceite-puro-de-arnica-2493/
 https://paladear.com.ar/p/aceite-puro-de-ricino-2352/
 https://paladear.com.ar/p/aceite-puro-de-rosa-mosqueta-5043/
-https://paladear.com.ar/p/aceitero-spray-2006/
 https://paladear.com.ar/p/aceitunas-griegas-1024/
 https://paladear.com.ar/p/aceitunas-griegas-1025/
 https://paladear.com.ar/p/aceitunas-rellenas-1036/
@@ -212,7 +211,6 @@ https://paladear.com.ar/p/curcuma-molida-1236/
 https://paladear.com.ar/p/curcuma-jengibre-y-pimienta-2226/
 https://paladear.com.ar/p/curry-1239/
 https://paladear.com.ar/p/cuscus-1240/
-https://paladear.com.ar/p/datiles-dorados-de-egipto-5028/
 https://paladear.com.ar/p/delantal-jean-2126/
 https://paladear.com.ar/p/delantal-lino-1003/
 https://paladear.com.ar/p/desodorante-natural-5009/
@@ -299,7 +297,7 @@ https://paladear.com.ar/p/higos-en-almibar-1309/
 https://paladear.com.ar/p/higos-tiernizados-1311/
 https://paladear.com.ar/p/hiperico-tintura-madre-2370/
 https://paladear.com.ar/p/hongos-secos-de-pino-1314/
-https://paladear.com.ar/p/humo-natural-1854-1316/
+https://paladear.com.ar/p/humo-natural-1316/
 https://paladear.com.ar/p/infusor-pinza-2012/
 https://paladear.com.ar/p/jabon-de-jarilla-y-glicerina-5008/
 https://paladear.com.ar/p/jabon-glicerina-5095/
@@ -347,7 +345,6 @@ https://paladear.com.ar/p/mani-tostado-salado-1380/
 https://paladear.com.ar/p/mani-tostado-sin-sal-1381/
 https://paladear.com.ar/p/manteca-clarificada-5021/
 https://paladear.com.ar/p/manteca-clarificada-ghee-2269/
-https://paladear.com.ar/p/mantelitos-artesanales-2307/
 https://paladear.com.ar/p/mantequilla-de-mani-1383/
 https://paladear.com.ar/p/mantequilla-de-mani-con-stevia-5030/
 https://paladear.com.ar/p/mantequilla-de-mani-proteica-5012/
@@ -407,7 +404,6 @@ https://paladear.com.ar/p/mix-semillas-para-ensalada-1422/
 https://paladear.com.ar/p/mix-tradicional-1429/
 https://paladear.com.ar/p/mix-tropical-1430/
 https://paladear.com.ar/p/moldes-para-pan-dulce-5096/
-https://paladear.com.ar/p/molinillo-cafe-de-ceramica-2011/
 https://paladear.com.ar/p/molinillo-de-acero-inoxidable-2250/
 https://paladear.com.ar/p/moringa-2276/
 https://paladear.com.ar/p/moringa-en-hojas-5038/
@@ -434,7 +430,6 @@ https://paladear.com.ar/p/ortiga-2372/
 https://paladear.com.ar/p/palo-santo-2421/
 https://paladear.com.ar/p/panko-1670/
 https://paladear.com.ar/p/paprika-5037/
-https://paladear.com.ar/p/pasas-de-uva-con-chocolate-2009/
 https://paladear.com.ar/p/pasas-de-uva-con-semillas-2440/
 https://paladear.com.ar/p/pasas-morocha-flame-sin-semilla-1955/
 https://paladear.com.ar/p/pasas-morocha-jumbo-sin-semilla-4456/
@@ -442,6 +437,7 @@ https://paladear.com.ar/p/pasas-rubia-sin-semilla-1461/
 https://paladear.com.ar/p/pasionaria-2374/
 https://paladear.com.ar/p/pasta-aceitunas-condimentadas-1462/
 https://paladear.com.ar/p/pasta-aceitunas-negras-1463/
+https://paladear.com.ar/p/pasta-aceitunas-verdes-5106/
 https://paladear.com.ar/p/pasta-aceitunas-verdes-1464/
 https://paladear.com.ar/p/pasta-de-aji-picante-1465/
 https://paladear.com.ar/p/pasta-de-ajo-1468/
@@ -542,6 +538,7 @@ https://paladear.com.ar/p/salvado-de-avena-1576/
 https://paladear.com.ar/p/salvado-de-trigo-grueso-1577/
 https://paladear.com.ar/p/salvia-oficinal-1578/
 https://paladear.com.ar/p/sauvignon-blanc-1706/
+https://paladear.com.ar/p/sauvignon-blanc-5103/
 https://paladear.com.ar/p/selenio-quelado-2320/
 https://paladear.com.ar/p/semilla-de-amapola-1581/
 https://paladear.com.ar/p/semilla-de-amaranto-1582/
@@ -555,7 +552,6 @@ https://paladear.com.ar/p/sen-foliculos-2036/
 https://paladear.com.ar/p/sen-hojas-2322/
 https://paladear.com.ar/p/sesamo-blanco-1589/
 https://paladear.com.ar/p/sesamo-negro-1591/
-https://paladear.com.ar/p/shampoo-de-romero-y-aloe-vera-5005/
 https://paladear.com.ar/p/shampoo-solido-5025/
 https://paladear.com.ar/p/spirulina-2081/
 https://paladear.com.ar/p/spirulina-concentrada-2349/
@@ -563,7 +559,6 @@ https://paladear.com.ar/p/spirulina-en-polvo-2256/
 https://paladear.com.ar/p/stevia-hojas-2178/
 https://paladear.com.ar/p/stevia-liquida-sin-tacc-2099/
 https://paladear.com.ar/p/stevia-sin-tacc-2098/
-https://paladear.com.ar/p/taza-con-infusor-5054/
 https://paladear.com.ar/p/te-blanco-en-hebras-artesanal-5083/
 https://paladear.com.ar/p/te-de-burro-2035/
 https://paladear.com.ar/p/te-en-saquitos-piramidales-5085/
@@ -596,7 +591,6 @@ https://paladear.com.ar/p/tutucas-sin-azucar-1636/
 https://paladear.com.ar/p/unguento-hidratante-5061/
 https://paladear.com.ar/p/valeriana-2175/
 https://paladear.com.ar/p/valeriana-2375/
-https://paladear.com.ar/p/vela-en-lata-mandala-chica-2516/
 https://paladear.com.ar/p/vermut-2392/
 https://paladear.com.ar/p/vinagre-de-alcohol-1637/
 https://paladear.com.ar/p/vinagre-de-manzana-1638/
