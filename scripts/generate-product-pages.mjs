@@ -95,6 +95,7 @@ function buildProducts(pricesCsv, fichas){
     } else { desde = hasta = conOferta(p1); }
     porId.set(id,{
       id, nombre, slug:sl, rubroKey,
+      envasadoStock: !o?.granel && (fi.envasado===true || (fi.envasado!==false && /unidad/i.test(fi.cantidades||''))),
       rubro: VALID_RUBROS.get(rubroKey), rubroSlug: slug(VALID_RUBROS.get(rubroKey)),
       desc: String(fi.desc||'').trim(),
       marca: String(fi.marca||'').trim(),
@@ -177,6 +178,7 @@ ${image?`<meta property="og:image" content="${esc(image)}">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${BASE}ficha-producto.css">
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
+<script defer src="/stock-envasados.js"></script>
 </head>
 <body class="min-redesign">
 ${body}
@@ -196,7 +198,7 @@ function barra(volverA){
 
 function miniCard(q){
   const img = q.foto;
-  return `<a class="pdrel-card" href="${BASE}p/${esc(q.slug)}/">`
+  return `<a class="pdrel-card"${q.envasadoStock?` data-envasado="${esc(q.id)}"`:""} href="${BASE}p/${esc(q.slug)}/">`
     + `<span class="pdrel-img">${img?`<img src="${esc(img)}" alt="${esc(q.nombre)}" loading="lazy" decoding="async" width="200" height="200">`:'<span class="product-image-placeholder" aria-hidden="true"></span>'}</span>`
     + `<span class="pdrel-nom"><b class="nom-p">${esc(q.nombre)}</b>${q.marca?`<span class="nom-meta"><em class="nom-m">${esc(q.marca)}</em></span>`:''}</span>`
     + `<span class="pdrel-precio">${q.granel?'desde ':''}$${fmt(q.desde)}</span>`
@@ -232,7 +234,7 @@ function paginaProducto(p, hermanos){
     ? {"@type":"AggregateOffer","priceCurrency":"ARS","lowPrice":p.desde,"highPrice":p.hasta,
        "offerCount":p.labels.length,"availability":"https://schema.org/InStock","url":p.url}
     : {"@type":"Offer","priceCurrency":"ARS","price":p.desde,
-       "availability":"https://schema.org/InStock","url":p.url};
+       "url":p.url};
   const schema = {"@context":"https://schema.org","@graph":[
     {"@type":"Product","name":p.nombre,
      ...(p.desc?{"description":p.desc}:{}),
@@ -254,7 +256,7 @@ ${barra(BASE+'c/'+p.rubroSlug+'/')}
     <h1 class="product-detail-title">${esc(p.nombre)}</h1>
     ${metaFila}
     ${p.desc?`<div class="product-detail-info">${esc(p.desc)}</div>`:''}
-    <div class="product-detail-buy">
+    <div class="product-detail-buy"${p.envasadoStock?` data-envasado="${esc(p.id)}"`:""}>
       ${opciones}
       <div class="prices">
         <div><span class="price-label">Precio${p.ofertaPct>0?' (Oferta)':''}</span><div class="price-min" id="pMin">${precioMinHTML}</div></div>
@@ -262,6 +264,7 @@ ${barra(BASE+'c/'+p.rubroSlug+'/')}
       </div>
       <a class="add-btn" id="btnAgregar" href="${BASE}?producto=${esc(p.slug)}&amp;agregar=${esc(vis[act]||'')}">${ICONO_CARRITO} Agregar al carrito</a>
     </div>
+    <p hidden>Temporalmente no disponible. <a href="${BASE}">Ver alternativas</a></p>
   </div>
   ${hermanos.length?`<div class="product-detail-rel"><h3 class="pdrel-tit">Relacionados</h3><div class="pdrel-fila">${hermanos.map(miniCard).join('')}</div></div>`:''}
 </div></div>

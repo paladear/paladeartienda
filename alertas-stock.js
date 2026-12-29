@@ -13,7 +13,9 @@
   }
   let datos = new Map(), fecha = 0, error = false, cargando = false, guardando = false
   const activo = () => TIENDA === 'min' && PRODUCTOS.length && PUBLICADO[REPO]
-  const viejo = () => Date.now() - fecha > 15 * 60000
+  // La exportación suele tardar unos 20 minutos. Admitir dos ciclos y 5 minutos de margen.
+  const vigencia = 45 * 60000
+  const viejo = () => Date.now() - fecha > vigencia
 
   function detalle(p) {
     const campos = [p.marca, p.envase].filter(Boolean)
@@ -41,6 +43,7 @@
     return row
   }
   function clasificar(p) {
+    if (!vaSuelto(p)) return
     const fila = datos.get(String(p.id))
     if (!fila || p.salioDeLista || p.malRubro || p.sinPrecio || !(p.p1 > 0)) return
     const q = fila.cantidad
@@ -58,7 +61,7 @@
   const seleccion = new Map()
   const sacar = $('stockSacar'), aviso = $('stockResultado')
   function elegible(item) {
-    return item && item.grupo < 3 && !item.p.oculto && resuelto(item.p) &&
+    return item && vaSuelto(item.p) && item.grupo < 3 && !item.p.oculto && resuelto(item.p) &&
       (item.q <= 0 || (vaSuelto(item.p) && item.q <= opciones.kg))
   }
   function contador() {
@@ -66,7 +69,7 @@
     $('stockLote').hidden = $('stockVerEnvasados').checked
     $('stockCuenta').textContent = n+' seleccionado'+(n===1?'':'s')
     sacar.textContent = 'Sacar del catálogo ('+n+')'
-    sacar.disabled = !n || guardando || cargando || error || viejo()
+    sacar.disabled = !n || guardando || cargando
     $('stockLimpiar').disabled = !n || guardando
   }
   $('stockLimpiar').onclick = ()=>{
@@ -79,7 +82,7 @@
     const input=document.createElement('input')
     input.type='checkbox'
     input.checked=seleccion.has(p.id)
-    input.disabled=guardando || error || viejo()
+    input.disabled=guardando
     input.setAttribute('aria-label','Seleccionar '+p.nombre+' '+detalle(p)+' #'+p.id)
     input.onchange=()=>{
       if (input.checked) seleccion.set(p.id,estado)
@@ -99,7 +102,9 @@
     const documento=JSON.parse(actual.texto)
     if (!documento.fichas || (documento.tienda && documento.tienda!=='min')) throw Error('No se pudo verificar el catálogo minorista.')
     await actualizar(true)
-    if (!activo() || error || viejo() || SHA_CACHE[claveArchivo]!==base) throw Error('No se pudieron validar los datos actuales. Actualizá el panel.')
+    if (error) throw Error('No se pudo consultar el stock de E-Pyme. Conservamos la selección. Volvé a intentar.')
+    if (viejo()) throw Error('E-Pyme sigue sin una lectura reciente (más de 45 minutos). No se guardó nada. Volvé a confirmar cuando se actualice.')
+    if (!activo() || SHA_CACHE[claveArchivo]!==base) throw Error('No se pudieron validar los datos actuales. Actualizá el panel.')
     for (const {p,estado} of items) {
       const nueva=clasificar(p)
       if (!PRODUCTOS.includes(p) || !elegible(nueva) || nueva.estado!==estado ||
@@ -158,8 +163,15 @@
     if (panel.hidden) { seleccion.clear(); return }
     const filas = PRODUCTOS.map(clasificar).filter(Boolean).sort((a,b)=>a.q-b.q)
     const permitidos=new Map(filas.filter(elegible).map(x=>[x.p.id,x.estado]))
-    for (const [id,estado] of seleccion) {
-      if (permitidos.get(id)!==estado) seleccion.delete(id)
+    for (const id of seleccion.keys()) {
+      if (permitidos.has(id)) {
+        // Mantener la marca si la cantidad cambió y sigue siendo elegible.
+        // Durante el guardado se compara además con la cantidad confirmada.
+        seleccion.set(id,permitidos.get(id))
+      } else if (!error && (!viejo() || opciones.vistos[id])) {
+        seleccion.delete(id)
+        if (!guardando) aviso.textContent='Se desmarcaron los artículos que ya no cumplen las condiciones.'
+      }
     }
     contador()
     const pendientes = filas.filter(x=>x.grupo!==4)
@@ -177,7 +189,7 @@
     $('stockFecha').textContent = (hora ? 'E-Pyme · '+hora+' (Argentina). ' : '') +
       (error ? 'Falló la actualización. ' : '') +
       (!fecha ? (error?'Sin datos para revisar.':'Consultando…') : viejo() || error ?
-        'Última lectura disponible. Actualizá antes de cambiar el catálogo.' :
+        'Podés marcar granel. Al confirmar se consultará E-Pyme. Para guardar hace falta una lectura de hasta 45 minutos.' :
         'Vos decidís qué publicar. «Dejar así» guarda la decisión en este navegador hasta que cambie la cantidad.')
     $('stockRefresh').disabled = cargando || guardando
     const normalizar = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
@@ -186,10 +198,18 @@
     lista.replaceChildren()
     const coincide = p => normalizar([p.id,p.nombre,p.marca,p.envase].join(' ')).includes(buscar)
     if ($('stockVerEnvasados').checked) {
-      const productos = PRODUCTOS.filter(p=>!p.salioDeLista && datos.has(String(p.id)) && !vaSuelto(p) && coincide(p))
+      const productos = PRODUCTOS.filter(p=>!p.salioDeLista && (p.enLista || datos.has(String(p.id))) && !vaSuelto(p) && coincide(p))
       lista.innerHTML='<p>Envasados · '+productos.length+' · Solo consulta</p>'
       for (const p of productos) {
-        lista.append(filaProducto(p,existencia(datos.get(String(p.id)).cantidad,false)))
+        const registro=datos.get(String(p.id))
+        const q=registro?.cantidad
+        const fila=filaProducto(p,existencia(q,false))
+        const estado=document.createElement('small')
+        estado.textContent=p.oculto ? 'Fuera por decisión manual' : !resuelto(p) ? 'Fuera del catálogo' :
+          !Number.isFinite(q) || registro.disponible!==(q>0?'si':'no') ? 'Sin dato confirmado' :
+          (q>0?'Habilitado':'Oculto por falta de stock')+' · Automático'+(viejo()||error?' (última lectura)':'')
+        fila.firstChild.append(estado)
+        lista.append(fila)
       }
     } else grupos.forEach((titulo,i)=>{
       const items = filas.filter(x=>x.grupo===i && coincide(x.p))
@@ -210,16 +230,23 @@
           b.type = 'button'
           b.textContent = txt
           b.onclick = fn
-          b.disabled = guardando || (principal && (viejo() || error))
+          b.disabled = guardando || (principal && cargando)
           if (principal) b.className = 'stockAccion'
           row.append(b)
         }
         if (i!==4) boton(accion,async()=>{
-          if (guardando || !activo() || !PRODUCTOS.includes(p) || clasificar(p)?.estado!==estado || viejo() || error) return pintarPanel()
+          if (guardando || !activo() || !PRODUCTOS.includes(p) || clasificar(p)?.estado!==estado || cargando) return pintarPanel()
           if (!confirm('¿'+accion+'?\n'+[p.nombre,detalle(p),'Stock '+cantidad].filter(Boolean).join(' · ')+'\nSe actualizará la tienda minorista.')) return
           guardando = true
           pintarPanel()
           try {
+            await actualizar(true)
+            if (error || viejo() || !activo() || !PRODUCTOS.includes(p) || clasificar(p)?.estado!==estado) {
+              aviso.textContent=error?'No se pudo consultar E-Pyme. No se guardó nada.':viejo()?
+                'La lectura supera los 45 minutos. No se guardó nada.':'Cambió el stock. Revisá la cantidad antes de confirmar.'
+              return
+            }
+            aviso.textContent=''
             await volverAlCatalogo(p.id)
             // Si acaba de salir por stock bajo, no ofrecer reponer la misma cantidad.
             const nueva = clasificar(p)
@@ -259,7 +286,7 @@
         if (!/^\d+$/.test(id) || mapa.has(id)) throw Error()
         mapa.set(id,fila)
       }
-      if (fecha && Date.now()-t>15*60000 && t!==fecha) throw Error()
+      if (fecha && Date.now()-t>vigencia && t!==fecha && lote!==true) throw Error()
       for (const [id,estado] of Object.entries(opciones.vistos)) {
         const cantidad=mapa.get(id)?.cantidad
         if (Number.isFinite(cantidad) && cantidad!==Number(estado.split('/')[1])) delete opciones.vistos[id]

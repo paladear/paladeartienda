@@ -1309,7 +1309,7 @@ body:has(#editor.abierto) .sin-guardar{bottom:calc(92px + env(safe-area-inset-bo
     <p class="ha-nota" id="stockResumen"></p>
     <details>
     <summary>Revisar stock</summary>
-    <p>Los envasados publicados se revisan al llegar a cero o menos. Para granel, elegí el límite de aviso. Cada cambio requiere tu confirmación.</p>
+    <p>Solo revisás el granel. Los envasados habilitados se ocultan sin stock y vuelven al reponerse. Los que sacaste a mano siguen fuera.</p>
     <div class="stockTools">
       <label>Granel hasta <input id="stockKg" type="number" min="0" step="0.001" value="1"> kg</label>
       <button type="button" id="stockRefresh">Actualizar</button>
@@ -7872,6 +7872,6 @@ document.addEventListener('click', function(ev){
   </div>
 </div>
 <dialog id="stockEspera">Verificando y guardando la selección…</dialog>
-<script src="alertas-stock.js?v=3"></script>
+<script src="alertas-stock.js?v=4"></script>
 </body>
 </html>
