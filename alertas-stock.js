@@ -1,4 +1,4 @@
-// Alertas de la tienda minorista. La única escritura al catálogo pasa por el interruptor existente.
+// Alertas de la tienda minorista. Los cambios se confirman individualmente o por selección.
 (() => {
   const panel = $('stockPanel'), lista = $('stockLista')
   const grupos = ['En negativo', 'Sin stock', 'Stock bajo a granel', 'Fuera del catálogo con stock', 'Revisados']
@@ -55,10 +55,113 @@
     return {p,q,estado,cantidad,tipo,grupo:opciones.vistos[p.id]===estado ? 4 : tipo}
   }
 
+  const seleccion = new Map()
+  const sacar = $('stockSacar'), aviso = $('stockResultado')
+  function elegible(item) {
+    return item && item.grupo < 3 && !item.p.oculto && resuelto(item.p) &&
+      (item.q <= 0 || (vaSuelto(item.p) && item.q <= opciones.kg))
+  }
+  function contador() {
+    const n = seleccion.size
+    $('stockLote').hidden = $('stockVerEnvasados').checked
+    $('stockCuenta').textContent = n+' seleccionado'+(n===1?'':'s')
+    sacar.textContent = 'Sacar del catálogo ('+n+')'
+    sacar.disabled = !n || guardando || cargando || error || viejo()
+    $('stockLimpiar').disabled = !n || guardando
+  }
+  $('stockLimpiar').onclick = ()=>{
+    seleccion.clear()
+    aviso.textContent=''
+    pintarPanel()
+  }
+  function casilla(row,item) {
+    const {p,estado}=item
+    const input=document.createElement('input')
+    input.type='checkbox'
+    input.checked=seleccion.has(p.id)
+    input.disabled=guardando || error || viejo()
+    input.setAttribute('aria-label','Seleccionar '+p.nombre+' '+detalle(p)+' #'+p.id)
+    input.onchange=()=>{
+      if (input.checked) seleccion.set(p.id,estado)
+      else seleccion.delete(p.id)
+      aviso.textContent=''
+      contador()
+    }
+    row.prepend(input)
+  }
+  // La copia leída se modifica aparte. Solo se actualiza la pantalla al confirmar
+  // GitHub el contenido exacto, y nunca se reintenta con un SHA ajeno.
+  async function ocultarLote(items) {
+    const claveArchivo=REPO+':'+ARCHIVO_FICHAS
+    const base=SHA_CACHE[claveArchivo]
+    const actual=await leerCatalogo(REPO)
+    if (!base || actual.sha!==base) throw Error('Cambió el catálogo. Recargá el panel antes de continuar.')
+    const documento=JSON.parse(actual.texto)
+    if (!documento.fichas || (documento.tienda && documento.tienda!=='min')) throw Error('No se pudo verificar el catálogo minorista.')
+    await actualizar(true)
+    if (!activo() || error || viejo() || SHA_CACHE[claveArchivo]!==base) throw Error('No se pudieron validar los datos actuales. Actualizá el panel.')
+    for (const {p,estado} of items) {
+      const nueva=clasificar(p)
+      if (!PRODUCTOS.includes(p) || !elegible(nueva) || nueva.estado!==estado ||
+          documento.fichas[p.id]?.oculto || seleccion.get(p.id)!==estado)
+        throw Error('Cambió la selección o el stock. Revisá los productos y confirmá de nuevo.')
+      const ficha={...documento.fichas[p.id],oculto:true,origen:'panel'}
+      if (p.nuevo) ficha.altaOk=false
+      documento.fichas[p.id]=ficha
+    }
+    documento.actualizado=new Date().toISOString()
+    const texto=JSON.stringify(documento)
+    const esperado=await shaDeGit(new TextEncoder().encode(texto))
+    const body=JSON.stringify({branch:'main',sha:base,content:aB64(texto),
+      message:'Salen del catálogo minorista: '+items.map(x=>x.p.id).join(', ')})
+    const respuesta=await gh('/contents/'+encodeURI(ARCHIVO_FICHAS),{method:'PUT',body},REPO)
+    if (!esperado || respuesta?.content?.sha!==esperado) throw Error('Guardado sin confirmar. Recargá antes de reintentar.')
+    recordarPublicado(REPO,documento,esperado)
+    for (const {p} of items) {
+      p.oculto=true
+      if (p.nuevo) p.altaOk=false
+      FICHAS_FB[p.id]=documento.fichas[p.id]
+      const nueva=clasificar(p)
+      if (nueva) opciones.vistos[p.id]=nueva.estado
+      else delete opciones.vistos[p.id]
+    }
+    seleccion.clear()
+    guardar()
+  }
+  sacar.onclick=async()=>{
+    if (!activo() || sacar.disabled || guardando || !conClave()) return
+    const items=PRODUCTOS.filter(p=>seleccion.has(p.id)).map(clasificar)
+    if (!items.length || items.length!==seleccion.size ||
+        items.some(x=>!elegible(x) || seleccion.get(x.p.id)!==x.estado)) return pintarPanel()
+    const nombres=items.map(({p,cantidad})=>['#'+p.id,p.nombre,detalle(p),cantidad].filter(Boolean).join(' · '))
+    if (!confirm('¿Sacar del catálogo minorista '+items.length+(items.length===1?' producto':' productos')+'?\n\n'+nombres.join('\n'))) return
+    guardando=true
+    aviso.textContent='Validando y guardando…'
+    $('stockEspera').showModal()
+    try {
+      await enCola(()=>ocultarLote(items))
+      aviso.textContent=items.length===1?'Se sacó 1 producto del catálogo.':'Se sacaron del catálogo '+items.length+' productos.'
+    } catch(e) {
+      aviso.textContent=e.status===409 || e.status===422 ? 'Conflicto de catálogo. Recargá el panel.' :
+        'No se confirmó el guardado. '+(e.message || 'Recargá el panel antes de volver a intentar.')
+    } finally {
+      guardando=false
+      $('stockEspera').close()
+      pintarHacer()
+      pintar()
+    }
+  }
+  $('stockEspera').oncancel=e=>e.preventDefault()
+
   function pintarPanel(desdeHacer=false) {
     panel.hidden = !activo()
-    if (panel.hidden) return
+    if (panel.hidden) { seleccion.clear(); return }
     const filas = PRODUCTOS.map(clasificar).filter(Boolean).sort((a,b)=>a.q-b.q)
+    const permitidos=new Map(filas.filter(elegible).map(x=>[x.p.id,x.estado]))
+    for (const [id,estado] of seleccion) {
+      if (permitidos.get(id)!==estado) seleccion.delete(id)
+    }
+    contador()
     const pendientes = filas.filter(x=>x.grupo!==4)
     const ids = pendientes.map(x=>x.p.id)
     const cambio = String(ids)!==String(window.pendientesStock)
@@ -100,6 +203,7 @@
         const {p,tipo,estado,cantidad} = item
         const accion = tipo===3 ? 'Volver a publicar' : 'Sacar del catálogo'
         const row = filaProducto(p,cantidad)
+        if (elegible(item)) casilla(row,item)
         if (i===4) row.querySelector('div').append(grupos[tipo])
         function boton(txt,fn,principal=false) {
           const b = document.createElement('button')
@@ -138,12 +242,13 @@
     if (fecha && !lista.children.length) lista.innerHTML=buscar?'<p>No hay coincidencias.</p>':'<p>Sin alertas de stock.</p>'
   }
 
-  async function actualizar() {
-    if (!activo() || cargando || guardando) return
+  async function actualizar(lote=false) {
+    if (!activo() || cargando || (guardando && lote!==true)) return
     cargando=true
+    contador()
     $('stockRefresh').disabled=true
     try {
-      const r=await fetch('stock.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)})
+      const r=lote===true ? await pedirAlRepo('stock.json',REPO) : await fetch('stock.json?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)})
       if (!r.ok) throw Error()
       const j=await r.json(), t=Date.parse(j.actualizado+'-03:00')
       if (j.unidad!=='tienda minorista' || !Number.isFinite(t) || t<fecha || t>Date.now()+60000 ||

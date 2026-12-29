@@ -25,6 +25,8 @@ def route(r):
         return r.abort()
     if u.hostname == 'api.github.com' and u.path.endswith('/paladeartienda-test'):
         return r.fulfill(json={'permissions':{'push':True}})
+    if u.hostname == 'api.github.com' and u.path == '/repos/paladear/paladeartienda-test/contents/stock.json':
+        return r.fulfill(json=stock)
     if u.hostname != 'localhost':
         return r.abort()
     f = u.path.strip('/')
@@ -111,7 +113,7 @@ with sync_playwright() as w:
     p.once('dialog',lambda d:d.dismiss())
     accion.click() # cancelar
     assert ev('simulados.length') == 0
-    p.on('dialog',lambda d:d.accept())
+    p.once('dialog',lambda d:d.accept())
     accion.click()
     assert ev('simulados.length') == 1
     assert ev("PRODUCTOS.find(x=>x.id==='5028').oculto")
@@ -119,9 +121,70 @@ with sync_playwright() as w:
     p.click('#stockRefresh')
     p.wait_for_selector('[data-grupo="3"] [data-id="5028"]',state='attached')
     abrir(3)
+    p.once('dialog',lambda d:d.accept())
     accion.click()
     assert ev('simulados.length') == 2
     assert not ev("PRODUCTOS.find(x=>x.id==='5028').oculto")
+    # El catálogo y el PUT se simulan en el navegador. La ruta de red rechaza escrituras.
+    ev("""async()=>{
+      window.lotes=[]
+      window.baseSimulada=JSON.stringify({tienda:'min',fichas:FICHAS_FB,otro:'intacto'})
+      window.version=await shaDeGit(new TextEncoder().encode(baseSimulada))
+      SHA_CACHE[REPO+':'+ARCHIVO_FICHAS]=version
+      leerCatalogo=async()=>({texto:baseSimulada,sha:version})
+      gh=async(ruta,opts,repo)=>{
+        if (opts.method!=='PUT'||repo!==REPO||ruta!=='/contents/catalogo-panel.json') throw Error('Destino incorrecto')
+        const body=JSON.parse(opts.body)
+        if (body.sha!==version) throw Error('Versión incorrecta')
+        const bytes=Uint8Array.from(atob(body.content),c=>c.charCodeAt(0))
+        lotes.push(JSON.parse(new TextDecoder().decode(bytes)))
+        if (window.conflicto) throw Object.assign(Error('conflicto'),{status:409})
+        return {content:{sha:await shaDeGit(bytes)}}
+      }
+    }""")
+    assert not p.locator('#stockLista input:checked').count()
+    assert not p.locator('[data-grupo="3"] input').count()
+    def marcar(id):
+        p.fill('#stockBuscar',id)
+        p.check(f'#stockLista [data-id="{id}"] input')
+    dates.update(cantidad=0.6)
+    p.click('#stockRefresh')
+    p.wait_for_selector('[data-id="5028"] input[type=checkbox]',state='attached')
+    marcar('2265')
+    marcar('5028')
+    lote=p.locator('#stockSacar')
+    assert lote.inner_text()=='Sacar del catálogo (2)'
+    assert ev('document.documentElement.scrollWidth<=innerWidth')
+    p.once('dialog',lambda d:d.dismiss())
+    lote.click()
+    assert ev('lotes.length')==0
+    p.once('dialog',lambda d:d.accept())
+    dates.update(cantidad=5)
+    lote.click()
+    p.wait_for_function("stockResultado.textContent.includes('Cambió')")
+    assert ev('lotes.length')==0
+    assert lote.inner_text()=='Sacar del catálogo (1)'
+    dates.update(cantidad=0.6)
+    p.click('#stockRefresh')
+    marcar('5028')
+    ev('window.conflicto=true')
+    p.once('dialog',lambda d:d.accept())
+    lote.click()
+    p.wait_for_function("stockResultado.textContent.includes('Conflicto')")
+    assert ev("lotes.length===1 && !FICHAS_FB['5028'].oculto && !FICHAS_FB['2265'].oculto")
+    ev('window.conflicto=false')
+    p.once('dialog',lambda d:d.accept())
+    lote.click()
+    p.wait_for_function("stockResultado.textContent.includes('Se sacaron')")
+    assert ev("""()=>{
+      const antes=JSON.parse(baseSimulada), despues=lotes[1]
+      const ids=Object.keys(antes.fichas).filter(k=>JSON.stringify(antes.fichas[k])!==JSON.stringify(despues.fichas[k]))
+      return lotes.length===2 && ids.sort().join()==='2265,5028' && despues.otro==='intacto' &&
+        ids.every(k=>despues.fichas[k].oculto && FICHAS_FB[k].oculto)
+    }""")
+    assert lote.is_disabled()
+    print('Lote OK')
+    p.fill('#stockBuscar','')
     stock=None
     p.click('#stockRefresh')
     p.wait_for_function("document.querySelector('#stockFecha').textContent.includes('Falló')")
