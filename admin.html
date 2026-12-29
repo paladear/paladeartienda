@@ -1305,12 +1305,13 @@ body:has(#editor.abierto) .sin-guardar{bottom:calc(92px + env(safe-area-inset-bo
     <p class="ha-nota" id="stockResumen"></p>
     <details>
     <summary>Revisar stock</summary>
+    <p>Los envasados publicados se revisan al llegar a cero o menos. Para granel, elegí el límite de aviso. Cada cambio requiere tu confirmación.</p>
     <div class="stockTools">
-      <label>Hasta <input id="stockKg" type="number" min="0" step="0.001" value="1"> kg</label>
-      <label>Hasta <input id="stockUn" type="number" min="0" step="1" value="2"> unidades</label>
+      <label>Granel hasta <input id="stockKg" type="number" min="0" step="0.001" value="1"> kg</label>
       <button type="button" id="stockRefresh">Actualizar</button>
     </div>
-    <p><input type="search" id="stockBuscar" style="width:100%" aria-label="Buscar en alertas" placeholder="Buscar por nombre o código"></p>
+    <p><label><input id="stockVerEnvasados" type="checkbox" style="width:auto"> Consultar todos los envasados</label></p>
+    <p><input type="search" id="stockBuscar" style="width:100%" aria-label="Buscar en stock" placeholder="Nombre, código, marca o presentación"></p>
     <p id="stockFecha" role="status"></p>
     <div id="stockLista"></div>
     </details>
@@ -7860,6 +7861,6 @@ document.addEventListener('click', function(ev){
     </div>
   </div>
 </div>
-<script src="alertas-stock.js"></script>
+<script src="alertas-stock.js?v=2"></script>
 </body>
 </html>

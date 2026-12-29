@@ -1,12 +1,12 @@
 // Alertas de la tienda minorista. La única escritura al catálogo pasa por el interruptor existente.
 (() => {
   const panel = $('stockPanel'), lista = $('stockLista')
-  const grupos = ['En negativo', 'Sin stock', 'Stock bajo', 'Fuera del catálogo con stock', 'Revisados']
+  const grupos = ['En negativo', 'Sin stock', 'Stock bajo a granel', 'Fuera del catálogo con stock', 'Revisados']
   const clave = 'alertas-stock:' + REPO
-  let opciones = {kg:1, un:2, vistos:{}}
+  let opciones = {kg:1, vistos:{}}
   try {
     const guardado = JSON.parse(localStorage.getItem(clave))
-    if (guardado?.vistos && Number.isFinite(guardado.kg) && Number.isInteger(guardado.un)) opciones = guardado
+    if (guardado?.vistos && Number.isFinite(guardado.kg) && guardado.kg>=0) opciones = {kg:guardado.kg, vistos:guardado.vistos}
   } catch {}
   function guardar() {
     try { localStorage.setItem(clave, JSON.stringify(opciones)) } catch {}
@@ -15,6 +15,31 @@
   const activo = () => TIENDA === 'min' && PRODUCTOS.length && PUBLICADO[REPO]
   const viejo = () => Date.now() - fecha > 15 * 60000
 
+  function detalle(p) {
+    const campos = [p.marca, p.envase].filter(Boolean)
+    if (!vaSuelto(p) && !p.envase) campos.push('Presentación sin cargar')
+    return campos.join(' · ')
+  }
+  function existencia(q,peso) {
+    if (!Number.isFinite(q)) return 'Sin dato de stock'
+    const numero = q.toLocaleString('es-AR',{maximumFractionDigits:12})
+    if (!peso) {
+      if (!Number.isInteger(q)) return numero+' · Revisar unidad en E-Pyme'
+      return numero+(Math.abs(q)===1?' unidad':' unidades')
+    }
+    return Math.abs(q)<1 && q!==0
+      ? (q*1000).toLocaleString('es-AR',{maximumFractionDigits:6})+' g'
+      : numero+' kg'
+  }
+  function filaProducto(p,cantidad) {
+    const row = document.createElement('article')
+    row.dataset.id=p.id
+    const info=detalle(p)
+    row.innerHTML='<div><strong>'+esc(p.nombre)+'</strong>'+
+      (info?'<small>'+esc(info)+'</small>':'')+
+      '<small>#'+esc(p.id)+' · '+(vaSuelto(p)?'Granel':'Envasado')+' · <b>Stock '+esc(cantidad)+'</b></small></div>'
+    return row
+  }
   function clasificar(p) {
     const fila = datos.get(String(p.id))
     if (!fila || p.salioDeLista || p.malRubro || p.sinPrecio || !(p.p1 > 0)) return
@@ -23,12 +48,10 @@
     const fuera = p.oculto === true
     if (fuera ? q <= 0 : !resuelto(p)) return
     const peso = vaSuelto(p)
-    const bajo = q <= (peso ? opciones.kg : opciones.un)
-    if (!fuera && !bajo) return
+    if (!fuera && q>0 && (!peso || q>opciones.kg)) return
     const tipo = fuera ? 3 : q < 0 ? 0 : q === 0 ? 1 : 2
     const estado = [tipo,q,peso].join('/')
-    const cantidad = peso && Math.abs(q)<1 && q!==0 ? Math.round(q*1000)+' g'
-      : q.toLocaleString('es-AR',{maximumFractionDigits:3})+(peso?' kg':' un.')
+    const cantidad = existencia(q,peso)
     return {p,q,estado,cantidad,tipo,grupo:opciones.vistos[p.id]===estado ? 4 : tipo}
   }
 
@@ -58,8 +81,15 @@
     const buscar = normalizar($('stockBuscar').value.trim())
     const abiertos = new Set([...lista.querySelectorAll('details[open]')].map(el=>el.dataset.grupo))
     lista.replaceChildren()
-    grupos.forEach((titulo,i)=>{
-      const items = filas.filter(x=>x.grupo===i && normalizar(x.p.id+" "+x.p.nombre).includes(buscar))
+    const coincide = p => normalizar([p.id,p.nombre,p.marca,p.envase].join(' ')).includes(buscar)
+    if ($('stockVerEnvasados').checked) {
+      const productos = PRODUCTOS.filter(p=>!p.salioDeLista && datos.has(String(p.id)) && !vaSuelto(p) && coincide(p))
+      lista.innerHTML='<p>Envasados · '+productos.length+' · Solo consulta</p>'
+      for (const p of productos) {
+        lista.append(filaProducto(p,existencia(datos.get(String(p.id)).cantidad,false)))
+      }
+    } else grupos.forEach((titulo,i)=>{
+      const items = filas.filter(x=>x.grupo===i && coincide(x.p))
       if (!items.length) return
       const seccion = document.createElement('details')
       seccion.dataset.grupo = i
@@ -68,11 +98,9 @@
       seccion.innerHTML = '<summary>'+titulo+' · '+items.length+'</summary>'
       for (const item of items) {
         const {p,tipo,estado,cantidad} = item
-        const row = document.createElement('article')
-        row.dataset.id = p.id
         const accion = tipo===3 ? 'Volver a publicar' : 'Sacar del catálogo'
-        row.innerHTML = '<div><strong>'+esc(p.nombre)+'</strong><small>#'+esc(p.id)+' · '+cantidad+
-          (i===4?' · '+grupos[tipo]:'')+'</small></div>'
+        const row = filaProducto(p,cantidad)
+        if (i===4) row.querySelector('div').append(grupos[tipo])
         function boton(txt,fn,principal=false) {
           const b = document.createElement('button')
           b.type = 'button'
@@ -84,7 +112,7 @@
         }
         if (i!==4) boton(accion,async()=>{
           if (guardando || !activo() || !PRODUCTOS.includes(p) || clasificar(p)?.estado!==estado || viejo() || error) return pintarPanel()
-          if (!confirm('¿'+accion+'?\n'+p.nombre+' · '+cantidad+'\nSe actualizará la tienda minorista.')) return
+          if (!confirm('¿'+accion+'?\n'+[p.nombre,detalle(p),'Stock '+cantidad].filter(Boolean).join(' · ')+'\nSe actualizará la tienda minorista.')) return
           guardando = true
           pintarPanel()
           try {
@@ -138,16 +166,15 @@
     } catch { error=true }
     finally { cargando=false; pintarPanel() }
   }
-  for (const [id,k] of [['stockKg','kg'],['stockUn','un']]) {
-    const input=$(id)
-    input.value=opciones[k]
-    input.onchange=()=>{
-      if (!input.checkValidity() || input.value==='') { input.value=opciones[k]; return }
-      opciones[k]=input.valueAsNumber
-      guardar()
-      pintarPanel()
-    }
+  const limite=$('stockKg')
+  limite.value=opciones.kg
+  limite.onchange=()=>{
+    if (!limite.checkValidity() || limite.value==='') { limite.value=opciones.kg; return }
+    opciones.kg=limite.valueAsNumber
+    guardar()
+    pintarPanel()
   }
+  $('stockVerEnvasados').onchange=()=>{ lista.scrollTop=0; pintarPanel() }
   $('stockBuscar').oninput=pintarPanel
   $('stockRefresh').onclick=actualizar
   window.addEventListener('focus',actualizar)
