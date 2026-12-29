@@ -13,7 +13,7 @@ dates = next(i for i in stock['items'] if i['articulo']=='5028')
 dates.update(disponible='si', cantidad=0.6)
 # Casos controlados de venta por unidad. La simulación no escribe archivos.
 for fila in stock['items']:
-    q = {'2387':2, '1014':1, '2265':0, '1007':-1, '1908':1}.get(fila['articulo'])
+    q = {'2387':2, '1014':1, '2265':0, '1007':-1, '1908':1, '2346':0,'1068':-1,'2205':2}.get(fila['articulo'])
     if q is not None:
         fila.update(cantidad=q,disponible='si' if q>0 else 'no')
 errors = []
@@ -36,8 +36,8 @@ def route(r):
         # La ficha real puede estar oculta. El caso de 600 g parte de una ficha publicada.
         panel = json.loads(Path(f).read_text())
         panel['fichas']['5028']['oculto'] = False
-        for id in ['2387','1014','2265','1007','1908']:
-            panel['fichas'][id]['oculto'] = id=='1908'
+        for id in ['2387','1014','2265','1007','1908','2346','1068','2205']:
+            panel['fichas'][id]['oculto'] = id in ('1908','2205')
         return r.fulfill(json=panel)
     if f in ('admin.html','alertas-stock.js','precios-min.csv','info-min.csv','pendientes.json'):
         return r.fulfill(path=f)
@@ -78,11 +78,14 @@ with sync_playwright() as w:
         return set(ev("s=>Array.from(document.querySelectorAll(s),e=>e.dataset.id)",selector))
     assert not ids('#stockLista [data-grupo="2"] article') & envasados
     assert not {'2387','1014'} & ids('#stockLista article')
-    assert '2265' in ids('#stockLista [data-grupo="1"] article')
-    assert '1007' in ids('#stockLista [data-grupo="0"] article')
-    assert '1908' in ids('#stockLista [data-grupo="3"] article')
+    assert not ids('#stockLista article') & envasados
+    assert '2346' in ids('#stockLista [data-grupo="1"] article')
+    assert '1068' in ids('#stockLista [data-grupo="0"] article')
+    assert '2205' in ids('#stockLista [data-grupo="3"] article')
+    p.check('#stockVerEnvasados')
     p.fill('#stockBuscar','Entrenuts')
     label=p.locator('#stockLista [data-id="2265"]').inner_text()
+    assert 'Oculto por falta de stock' in label
     assert all(t in label for t in ['Entrenuts','200cc','Stock 0 unidades'])
     p.fill('#stockBuscar','')
     p.check('#stockVerEnvasados')
@@ -115,7 +118,7 @@ with sync_playwright() as w:
     assert ev('simulados.length') == 0
     p.once('dialog',lambda d:d.accept())
     accion.click()
-    assert ev('simulados.length') == 1
+    p.wait_for_function('simulados.length===1')
     assert ev("PRODUCTOS.find(x=>x.id==='5028').oculto")
     dates['cantidad']=4
     p.click('#stockRefresh')
@@ -123,7 +126,7 @@ with sync_playwright() as w:
     abrir(3)
     p.once('dialog',lambda d:d.accept())
     accion.click()
-    assert ev('simulados.length') == 2
+    p.wait_for_function('simulados.length===2')
     assert not ev("PRODUCTOS.find(x=>x.id==='5028').oculto")
     # El catálogo y el PUT se simulan en el navegador. La ruta de red rechaza escrituras.
     ev("""async()=>{
@@ -150,7 +153,7 @@ with sync_playwright() as w:
     dates.update(cantidad=0.6)
     p.click('#stockRefresh')
     p.wait_for_selector('[data-id="5028"] input[type=checkbox]',state='attached')
-    marcar('2265')
+    marcar('2346')
     marcar('5028')
     lote=p.locator('#stockSacar')
     assert lote.inner_text()=='Sacar del catálogo (2)'
@@ -158,6 +161,12 @@ with sync_playwright() as w:
     p.once('dialog',lambda d:d.dismiss())
     lote.click()
     assert ev('lotes.length')==0
+    p.once('dialog',lambda d:d.accept())
+    stock['actualizado']=(date-datetime.timedelta(minutes=16)).strftime('%Y-%m-%dT%H:%M:%S')
+    lote.click()
+    p.wait_for_function("stockResultado.textContent.includes('consultar el stock')")
+    assert ev('lotes.length')==0 and not lote.is_disabled()
+    stock['actualizado']=date.strftime('%Y-%m-%dT%H:%M:%S')
     p.once('dialog',lambda d:d.accept())
     dates.update(cantidad=5)
     lote.click()
@@ -171,7 +180,7 @@ with sync_playwright() as w:
     p.once('dialog',lambda d:d.accept())
     lote.click()
     p.wait_for_function("stockResultado.textContent.includes('Conflicto')")
-    assert ev("lotes.length===1 && !FICHAS_FB['5028'].oculto && !FICHAS_FB['2265'].oculto")
+    assert ev("lotes.length===1 && !FICHAS_FB['5028'].oculto && !FICHAS_FB['2346'].oculto")
     ev('window.conflicto=false')
     p.once('dialog',lambda d:d.accept())
     lote.click()
@@ -179,16 +188,40 @@ with sync_playwright() as w:
     assert ev("""()=>{
       const antes=JSON.parse(baseSimulada), despues=lotes[1]
       const ids=Object.keys(antes.fichas).filter(k=>JSON.stringify(antes.fichas[k])!==JSON.stringify(despues.fichas[k]))
-      return lotes.length===2 && ids.sort().join()==='2265,5028' && despues.otro==='intacto' &&
+      return lotes.length===2 && ids.sort().join()==='2346,5028' && despues.otro==='intacto' &&
         ids.every(k=>despues.fichas[k].oculto && FICHAS_FB[k].oculto)
     }""")
     assert lote.is_disabled()
     print('Lote OK')
     p.fill('#stockBuscar','')
+    # Reproducir 40 seleccionados cuando la lectura anterior supera 45 minutos.
+    p.fill('#stockBuscar','')
+    p.fill('#stockKg','1000')
+    p.locator('#stockKg').blur()
+    p.locator('[data-grupo="2"]').evaluate('el=>el.open=true')
+    ev("""()=>{const real=Date.now;window.reloj=real;Date.now=()=>real()+3600000; pintarHacer()}""")
+    assert 'sin actualizar' in p.inner_text('#stockResumen')
+    checks=p.locator('[data-grupo="2"] input[type=checkbox]')
+    assert checks.count()>=40
+    checks.evaluate_all('els=>els.slice(0,40).forEach(el=>el.click())')
+    assert lote.inner_text()=='Sacar del catálogo (40)' and lote.is_enabled()
+    ev("window.version=SHA_CACHE[REPO+':'+ARCHIVO_FICHAS];window.baseSimulada=JSON.stringify(lotes[1])")
+    p.once('dialog',lambda d:d.accept())
+    lote.click()
+    p.wait_for_function("stockResultado.textContent.includes('lectura reciente')")
+    assert ev('lotes.length')==2 and lote.is_enabled()
+    assert lote.inner_text()=='Sacar del catálogo (40)'
+    stock['actualizado']=(date+datetime.timedelta(minutes=37)).strftime('%Y-%m-%dT%H:%M:%S')
+    p.once('dialog',lambda d:d.accept())
+    lote.click()
+    p.wait_for_function("stockResultado.textContent.includes('40 productos')")
+    assert ev("""()=>lotes.length===3 && Object.keys(lotes[2].fichas).filter(k=>
+      lotes[2].fichas[k].oculto && !lotes[1].fichas[k].oculto).length===40""")
+    print('40 granel OK a los 23 minutos')
     stock=None
     p.click('#stockRefresh')
     p.wait_for_function("document.querySelector('#stockFecha').textContent.includes('Falló')")
-    assert p.locator('.stockAccion').first.is_disabled()
+    assert not p.locator('#stockLista input[type=checkbox]').first.is_disabled()
     assert not errors, errors
     print('OK')
     browser.close()
