@@ -327,7 +327,18 @@ function prolijo(n) {
   return titulo(n.replace(/\s+X\s*\d*\s*(KG|KILO)S?\.?\s*$/i, '').replace(/\s+XKG\.?$/i, '').replace(/\.+\s*$/, '')
                  .replace(/"+/g, ''));
 }
-const nombreAuto = p => titulo((FICHAS[p.cod] && FICHAS[p.cod].nombre) || prolijo(p.nom));
+// Lo que no esta en la tienda web no pasa por el panel cuando le cambian el nombre en
+// E-Pyme, y la ficha queda con el de antes (el 2442 seguia como «Caja Fuerza Divina»).
+// Si menos de la mitad de las palabras de la ficha estan en el nombre de hoy, ese
+// numero ya es otro producto y vale el de E-Pyme. «CAB SAUV» cuenta como Cabernet Sauvignon.
+function fichaVieja(p) {
+  const f = FICHAS[p.cod];
+  if (!p.origen || !f || !f.nombre) return false;
+  const pal = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !CHICAS.has(w));
+  const hoy = pal(p.nom), antes = pal(f.nombre);
+  return antes.filter(a => hoy.some(h => h.startsWith(a) || a.startsWith(h))).length < antes.length / 2;
+}
+const nombreAuto = p => titulo((FICHAS[p.cod] && !fichaVieja(p) && FICHAS[p.cod].nombre) || prolijo(p.nom));
 const nombreDe = p => titulo(ESTADO.nombres[p.cod] || nombreAuto(p));
 function unidadLinda(u) {
   u = u.toLowerCase();
