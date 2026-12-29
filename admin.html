@@ -1044,6 +1044,23 @@ body:has(#editor.abierto) .sin-guardar{bottom:calc(92px + env(safe-area-inset-bo
 @media(prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important} }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+#stockPanel{font-size:14px}
+#stockPanel summary{cursor:pointer;padding:14px;font-weight:700}
+#stockTotal{background:#ffebce;color:#844000;border-radius:20px;padding:3px 9px}
+#stockPanel input{width:76px;padding:7px;border:1px solid #b7c7d3;border-radius:7px;font:inherit}
+#stockPanel button{cursor:pointer;font:inherit;font-weight:600;padding:9px;border:1px solid #c5d3dd;border-radius:9px;color:#174566;background:white}
+#stockPanel button:disabled{opacity:.55;cursor:default}
+#stockPanel .stockAccion{background:#174566;color:white}
+#stockPanel .stockTools,#stockPanel article{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px}
+#stockPanel article{border-top:1px solid #edf1f4}
+#stockPanel article div{flex:1 1 230px;overflow-wrap:anywhere}
+#stockPanel details p{margin:5px 14px 12px;line-height:1.5}
+#stockPanel small{display:block;margin-top:4px;font-size:13px}
+#stockPanel details summary{background:#f1f6f9}
+#stockLista{max-height:60vh;overflow:auto}
+#stockPanel [data-riesgo] summary{color:#933711;background:#fff3e7}
+</style>
 </head>
 <body>
 
@@ -1283,6 +1300,21 @@ body:has(#editor.abierto) .sin-guardar{bottom:calc(92px + env(safe-area-inset-bo
         </ol>
       </details>
     </div>
+  <section class="ha-grupo" id="stockPanel" hidden>
+    <h3>Alertas de stock <span id="stockTotal"></span></h3>
+    <p class="ha-nota" id="stockResumen"></p>
+    <details>
+    <summary>Revisar stock</summary>
+    <div class="stockTools">
+      <label>Hasta <input id="stockKg" type="number" min="0" step="0.001" value="1"> kg</label>
+      <label>Hasta <input id="stockUn" type="number" min="0" step="1" value="2"> unidades</label>
+      <button type="button" id="stockRefresh">Actualizar</button>
+    </div>
+    <p><input type="search" id="stockBuscar" style="width:100%" aria-label="Buscar en alertas" placeholder="Buscar por nombre o código"></p>
+    <p id="stockFecha" role="status"></p>
+    <div id="stockLista"></div>
+    </details>
+  </section>
     <div id="hacerLista"><p class="cargando">Cargando...</p></div>
   </section>
 
@@ -4002,6 +4034,7 @@ function porHacer(){
   g.precios.sort(function(a, b){ return Math.abs(saltoDe(b)) - Math.abs(saltoDe(a)); });
   var ids = {};
   Object.keys(g).forEach(function(k){ g[k].forEach(function(p){ ids[p.id] = 1; }); });
+  if (!may && window.pendientesStock) window.pendientesStock.forEach(id=>{ ids[id]=1; });
   g.total = Object.keys(ids).length;
   return g;
 }
@@ -4018,6 +4051,8 @@ function pintarHacer(){
       '<button type="button" class="btn ha-cta" onclick="location.reload()">Recargar</button></div>';
     return;
   }
+  const stockPanel = $('stockPanel');
+  window.dispatchEvent(new Event('catalogo-minorista'));
   var g = porHacer(), n = $('tabHacerN');
   n.hidden = !g.total; n.textContent = g.total;
   pintarVer(); pintarDeshacer();
@@ -4031,6 +4066,7 @@ function pintarHacer(){
     hacerOtros(g.otro) + hacerIncompletos(g.incompletos) +
     (sinDesc ? '<button type="button" class="ha-rato" data-ir="sindesc"><span><b>Cuando tengas un rato</b>' +
       sinDesc + (sinDesc === 1 ? ' producto no tiene' : ' productos no tienen') + ' descripción</span></button>' : '');
+  if (stockPanel) $('hacerLista').querySelector('.ha-cab').after(stockPanel);
 }
 
 function haFoto(p){
@@ -5886,6 +5922,7 @@ async function cambiarTienda(cual){
                  marcas: MARCAS_FB, rubrosOcultos: RUBROS_OCULTOS };   // sin esto, ir y volver de la distribuidora las perdía
   if (TIENDA === 'min') GUARDADO_MIN = estado; else GUARDADO_MAY = estado;
 
+  $('stockPanel').hidden = true;
   TIENDA = cual;
   try { sessionStorage.setItem('paladear_tienda', cual); } catch(e) {}
   $('hacerLista').innerHTML = $('salida').innerHTML = '<p class="cargando">Cargando ' + (cual === 'may' ? 'la distribuidora' : 'la tienda') + '...</p>';
@@ -7823,5 +7860,6 @@ document.addEventListener('click', function(ev){
     </div>
   </div>
 </div>
+<script src="alertas-stock.js"></script>
 </body>
 </html>
