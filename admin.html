@@ -1058,6 +1058,10 @@ body:has(#editor.abierto) .sin-guardar{bottom:calc(92px + env(safe-area-inset-bo
 #stockPanel details p{margin:5px 14px 12px;line-height:1.5}
 #stockPanel small{display:block;margin-top:4px;font-size:13px}
 #stockPanel details summary{background:#f1f6f9}
+#stockPanel article input[type=checkbox]{width:24px;height:24px;accent-color:#174566;cursor:pointer;margin:0}
+#stockPanel article:has(input:checked){background:#e8f5ff}
+#stockPanel #stockLote[hidden]{display:none}
+#stockResultado{font-weight:600}
 #stockLista{max-height:60vh;overflow:auto}
 #stockPanel [data-riesgo] summary{color:#933711;background:#fff3e7}
 </style>
@@ -1313,6 +1317,12 @@ body:has(#editor.abierto) .sin-guardar{bottom:calc(92px + env(safe-area-inset-bo
     <p><label><input id="stockVerEnvasados" type="checkbox" style="width:auto"> Consultar todos los envasados</label></p>
     <p><input type="search" id="stockBuscar" style="width:100%" aria-label="Buscar en stock" placeholder="Nombre, código, marca o presentación"></p>
     <p id="stockFecha" role="status"></p>
+    <div id="stockLote" class="stockTools">
+      <span id="stockCuenta" aria-live="polite"></span>
+      <button id="stockLimpiar" type="button" disabled>Desmarcar</button>
+      <button id="stockSacar" class="stockAccion" type="button" disabled>Sacar del catálogo (0)</button>
+    </div>
+    <p id="stockResultado" role="status"></p>
     <div id="stockLista"></div>
     </details>
   </section>
@@ -7861,6 +7871,7 @@ document.addEventListener('click', function(ev){
     </div>
   </div>
 </div>
-<script src="alertas-stock.js?v=2"></script>
+<dialog id="stockEspera">Verificando y guardando la selección…</dialog>
+<script src="alertas-stock.js?v=3"></script>
 </body>
 </html>
