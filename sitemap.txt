@@ -1,7 +1,7 @@
 https://paladear.com.ar/
 https://paladear.com.ar/catalogo.html
-https://paladear.com.ar/c/suplementos/
 https://paladear.com.ar/c/aceites-y-vinagres/
+https://paladear.com.ar/c/suplementos/
 https://paladear.com.ar/c/aceitunas/
 https://paladear.com.ar/c/paladear-home/
 https://paladear.com.ar/c/especias/
@@ -24,7 +24,6 @@ https://paladear.com.ar/c/bebidas/
 https://paladear.com.ar/c/mantecas-y-pastas/
 https://paladear.com.ar/c/tomate/
 https://paladear.com.ar/c/productos-de-frio/
-https://paladear.com.ar/p/aceite-de-cannabis-en-gotas-5100/
 https://paladear.com.ar/p/aceite-de-coco-neutro-2265/
 https://paladear.com.ar/p/aceite-de-coco-neutro-2141/
 https://paladear.com.ar/p/aceite-de-coco-virgen-2142/
@@ -53,7 +52,6 @@ https://paladear.com.ar/p/aceite-puro-de-rosa-mosqueta-5043/
 https://paladear.com.ar/p/aceitunas-griegas-1024/
 https://paladear.com.ar/p/aceitunas-griegas-1025/
 https://paladear.com.ar/p/aceitunas-rellenas-1036/
-https://paladear.com.ar/p/aceitunas-verdes-n-00-1043/
 https://paladear.com.ar/p/aceitunas-verdes-n-00-1049/
 https://paladear.com.ar/p/aceitunas-verdes-n-1-1050/
 https://paladear.com.ar/p/aceitunas-verdes-n-0-1051/
@@ -64,7 +62,6 @@ https://paladear.com.ar/p/aceto-balsamico-2416/
 https://paladear.com.ar/p/aceto-reduccion-1066/
 https://paladear.com.ar/p/acido-ascorbico-2346/
 https://paladear.com.ar/p/acondicionador-de-romero-y-aloe-vera-5006/
-https://paladear.com.ar/p/acondicionador-solido-5026/
 https://paladear.com.ar/p/adobo-para-pizza-1068/
 https://paladear.com.ar/p/agar-agar-2205/
 https://paladear.com.ar/p/aji-molido-fino-1079/
@@ -72,13 +69,11 @@ https://paladear.com.ar/p/ajies-dulces-1082/
 https://paladear.com.ar/p/ajies-picantes-1084/
 https://paladear.com.ar/p/ajo-en-polvo-1085/
 https://paladear.com.ar/p/ajo-granulado-1088/
-https://paladear.com.ar/p/ajo-negro-2054/
 https://paladear.com.ar/p/ajo-negro-4463/
 https://paladear.com.ar/p/albahaca-en-hojas-1099/
 https://paladear.com.ar/p/alcaparras-1100/
 https://paladear.com.ar/p/alfajor-sin-azucar-libre-de-gluten-2513/
 https://paladear.com.ar/p/alfajores-caseros-de-nuez-sin-tacc-5049/
-https://paladear.com.ar/p/alfajores-de-maicena-sin-gluten-2027/
 https://paladear.com.ar/p/almendras-con-chocolate-2001/
 https://paladear.com.ar/p/almendras-nonpareil-1842/
 https://paladear.com.ar/p/almidon-de-maiz-1113/
@@ -107,7 +102,6 @@ https://paladear.com.ar/p/avena-arrollada-gruesa-1135/
 https://paladear.com.ar/p/avena-gruesa-integral-sin-tacc-5032/
 https://paladear.com.ar/p/avena-instantanea-1136/
 https://paladear.com.ar/p/avena-instantanea-integral-sin-tacc-5033/
-https://paladear.com.ar/p/avena-sin-gluten-2509/
 https://paladear.com.ar/p/avena-tradicional-1137/
 https://paladear.com.ar/p/azafran-espanol-en-capsula-1138/
 https://paladear.com.ar/p/azucar-impalpable-1140/
@@ -303,7 +297,6 @@ https://paladear.com.ar/p/jabon-de-jarilla-y-glicerina-5008/
 https://paladear.com.ar/p/jabon-glicerina-5095/
 https://paladear.com.ar/p/jabon-liquido-de-rosa-mosqueta-5007/
 https://paladear.com.ar/p/jazmin-1654/
-https://paladear.com.ar/p/jengibre-en-trozos-1883/
 https://paladear.com.ar/p/jengibre-glaseado-1319/
 https://paladear.com.ar/p/jengibre-molido-1320/
 https://paladear.com.ar/p/jugo-de-arandanos-1324/
@@ -414,7 +407,6 @@ https://paladear.com.ar/p/nachos-5098/
 https://paladear.com.ar/p/nad-2333/
 https://paladear.com.ar/p/nad-resveratrol-2334/
 https://paladear.com.ar/p/nencia-2373/
-https://paladear.com.ar/p/nueces-confitadas-1957/
 https://paladear.com.ar/p/nuez-con-cascara-1446/
 https://paladear.com.ar/p/nuez-cuartillo-1441/
 https://paladear.com.ar/p/nuez-cuartos-1445/
@@ -438,7 +430,6 @@ https://paladear.com.ar/p/pasionaria-2374/
 https://paladear.com.ar/p/pasta-aceitunas-condimentadas-1462/
 https://paladear.com.ar/p/pasta-aceitunas-negras-1463/
 https://paladear.com.ar/p/pasta-aceitunas-verdes-5106/
-https://paladear.com.ar/p/pasta-aceitunas-verdes-1464/
 https://paladear.com.ar/p/pasta-de-aji-picante-1465/
 https://paladear.com.ar/p/pasta-de-ajo-1468/
 https://paladear.com.ar/p/pasta-dental-4457/
@@ -448,7 +439,6 @@ https://paladear.com.ar/p/peperina-2397/
 https://paladear.com.ar/p/pepinillos-en-vinagre-1483/
 https://paladear.com.ar/p/pepinos-agridulces-1486/
 https://paladear.com.ar/p/peras-williams-1488/
-https://paladear.com.ar/p/perejil-en-hojas-1489/
 https://paladear.com.ar/p/pesto-1495/
 https://paladear.com.ar/p/petalos-de-rosa-1789/
 https://paladear.com.ar/p/pickles-mixtos-1501/
@@ -536,7 +526,6 @@ https://paladear.com.ar/p/salsa-tahine-2144/
 https://paladear.com.ar/p/salsa-teriyaki-1575/
 https://paladear.com.ar/p/salvado-de-avena-1576/
 https://paladear.com.ar/p/salvado-de-trigo-grueso-1577/
-https://paladear.com.ar/p/salvia-oficinal-1578/
 https://paladear.com.ar/p/sauvignon-blanc-1706/
 https://paladear.com.ar/p/sauvignon-blanc-5103/
 https://paladear.com.ar/p/selenio-quelado-2320/
