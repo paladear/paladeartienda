@@ -2236,6 +2236,13 @@ body.fab-escondido #backToTop{transform:translateY(96px) scale(.8);opacity:0!imp
   body.fab-escondido #cart-fab,body.fab-escondido #backToTop{transform:none}
 }
 </style>
+<style id="ofertas-solo-si-hay">
+/* Ofertas se esconde del menu mientras ningun producto tenga descuento. La clase
+   hay-ofertas la pone filtrarEnvasados(), cada vez que se cargan los productos. */
+body:not(.hay-ofertas) .bnav button[data-b="ofertas"],
+body:not(.hay-ofertas) #tabOfertas{display:none!important}
+body:not(.hay-ofertas) .bnav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+</style>
 <!-- Navidad guardada (02-01-2027). Para volver a prenderla: git revert de este
      commit (estilo y juego aca arriba, clase pal-christmas en el body, fotos del
      hero y "activo" en seasonal/christmas/juego-cartas.json). -->
@@ -3725,6 +3732,11 @@ function faltaEnvasado(p){
 }
 function filtrarEnvasados(){
   PRODS=catalogoHabilitado.filter(p=>!faltaEnvasado(p))
+  const hay=_hayOfertasDelMes()
+  if(document.body.classList.contains('hay-ofertas')!==hay){
+    document.body.classList.toggle('hay-ofertas',hay)
+    window.dispatchEvent(new Event('resize'))   // el menu cambia de ancho: se reacomoda la marca del boton activo
+  }
 }
 function sinUnidades(it){
   return it.unidad==='und' && faltaEnvasado(_prodDeItem(it))
