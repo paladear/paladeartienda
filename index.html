@@ -2236,16 +2236,9 @@ body.fab-escondido #backToTop{transform:translateY(96px) scale(.8);opacity:0!imp
   body.fab-escondido #cart-fab,body.fab-escondido #backToTop{transform:none}
 }
 </style>
-<link id="palXmasCss" rel="stylesheet" href="seasonal/christmas/christmas.css?v=31">
-<link id="palXmasJuegoCss" rel="stylesheet" href="seasonal/christmas/juego-cartas.css?v=4">
-<script src="seasonal/christmas/juego-cartas.js?v=10" defer></script>
-<!-- Temporada navideña: va escrita DIRECTO en el HTML —el CSS de arriba, la
-     clase pal-christmas del body y las fotos de diciembre en el <picture>—, asi
-     la pagina se pinta navideña desde el primer frame.
-     Antes arrancaba apagada y la encendia un script despues de bajar
-     catalogo-panel.json (478 KB, ~0,4 s): se veia el home normal, despues el
-     hero viejo y recien al final el navideño. Esas eran las "capas".
-     Para sacar la Navidad se editan esos tres lugares, como en la mayorista. -->
+<!-- Navidad guardada (02-01-2027). Para volver a prenderla: git revert de este
+     commit (estilo y juego aca arriba, clase pal-christmas en el body, fotos del
+     hero y "activo" en seasonal/christmas/juego-cartas.json). -->
 <style>
 /* Botón de compartir la categoría / el filtro (va en la barra del título).
    Chico y suave a propósito: lo usa más el negocio que el cliente. Mismo
@@ -2338,7 +2331,7 @@ body.min-redesign:not(.hv-home) .filtro-activo .fa-share.fa-share-ok{opacity:1;c
 }
 </style>
 </head>
-<body class="hv-home min-redesign pal-christmas">
+<body class="hv-home min-redesign">
 
 <div id="loadingOverlay">
   <div class="loader-bubbles" aria-hidden="true">
@@ -3301,8 +3294,8 @@ body.min-redesign.hv-home .min-home-hero>picture img{object-fit:cover;object-pos
 <div id="homeView">
   <section class="min-home-hero" aria-label="Descubrí el placer de Paladear">
     <picture>
-      <source media="(max-width:767px)" srcset="seasonal/christmas/hero-navidad.webp?v=3" data-pal-original="home-hero-minorista-mobile-v12.webp">
-      <img src="seasonal/christmas/hero-nav-desktop.webp?v=2" data-pal-original="home-hero-minorista-desktop-v6.webp" alt="Mesa navideña con productos de Paladear" fetchpriority="high" decoding="async">
+      <source media="(max-width:767px)" srcset="home-hero-minorista-mobile-v12.webp">
+      <img src="home-hero-minorista-desktop-v6.webp" alt="Productos Paladear" fetchpriority="high" decoding="async">
     </picture>
     <div class="min-home-hero-copy">
       <h1><span class="hero-may">Descubrí el</span><span class="hero-may">placer de</span><span class="min-brand-line"><i class="min-brand-word" aria-hidden="true"></i><b class="min-brand-punto" aria-hidden="true">.</b><i class="min-visually-hidden">Paladear.</i></span></h1>
